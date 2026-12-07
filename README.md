@@ -190,13 +190,17 @@ Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `Z
 - **Problemas de seguridad:** en privado, nunca en un Issue público. Cómo hacerlo está en
   [`SECURITY.md`](SECURITY.md).
 
-### Créditos
+<details>
+<summary><b>Créditos</b></summary>
+
 - Motor de score y datos de agentes: [southxpaw/zzz.optimizer](https://github.com/southxpaw/zzz.optimizer)
   (su README indica licencia MIT; el repo no incluye el archivo LICENSE).
 - Nombres localizados: tablas públicas de Enka.Network.
 - Lista de códigos de canje: API pública [seriaati/hoyo-codes](https://github.com/seriaati/hoyo-codes) (solo se consulta).
 - Arte y datos del juego: HoYoverse. Este proyecto no está afiliado a HoYoverse.
 - Fuentes: Barlow y Barlow Condensed (SIL OFL). OCR de PC: Tesseract.js. OCR de Android: ML Kit.
+
+</details>
 
 ### Licencia
 El código de este repositorio es [MIT](LICENSE). Lo que viene de otros proyectos conserva su licencia:
@@ -386,13 +390,17 @@ The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIP
 - **Bugs and ideas:** in **Issues**, with the form (Spanish or English).
 - **Security problems:** privately, never in a public issue. How to do it is in [`SECURITY.md`](SECURITY.md).
 
-### Credits
+<details>
+<summary><b>Credits</b></summary>
+
 - Score engine and agent data: [southxpaw/zzz.optimizer](https://github.com/southxpaw/zzz.optimizer)
   (its README states the MIT license; the repo has no LICENSE file).
 - Localized names: Enka.Network public tables.
 - Redemption code list: public API [seriaati/hoyo-codes](https://github.com/seriaati/hoyo-codes) (only queried).
 - Game art and data: HoYoverse. This project is not affiliated with HoYoverse.
 - Fonts: Barlow and Barlow Condensed (SIL OFL). PC OCR: Tesseract.js. Android OCR: ML Kit.
+
+</details>
 
 ### License
 The code in this repository is [MIT](LICENSE). Parts that come from other projects keep their own
