@@ -7,6 +7,7 @@ Run: python3 tools/make_icons.py (from the repository root)
 """
 import io
 import os
+import struct
 import sys
 
 from fontTools.ttLib import TTFont
@@ -75,6 +76,46 @@ def disc(px, small=False):
     return im.resize((px, px), Image.LANCZOS)
 
 
+def _dib(im):
+    """32-bit BMP (DIB) icon image: bottom-up BGRA rows plus the 1-bit transparency mask."""
+    w, h = im.size
+    px = im.tobytes('raw', 'BGRA')
+    xor = b''.join(px[y * w * 4:(y + 1) * w * 4] for y in range(h - 1, -1, -1))
+    alpha = im.getchannel('A').tobytes()
+    stride = ((w + 31) // 32) * 4
+    mask = bytearray()
+    for y in range(h - 1, -1, -1):
+        row = bytearray(stride)
+        for x in range(w):
+            if alpha[y * w + x] == 0:
+                row[x // 8] |= 0x80 >> (x % 8)
+        mask += row
+    header = struct.pack('<IiiHHIIiiII', 40, w, h * 2, 1, 32, 0, len(xor) + len(mask), 0, 0, 0, 0)
+    return header + xor + bytes(mask)
+
+
+def write_ico(path, images):
+    """Windows .ico the classic way: BMP images up to 128 px and PNG only for 256 px. Windows shows
+    PNG-compressed small sizes as a blank icon in some places (the taskbar among them)."""
+    blobs = []
+    for im in images:
+        im = im.convert('RGBA')
+        if im.size[0] >= 256:
+            buf = io.BytesIO()
+            im.save(buf, 'PNG')
+            blobs.append((im.size, buf.getvalue()))
+        else:
+            blobs.append((im.size, _dib(im)))
+    out = struct.pack('<HHH', 0, 1, len(blobs))
+    offset = 6 + 16 * len(blobs)
+    body = b''
+    for (w, h), data in blobs:
+        out += struct.pack('<BBBBHHII', w % 256, h % 256, 0, 0, 1, 32, len(data), offset + len(body))
+        body += data
+    with open(path, 'wb') as f:
+        f.write(out + body)
+
+
 def android_foreground(px):
     """Adaptive icon foreground: 108 dp canvas, the disc kept inside the 66 dp safe circle."""
     im = Image.new('RGBA', (px, px), (0, 0, 0, 0))
@@ -88,7 +129,7 @@ def main():
     disc(256).save(os.path.join(build, 'icon.png'))
     sizes = [16, 24, 32, 48, 64, 128, 256]
     imgs = [disc(n, small=n <= 32) for n in sizes]
-    imgs[-1].save(os.path.join(build, 'icon.ico'), sizes=[(n, n) for n in sizes], append_images=imgs[:-1])
+    write_ico(os.path.join(build, 'icon.ico'), imgs)
     disc(16, small=True).save(os.path.join(build, 'tray.png'))
     disc(32, small=True).save(os.path.join(build, 'tray@2x.png'))
     for dpi, scale in [('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi', 4)]:
