@@ -75,7 +75,7 @@ const defaults = {
     checkin: { auto: true, notify: true },
     codes: { auto: false, notify: true }, // redemption codes: redeem new codes from the community list
     // Signal Search (official HoYoLAB tool): alerts and view options
-    signals: { notifyNew: true, notifyPity: true, pityAt: 10, notifyEnd: true, endDays: 3, includeMono: false, showUid: false },
+    signals: { notifyNew: true, notifyPity: true, pityAt: 10, notifyEnd: true, endDays: 3, includeMono: false, showUid: false, histView: 'grid', histSort: 'new' },
     weekly: { enabled: true, time: '21:00' },
     // Stats table: in-game agent screen by default; "battle" adds the checked combat bonuses
     statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
@@ -1153,6 +1153,11 @@ function registerIpc() {
       const prev = store.settings, p = patch.settings;
       store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, signals: { ...prev.signals, ...p.signals } };
       if (p.signals) { store.settings.signals.pityAt = clampInt(store.settings.signals.pityAt, 1, 89, 10); store.settings.signals.endDays = clampInt(store.settings.signals.endDays, 1, 14, 3); }
+      if (p.signals) {
+        const sg = store.settings.signals;
+        if (!['grid', 'list'].includes(sg.histView)) sg.histView = 'grid';
+        if (!['new', 'old', 'pityLow', 'pityHigh'].includes(sg.histSort)) sg.histSort = 'new';
+      }
       if ('startDelay' in p) store.settings.startDelay = clampInt(p.startDelay, 0, 240, 0);
       if (p.signals && 'includeMono' in p.signals) setTimeout(sendSignals, 50);
       if (p.codes?.auto && !prev.codes?.auto) { store.codes.pausedUntil = 0; setTimeout(() => runCodes({ auto: true }), 800); }

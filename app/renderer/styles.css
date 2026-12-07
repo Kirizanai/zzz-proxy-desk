@@ -451,6 +451,22 @@ body.dragging .drop-hint { display: grid; }
 /* ---------- settings */
 .set-list { display: grid; gap: 12px; margin-top: 20px; max-width: 760px; }
 .set-list .gcard { gap: 10px; }
+/* PC settings: three groups. Wide window: one column each. Medium: General and Dailies side by side, then
+   Signals and codes below with their two cards side by side. Narrow: one column. */
+.set-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 20px; max-width: 1560px; align-items: start; }
+.set-group { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.set-cols .set-gh { margin: 0; font-size: 22px; }
+/* Columns follow the width the settings actually get (the side panel takes ~300px), not the window. */
+.set-wrap { container-type: inline-size; }
+@container (min-width: 700px) {
+  .set-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .set-group.g-hoyo { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .set-group.g-hoyo .set-gh { grid-column: 1 / -1; }
+}
+@container (min-width: 1150px) {
+  .set-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .set-group.g-hoyo { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+}
 .set-list .check { align-items: flex-start; }
 .set-list .check input { margin-top: 3px; flex: none; }
 input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
@@ -644,6 +660,43 @@ input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
 .sg-tag.won { background: var(--neon); color: var(--neon-ink); }
 .sg-tag.sure { background: var(--ok); color: var(--neon-ink); }
 .sg-tag.lost { background: var(--bad); color: #fff; }
+/* Señales history as a grid of faces */
+.sg-ic { object-position: 50% 18%; }
+.sg-ic.fallback { object-position: 50% 6%; }
+.sg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; }
+.sg-sort { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.sg-sort select { width: auto; }
+.sg-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.sg-filter .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font: 700 13px/1.4 var(--display); color: var(--text); background: #0d0d0d; border: 0; cursor: pointer; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.sg-filter .chip .cnt { opacity: .65; font-size: 12px; }
+.sg-filter .chip i { font-style: normal; }
+.sg-filter .chip.won i { color: var(--neon); }
+.sg-filter .chip.lost i { color: var(--bad); }
+.sg-filter .chip.sure i { color: var(--ok); }
+.sg-filter .chip.on { background: var(--neon); color: var(--neon-ink); }
+.sg-filter .chip.on i { color: var(--neon-ink); }
+.sg-filter .chip:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.sg-grid { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; }
+.sgt { --tone: var(--edge); position: relative; aspect-ratio: 1; }
+.sgt.lo { --tone: var(--ok); }
+.sgt.mid { --tone: var(--gold); }
+.sgt.hi { --tone: var(--bad); }
+.sgt-in { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #101014; cursor: default; overflow: hidden; box-shadow: inset 0 0 0 2px var(--tone); }
+button.sgt-in { cursor: pointer; }
+button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.sgt-in::after { content: ''; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--gold); }
+.sgt-face { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: cover; object-position: 50% 20%; }
+.sgt-face.fallback { object-position: 50% 6%; transform: scale(1.35); transform-origin: 50% 0; }
+.sgt-face.wengine, .sgt-face.bangboo { object-fit: contain; padding: 6px; }
+.sgt-pity { position: absolute; left: 0; top: 0; min-width: 26px; padding: 1px 5px 2px; font: 800 15px/1.1 var(--display); text-align: center; color: var(--neon-ink); background: var(--tone); }
+.sgt.hi .sgt-pity { color: #fff; }
+.sgt-mark { position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; display: grid; place-items: center; font: 800 13px/1 var(--display); font-style: normal; border-radius: 50%; box-shadow: 0 0 0 2px #101014; }
+.sgt-mark.won { background: var(--neon); color: var(--neon-ink); }
+.sgt-mark.lost { background: var(--bad); color: #fff; }
+.sgt-mark.sure { background: var(--ok); color: var(--neon-ink); }
+.sgt-no { position: absolute; right: 0; bottom: 4px; padding: 0 5px; font: 700 12px/1.5 var(--display); color: #fff; background: rgba(0,0,0,.72); }
+.sg-legend { margin: 0 0 12px; font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) { button.sgt-in .sgt-face { transition: transform .15s ease; } button.sgt-in:hover .sgt-face:not(.fallback) { transform: scale(1.06); } }
 .sg-soon { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .set-sub { padding-left: 24px; }
 .set-sub[hidden] { display: none; }

@@ -1,7 +1,7 @@
 {
   "name": "zzz-proxy-desk",
   "productName": "ZZZ - Proxy Desk",
-  "version": "1.13.3",
+  "version": "1.13.4",
   "description": "ZZZ - Proxy Desk",
   "main": "src/main.js",
   "author": "Kirizanai",

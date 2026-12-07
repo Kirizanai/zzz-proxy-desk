@@ -25,7 +25,7 @@ const t = (k, ...a) => tr(lang(), k, ...a);
 const DEFAULT_SETTINGS = {
   lang: (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en',
   statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
-  signals: { includeMono: false, showUid: false },
+  signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new' },
 };
 function loadState() {
   let s = null;

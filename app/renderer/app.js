@@ -1276,7 +1276,22 @@ function sgItem(r) {
   if (r.kind === 'bangboo') return { name: S.bangboo?.names?.[r.id] || r.name || r.id, src: bangbooIcon({ id: r.id }) || r.icon };
   return { name: r.name || r.id, src: r.icon };
 }
-const sgThumb = (r, cls = '') => { const it = sgItem(r); return it.src ? `<img class="sg-ic ${cls}" src="${h(it.src)}" alt="">` : `<span class="sg-ic noimg ${cls}"></span>`; };
+// Agents show their face: HoYoLAB's official square portrait (the same one its Signal Search uses). If it
+// cannot load (offline), the app's own picture is used instead (see the error listener below).
+const FACE_URL = (id) => `https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_square_avatar/role_square_avatar_${id}.png`;
+function sgFace(r) {
+  const it = sgItem(r);
+  if (r.kind === 'agent' && /^\d{3,6}$/.test(String(r.id))) return { ...it, face: FACE_URL(r.id), fallback: it.src || '' };
+  return { ...it, face: it.src, fallback: '' };
+}
+const sgThumb = (r, cls = '') => { const f = sgFace(r); return f.face ? `<img class="sg-ic ${cls}" src="${h(f.face)}" data-fallback="${h(f.fallback)}" alt="">` : `<span class="sg-ic noimg ${cls}"></span>`; };
+document.addEventListener('error', (e) => {
+  const im = e.target;
+  if (im?.tagName !== 'IMG' || !im.dataset.fallback || im.dataset.fellBack) return;
+  im.dataset.fellBack = '1';
+  im.classList.add('fallback');
+  im.src = im.dataset.fallback;
+}, true);
 const pityTone = (p, hard) => (p == null ? '' : p <= hard * 0.5 ? 'lo' : p < hard * 0.82 ? 'mid' : 'hi');
 const sgCh = (key) => t(`sg.ch.${key}`);
 function sgNext(c) {
@@ -1339,30 +1354,78 @@ function sgPlanner(view) {
     ${rows || `<p class="hint">${h(t('sg.noLive'))}</p>`}
     <p class="hint">${h(t('sg.planHint'))}</p></section>`;
 }
+const sgPrefs = () => ({ histView: 'grid', histSort: 'new', ...(S.store.settings?.signals || {}) });
+function sgSetPref(patch) {
+  S.store.settings = { ...S.store.settings, signals: { ...(S.store.settings?.signals || {}), ...patch } };
+  window.zzz.setSettings({ settings: { signals: patch } });
+}
+const SG_SORTS = ['new', 'old', 'pityLow', 'pityHigh'];
+function sgSorted(list, how) {
+  const byTime = (a, b) => (b.time || 0) - (a.time || 0) || (b.sort || 0) - (a.sort || 0);
+  const pity = (r, hi) => (r.pity == null ? (hi ? -1 : 1e9) : r.pity);
+  const out = list.slice();
+  if (how === 'old') out.sort((a, b) => byTime(b, a));
+  else if (how === 'pityLow') out.sort((a, b) => pity(a, false) - pity(b, false) || byTime(a, b));
+  else if (how === 'pityHigh') out.sort((a, b) => pity(b, true) - pity(a, true) || byTime(a, b));
+  else out.sort(byTime);
+  return out;
+}
 function sgHistory(view) {
   const withRecs = view.channels.filter((c) => c.records.length);
   if (!withRecs.length) return `<p class="hint">${h(t('sg.noRecs'))}</p>`;
   const tab = withRecs.some((c) => c.key === S.sgTab) ? S.sgTab : withRecs[0].key;
   S.sgTab = tab;
   const c = withRecs.find((x) => x.key === tab);
-  const shown = Math.max(30, S.sgShow || 30);
-  const tag = (r) => {
-    const m = c.marks[r.sort];
-    if (!c.limited || !m) return '';
-    return `<span class="sg-tag ${h(m)}">${h(t(`sg.tag.${m === 'lost' && c.kind === 'wengine' ? 'lostW' : m}`))}</span>`;
-  };
-  const rows = c.records.slice(0, shown).map((r) => {
-    const it = sgItem(r);
-    const owned = r.kind === 'agent' && S.builds.has(String(r.id));
-    const act = r.kind === 'agent' && S.agentsById.has(String(r.id)) ? `<button type="button" class="linkish" data-sg-agent="${h(r.id)}">${h(owned ? t('sg.openBuild') : t('sg.openPlan'))}</button>` : '';
-    return `<li class="sg-rec">${sgThumb(r)}
-      <div class="nm"><b>${h(it.name)}</b><span class="hint">${h(r.ver || '')}${r.time ? ` · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }))}` : ''}</span></div>
+  const pref = sgPrefs();
+  const grid = pref.histView !== 'list';
+  const sort = SG_SORTS.includes(pref.histSort) ? pref.histSort : 'new';
+  const markOf = (r) => (c.limited ? c.marks[r.sort] || null : null);
+  const counts = { won: 0, lost: 0, sure: 0 };
+  if (c.limited) for (const r of c.records) { const m = markOf(r); if (m) counts[m]++; }
+  const filter = c.limited && ['won', 'lost', 'sure'].includes(S.sgFilter) ? S.sgFilter : 'all';
+  const list = sgSorted(filter === 'all' ? c.records : c.records.filter((r) => markOf(r) === filter), sort);
+  const step = grid ? 120 : 30;
+  const shown = Math.max(step, S.sgShow || step);
+  const markWord = (m) => t(`sg.tag.${m === 'lost' && c.kind === 'wengine' ? 'lostW' : m}`);
+  const dateOf = (r) => (r.time ? new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const tag = (r) => { const m = markOf(r); return m ? `<span class="sg-tag ${h(m)}">${h(markWord(m))}</span>` : ''; };
+  const MARK_ICON = { won: '✓', lost: '✕', sure: '★' };
+  let body;
+  if (grid) {
+    body = `<ol class="sg-grid">${list.slice(0, shown).map((r) => {
+      const f = sgFace(r);
+      const m = markOf(r);
+      const tone = pityTone(r.pity, c.hard) || 'none';
+      const label = [f.name, `${t('sg.sh.pity')} ${r.pity ?? '?'}`, r.sort ? t('sg.pullNo', r.sort) : '', dateOf(r), m ? markWord(m) : ''].filter(Boolean).join(' · ');
+      const canOpen = r.kind === 'agent' && S.agentsById.has(String(r.id));
+      const inner = `${f.face ? `<img class="sgt-face ${r.kind}" src="${h(f.face)}" data-fallback="${h(f.fallback)}" alt="">` : '<span class="sgt-face noimg"></span>'}
+        <b class="sgt-pity">${h(r.pity ?? '?')}</b>${m ? `<i class="sgt-mark ${h(m)}" aria-hidden="true">${MARK_ICON[m]}</i>` : ''}${r.sort ? `<span class="sgt-no">#${h(r.sort)}</span>` : ''}`;
+      return `<li class="sgt ${h(tone)}" title="${h(label)}">${canOpen ? `<button type="button" class="sgt-in" data-sg-agent="${h(r.id)}" aria-label="${h(label)}">${inner}</button>` : `<div class="sgt-in" role="img" aria-label="${h(label)}">${inner}</div>`}</li>`;
+    }).join('')}</ol>
+    <p class="hint sg-legend">${h(t(c.limited ? 'sg.legend' : 'sg.legendNoUp'))}</p>`;
+  } else {
+    body = `<ol class="sg-list">${list.slice(0, shown).map((r) => {
+      const it = sgItem(r);
+      const owned = r.kind === 'agent' && S.builds.has(String(r.id));
+      const act = r.kind === 'agent' && S.agentsById.has(String(r.id)) ? `<button type="button" class="linkish" data-sg-agent="${h(r.id)}">${h(owned ? t('sg.openBuild') : t('sg.openPlan'))}</button>` : '';
+      return `<li class="sg-rec">${sgThumb(r)}
+      <div class="nm"><b>${h(it.name)}</b><span class="hint">${h(r.ver || '')}${r.time ? ` · ${h(dateOf(r))}` : ''}${r.sort ? ` · #${h(r.sort)}` : ''}</span></div>
       <div class="sg-bar ${pityTone(r.pity, c.hard)}"><span style="width:${r.pity ? Math.min(100, Math.round((r.pity / c.hard) * 100)) : 0}%"></span><b>${h(r.pity ?? '?')}</b></div>
       <div class="sg-act">${tag(r)}${act}</div></li>`;
-  }).join('');
+    }).join('')}</ol>`;
+  }
+  const chips = c.limited ? `<div class="sg-filter" role="group" aria-label="${h(t('sg.filterLabel'))}">${['all', 'won', 'lost', 'sure'].map((k) => `<button type="button" class="chip ${k === filter ? 'on' : ''} ${k}" aria-pressed="${k === filter}" data-sg-filter="${k}">${k === 'all' ? '' : `<i>${MARK_ICON[k]}</i>`}${h(t(`sg.f.${k}`))} <span class="cnt">${h(k === 'all' ? c.records.length : counts[k])}</span></button>`).join('')}</div>` : '';
   return `<div class="seg sg-tabs" role="tablist">${withRecs.map((x) => `<button type="button" role="tab" class="btn small ${x.key === tab ? 'primary' : ''}" aria-selected="${x.key === tab}" data-sg-tab="${h(x.key)}">${h(sgCh(x.key))} <span class="cnt">${h(x.records.length)}</span></button>`).join('')}</div>
-    <ol class="sg-list">${rows}</ol>
-    ${c.records.length > shown ? `<button type="button" class="btn small" id="sgMore">${h(t('sg.more', c.records.length - shown))}</button>` : ''}`;
+    <div class="sg-tools">
+      <div class="seg" role="group" aria-label="${h(t('sg.viewLabel'))}">
+        <button type="button" class="btn small ${grid ? 'primary' : ''}" aria-pressed="${grid}" data-sg-view="grid">${h(t('sg.viewGrid'))}</button>
+        <button type="button" class="btn small ${grid ? '' : 'primary'}" aria-pressed="${!grid}" data-sg-view="list">${h(t('sg.viewList'))}</button>
+      </div>
+      <label class="sg-sort"><span>${h(t('sg.sortLabel'))}</span><select id="sgSort">${SG_SORTS.map((k) => `<option value="${k}" ${k === sort ? 'selected' : ''}>${h(t(`sg.sort.${k}`))}</option>`).join('')}</select></label>
+      ${chips}
+    </div>
+    ${list.length ? body : `<p class="hint">${h(t('sg.noneMatch'))}</p>`}
+    ${list.length > shown ? `<button type="button" class="btn small" id="sgMore">${h(t('sg.more', list.length - shown))}</button>` : ''}`;
 }
 function sgUpcoming(view) {
   const soon = view.channels.flatMap((c) => c.pools.filter((p) => p.state === 'soon').map((p) => ({ ...p, c })));
@@ -1423,8 +1486,12 @@ function renderSignals() {
 }
 function bindSignalHistory() {
   const box = $('#sgHist'); if (!box) return;
-  box.querySelectorAll('[data-sg-tab]').forEach((b) => b.addEventListener('click', () => { S.sgTab = b.dataset.sgTab; S.sgShow = 30; box.innerHTML = sgHistory(S.signals.view); bindSignalHistory(); }));
-  $('#sgMore')?.addEventListener('click', () => { S.sgShow = (S.sgShow || 30) + 60; box.innerHTML = sgHistory(S.signals.view); bindSignalHistory(); });
+  const redraw = () => { box.innerHTML = sgHistory(S.signals.view); bindSignalHistory(); };
+  box.querySelectorAll('[data-sg-tab]').forEach((b) => b.addEventListener('click', () => { S.sgTab = b.dataset.sgTab; S.sgShow = 0; S.sgFilter = 'all'; redraw(); }));
+  box.querySelectorAll('[data-sg-view]').forEach((b) => b.addEventListener('click', () => { S.sgShow = 0; sgSetPref({ histView: b.dataset.sgView }); redraw(); }));
+  box.querySelector('#sgSort')?.addEventListener('change', (e) => { sgSetPref({ histSort: e.target.value }); redraw(); });
+  box.querySelectorAll('[data-sg-filter]').forEach((b) => b.addEventListener('click', () => { S.sgFilter = b.dataset.sgFilter; S.sgShow = 0; redraw(); }));
+  $('#sgMore')?.addEventListener('click', () => { S.sgShow = (S.sgShow || (sgPrefs().histView === 'list' ? 30 : 120)) + (sgPrefs().histView === 'list' ? 60 : 120); redraw(); });
   box.querySelectorAll('[data-sg-agent]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.sgAgent;
     if (S.builds.has(id)) { S.selected = id; S.view = 'build'; } else { S.planSel = id; S.view = 'newagents'; }
@@ -1475,7 +1542,8 @@ async function openSignalShare(opener = document.activeElement) {
   const draw = async () => {
     shot = null;
     $('#sgCard').innerHTML = signalCardHTML(view, S.sgShare.ch, S.sgShare.uid);
-    await Promise.all([...$('#sgCard').querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+    // Faces come from HoYoLAB: wait for them, but never more than a few seconds.
+    await Promise.race([Promise.all([...$('#sgCard').querySelectorAll('img')].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]);
     await document.fonts.ready;
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   };
@@ -1799,51 +1867,57 @@ function renderSettings() {
   const dl = c.dailies || {};
   const sg = c.signals || {};
   const win = S.platform === 'win32' || !S.platform;
-  $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('set.title'))}</h2></div></section>
-  <div class="set-list">
-    <section class="gcard"><h4>${h(t('set.lang'))}</h4>
+  const pc = !window.__web;
+  // Cards grouped by what they are for; the groups flow into 2 or 3 columns depending on the window width.
+  const langCard = `<section class="gcard"><h4>${h(t('set.lang'))}</h4>
       <div class="seg" role="group" aria-label="${h(t('set.lang'))}">
         <button type="button" class="btn ${c.lang !== 'en' ? 'primary' : ''}" data-lang="es" aria-pressed="${c.lang !== 'en'}">Español</button>
         <button type="button" class="btn ${c.lang === 'en' ? 'primary' : ''}" data-lang="en" aria-pressed="${c.lang === 'en'}">English</button>
       </div>
-      <p class="hint">${h(t('set.langHint'))}</p></section>
-    ${window.__web ? '' : '<section class="gcard" id="xferSec"></section>'}
-    ${window.__web ? '' : `<section class="gcard"><h4>${h(t('set.close'))}</h4>
+      <p class="hint">${h(t('set.langHint'))}</p></section>`;
+  const windowCard = pc ? `<section class="gcard"><h4>${h(t('set.close'))}</h4>
       <label class="check"><input type="radio" name="closeAction" value="tray" ${c.closeAction !== 'quit' ? 'checked' : ''}> ${h(t('set.closeTray'))}</label>
       <label class="check"><input type="radio" name="closeAction" value="quit" ${c.closeAction === 'quit' ? 'checked' : ''}> ${h(t('set.closeQuit'))}</label>
       ${win ? `<label class="check"><input type="checkbox" id="setStartup" ${c.startWithWindows ? 'checked' : ''}> ${h(t('set.startup'))}</label>
         <div class="set-row set-sub" ${c.startWithWindows ? '' : 'hidden'} id="setDelayRow"><label for="setDelay">${h(t('set.startDelay'))}</label>
           <input type="number" id="setDelay" min="0" max="240" value="${h(c.startDelay ?? 0)}"> <span class="hint">${h(t('set.startDelayTail'))}</span></div>
-        <p class="hint">${h(t('set.startupHint'))}</p>` : ''}</section>`}
-    <section class="gcard"><h4>${h(t('set.batt'))}</h4>
+        <p class="hint">${h(t('set.startupHint'))}</p>` : ''}</section>` : '';
+  const notifCard = pc ? `<section class="gcard"><h4>${h(t('set.notif'))}</h4>
+      <p class="hint">${h(t('set.notifHint'))}</p>
+      <div><button type="button" class="btn" id="setTest">${h(t('set.test'))}</button></div></section>` : '';
+  const battCard = `<section class="gcard"><h4>${h(t('set.batt'))}</h4>
       <div class="set-row"><label class="check"><input type="checkbox" id="setBattOn" ${c.battery?.notify ? 'checked' : ''}> ${h(t('set.battOn'))}</label>
         <input type="number" id="setBattAt" min="1" max="240" value="${h(c.battery?.at ?? 220)}" aria-label="${h(t('set.battOn'))}"></div>
-      <p class="hint">${h(t('set.battHint'))}</p></section>
-    <section class="gcard"><h4>${h(t('set.rem'))}</h4>
+      <p class="hint">${h(t('set.battHint'))}</p></section>`;
+  const remCard = `<section class="gcard"><h4>${h(t('set.rem'))}</h4>
       <div class="set-row"><label class="check"><input type="checkbox" id="setRemOn" ${c.reminder?.enabled ? 'checked' : ''}> ${h(t('set.remOn'))}</label>
         <input type="time" id="setRemTime" value="${h(c.reminder?.time || '21:00')}" aria-label="${h(t('set.remOn'))}"></div>
-      <p class="hint">${h(t('set.remHint'))}</p></section>
-    <section class="gcard"><h4>${h(t('set.ci'))}</h4>
+      <p class="hint">${h(t('set.remHint'))}</p></section>`;
+  const wkCard = `<section class="gcard"><h4>${h(t('set.wk'))}</h4>
+      <div class="set-row"><label class="check"><input type="checkbox" id="setWkOn" ${c.weekly?.enabled !== false ? 'checked' : ''}> ${h(t('set.wkOn'))}</label>
+        <input type="time" id="setWkTime" value="${h(c.weekly?.time || '21:00')}" aria-label="${h(t('set.wkOn'))}"></div>
+      <p class="hint">${h(t('set.wkHint'))}</p></section>`;
+  const ciCard = `<section class="gcard"><h4>${h(t('set.ci'))}</h4>
       <label class="check"><input type="checkbox" id="setCiAuto" ${c.checkin?.auto !== false ? 'checked' : ''}> ${h(t('set.ciAuto'))}</label>
       <label class="check"><input type="checkbox" id="setCiNotify" ${c.checkin?.notify !== false ? 'checked' : ''}> ${h(t('set.ciNotify'))}</label>
-      <p class="hint">${h(t('set.ciHint'))}</p></section>
-    ${window.__web ? '' : '<section class="gcard" id="codesSec"></section>'}
-    <section class="gcard"><h4>${h(t('set.sg'))}</h4>
+      <p class="hint">${h(t('set.ciHint'))}</p></section>`;
+  const showCard = `<section class="gcard"><h4>${h(t('set.show'))}</h4>
+      ${[['checkin', 'ci.title'], ['engagement', 'dl.engagement'], ['scratchVideo', 'dl.scratchVideo'], ['weekly', 'dl.weekly'], ['temple', 'dl.temple']].map(([k, lab]) => `<label class="check"><input type="checkbox" data-show="${k}" ${dl[k] !== false ? 'checked' : ''}> ${h(t(lab))}</label>`).join('')}
+      <p class="hint">${h(t('set.showHint'))}</p></section>`;
+  const sgCard = `<section class="gcard"><h4>${h(t('set.sg'))}</h4>
       <label class="check"><input type="checkbox" id="setSgNew" ${sg.notifyNew !== false ? 'checked' : ''}> ${h(t('set.sgNew'))}</label>
       <div class="set-row"><label class="check"><input type="checkbox" id="setSgPity" ${sg.notifyPity !== false ? 'checked' : ''}> ${h(t('set.sgPity'))}</label>
         <input type="number" id="setSgPityAt" min="1" max="89" value="${h(sg.pityAt ?? 10)}" aria-label="${h(t('set.sgPity'))}"> <span class="hint">${h(t('set.sgPityTail'))}</span></div>
       <div class="set-row"><label class="check"><input type="checkbox" id="setSgEnd" ${sg.notifyEnd !== false ? 'checked' : ''}> ${h(t('set.sgEnd'))}</label>
         <input type="number" id="setSgEndDays" min="1" max="14" value="${h(sg.endDays ?? 3)}" aria-label="${h(t('set.sgEnd'))}"> <span class="hint">${h(t('set.sgEndTail'))}</span></div>
-      <p class="hint">${h(t('set.sgHint'))}</p></section>
-    <section class="gcard"><h4>${h(t('set.wk'))}</h4>
-      <div class="set-row"><label class="check"><input type="checkbox" id="setWkOn" ${c.weekly?.enabled !== false ? 'checked' : ''}> ${h(t('set.wkOn'))}</label>
-        <input type="time" id="setWkTime" value="${h(c.weekly?.time || '21:00')}" aria-label="${h(t('set.wkOn'))}"></div>
-      <p class="hint">${h(t('set.wkHint'))}</p></section>
-    <section class="gcard"><h4>${h(t('set.show'))}</h4>
-      ${[['checkin', 'ci.title'], ['engagement', 'dl.engagement'], ['scratchVideo', 'dl.scratchVideo'], ['weekly', 'dl.weekly'], ['temple', 'dl.temple']].map(([k, lab]) => `<label class="check"><input type="checkbox" data-show="${k}" ${dl[k] !== false ? 'checked' : ''}> ${h(t(lab))}</label>`).join('')}
-      <p class="hint">${h(t('set.showHint'))}</p></section>
-    ${window.__web ? '' : `<div><button class="btn" id="setTest">${h(t('set.test'))}</button></div>`}
-  </div>`;
+      <p class="hint">${h(t('set.sgHint'))}</p></section>`;
+  const group = (key, title, cards) => `<div class="set-group g-${key}"><h3 class="section-title set-gh">${h(title)}</h3>${cards.filter(Boolean).join('')}</div>`;
+  $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('set.title'))}</h2></div></section>
+  <div class="set-wrap"><div class="set-list set-cols">
+    ${group('general', t('set.g.general'), [langCard, windowCard, notifCard, pc ? '<section class="gcard" id="xferSec"></section>' : ''])}
+    ${group('dailies', t('set.g.dailies'), [battCard, remCard, wkCard, ciCard, showCard])}
+    ${group('hoyo', t('set.g.hoyo'), [sgCard, pc ? '<section class="gcard" id="codesSec"></section>' : ''])}
+  </div></div>`;
   const save = async (patch) => {
     const cur = S.store.settings || {};
     S.store.settings = { ...cur, ...patch, battery: { ...cur.battery, ...patch.battery }, reminder: { ...cur.reminder, ...patch.reminder }, dailies: { ...cur.dailies, ...patch.dailies }, checkin: { ...cur.checkin, ...patch.checkin }, weekly: { ...cur.weekly, ...patch.weekly }, signals: { ...cur.signals, ...patch.signals } };

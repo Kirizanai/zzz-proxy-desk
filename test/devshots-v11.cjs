@@ -7,6 +7,15 @@ const hoyo = require('../app/src/hoyolab.js');
 const F = require('./fixtures-gacha.cjs');
 module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, saveStore }) => {
   const out = process.env.ZZZ_SHOTDIR;
+  // HoYoLAB portraits: served from ZZZ_FACES (stand-in pictures) if given, otherwise refused at once, so the
+  // app falls back to its own pictures as it does offline.
+  electron.session.defaultSession.protocol.handle('https', async (req) => {
+    const u = new URL(req.url);
+    if (u.hostname !== 'act-webstatic.hoyoverse.com') return electron.net.fetch(req, { bypassCustomProtocolHandlers: true });
+    const f = process.env.ZZZ_FACES && path.join(process.env.ZZZ_FACES, path.basename(u.pathname));
+    if (f && fs.existsSync(f)) return new Response(fs.readFileSync(f), { headers: { 'content-type': 'image/png' } });
+    return new Response('', { status: 404 });
+  });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const js = (c) => win.webContents.executeJavaScript(c);
   const shot = async (n) => { await wait(250); fs.writeFileSync(path.join(out, n), (await win.webContents.capturePage()).toPNG()); };
@@ -52,8 +61,24 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     await shot('s1-top.png');
     await js(`document.querySelector('.sg-plan').scrollIntoView({ block: 'start' })`); await shot('s2-planner.png');
     await js(`document.querySelector('#sgHist').scrollIntoView({ block: 'start' })`); await shot('s3-history.png');
-    const rows = await js(`document.querySelectorAll('.sg-rec').length`);
-    check('history shows the first 30', rows === 30, rows);
+    // grid of faces (default): every S of the channel, pity colour, pull number, 50/50 mark
+    const tiles = await js(`document.querySelectorAll('#sgHist .sgt').length`);
+    check('grid is the default and shows the channel', tiles === 73, tiles);
+    check('grid tile parts', await js(`(() => { const t = document.querySelector('#sgHist .sgt'); return !!t.querySelector('.sgt-face') && /^\\d+$/.test(t.querySelector('.sgt-pity').textContent) && /^#\\d+$/.test(t.querySelector('.sgt-no').textContent) && /^(lo|mid|hi)$/.test([...t.classList].find((c) => c !== 'sgt')); })()`));
+    check('agent faces: HoYoLAB portrait, own picture if offline', await js(`[...document.querySelectorAll('#sgHist img.sgt-face.agent')].every((i) => i.dataset.fallback && (/role_square_avatar_\\d+\\.png$/.test(i.getAttribute('src')) || (i.dataset.fellBack === '1' && i.getAttribute('src') === i.dataset.fallback)))`));
+    check('50/50 marks', await js(`document.querySelectorAll('#sgHist .sgt-mark.won').length`) === 15 && await js(`document.querySelectorAll('#sgHist .sgt-mark.lost').length`) === 29);
+    await js(`document.querySelector('#sgSort').value = 'pityLow'; document.querySelector('#sgSort').dispatchEvent(new Event('change'))`); await wait(200);
+    const pities = await js(`[...document.querySelectorAll('#sgHist .sgt-pity')].map((b) => +b.textContent)`);
+    check('sort by lowest pity', pities.every((p, i) => !i || pities[i - 1] <= p), pities.slice(0, 6).join(','));
+    check('sort is remembered', await js(`S.store.settings.signals.histSort`) === 'pityLow');
+    await js(`document.querySelector('[data-sg-filter="lost"]').click()`); await wait(200);
+    check('filter: only lost 50/50', await js(`(() => { const t = [...document.querySelectorAll('#sgHist .sgt')]; return t.length === 29 && t.every((x) => x.querySelector('.sgt-mark.lost')); })()`));
+    await shot('s3b-grid.png');
+    await js(`document.querySelector('[data-sg-filter="all"]').click()`); await wait(150);
+    await js(`document.querySelector('#sgSort').value = 'new'; document.querySelector('#sgSort').dispatchEvent(new Event('change'))`); await wait(150);
+    // list view (the previous one), remembered too
+    await js(`document.querySelector('[data-sg-view="list"]').click()`); await wait(200);
+    check('list view kept', await js(`document.querySelectorAll('.sg-rec').length`) === 30 && await js(`S.store.settings.signals.histView`) === 'list');
     await js(`document.querySelector('#sgMore').click()`); await wait(200);
     check('show more', await js(`document.querySelectorAll('.sg-rec').length`) === 73);
     await js(`document.querySelector('[data-sg-tab="WEAPON_UP"]').click()`); await wait(200);

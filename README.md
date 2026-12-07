@@ -101,6 +101,8 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   (la misma sesión de HoYoLAB; no hace falta nada del juego). Por canal: pity actual y S garantizada,
   si la próxima S es 50/50 (o 75/25) o UP segura, tiradas por S y por UP frente al promedio del juego,
   50/50 ganados, y cada S con la tirada en que salió (desde un agente se abre su build o su plan).
+  El historial se ve como **cuadrícula de caras** (color del pity, tirada, 50/50 ganado, perdido o
+  garantizado) o como **lista**, ordenado por más nuevas, más viejas o pity, y filtrado por 50/50.
   Recursos (Policromías, Cintas, Boopones, Monocromías), **calculadora** de cuántas tiradas te faltan
   para la próxima S y para asegurar la UP del canal actual, próximos canales y cuenta regresiva.
   Botón **Compartir** (tarjeta en imagen, UID oculto o visible) y exportar a **CSV** o **JSON**. Guarda
@@ -109,8 +111,9 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   garantizada y canal limitado por terminar sin lo destacado.
 - **Desafíos:** Defensa Shiyu y Asalto Mortal, con el agente más flojo de cada equipo.
 - **Agentes nuevos:** stats, sets y materiales para agentes que aún no tienes.
-- **Ajustes:** español o inglés, cerrar o quedarse en la bandeja, iniciar con Windows (minimizada y,
-  si quieres, unos minutos después de encender la PC), avisos.
+- **Ajustes:** en columnas por tema (General, Diarias y batería, Señales y códigos): español o inglés,
+  cerrar o quedarse en la bandeja, iniciar con Windows (minimizada y, si quieres, unos minutos después
+  de encender la PC), avisos.
 - **Re-escaneo automático** cada N minutos, con notificación si cambia una build.
 
 ### App de Android (discos, sin PC)
@@ -314,6 +317,8 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   session; nothing from the game is needed). Per channel: current pity and guaranteed S-Rank, whether the
   next S is a 50/50 (or 75/25) or guaranteed featured, pulls per S and per featured against the game
   average, 50/50s won, and every S-Rank with the pull it came on (an agent opens its build or plan).
+  The history shows as a **grid of faces** (pity colour, pull number, 50/50 won, lost or guaranteed) or
+  as a **list**, sorted newest, oldest or by pity, and filtered by 50/50.
   Resources (Polychromes, Tapes, Boopons, Monochromes), a **calculator** of how many pulls you still need
   for the next S and to secure the current channel's featured one, upcoming channels and countdown.
   **Share** button (image card, UID hidden or shown) and **CSV** or **JSON** export. Every S-Rank is kept
@@ -322,8 +327,9 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   limited channel ending without its featured item.
 - **Challenges:** Shiyu Defense and Deadly Assault, with the weakest agent in each team.
 - **New agents:** stats, sets and materials for agents you do not own yet.
-- **Settings:** Spanish or English, close or stay in the tray, start with Windows (minimized and, if you
-  want, a few minutes after the PC starts), alerts.
+- **Settings:** in columns by topic (General, Dailies and battery, Signals and codes): Spanish or English,
+  close or stay in the tray, start with Windows (minimized and, if you want, a few minutes after the PC
+  starts), alerts.
 - **Automatic re-scan** every N minutes, with a notification when a build changes.
 
 ### Android app (discs, no PC)
