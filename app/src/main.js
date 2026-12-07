@@ -1319,7 +1319,14 @@ async function createWindow() {
   win.webContents.on('will-navigate', stayHome);
   win.webContents.on('will-redirect', stayHome);
   win.on('close', (e) => {
-    if (quitting || store.settings.closeAction !== 'tray') return;
+    if (quitting) return;
+    if (store.settings.closeAction !== 'tray') {
+      // "Close the app": quit for real. Hidden HoYoLAB windows would otherwise keep the app running with no
+      // window, and opening it again would do nothing until they closed (up to a few minutes).
+      quitting = true;
+      setImmediate(() => app.quit());
+      return;
+    }
     e.preventDefault();
     win.hide();
     if (!store.notesState.hiddenHintShown) {
@@ -1365,9 +1372,17 @@ app.on('web-contents-created', (_e, wc) => {
 // "Start with Windows" can wait a few minutes (settings.startDelay) so the app does not add to the login rush.
 // Opening the .exe during that wait starts it right away and shows the window.
 let wakeEarly = null;
+let appReady = false;
 let openedByUser = false;
 app.on('second-instance', () => {
   if (wakeEarly) { openedByUser = true; wakeEarly(); return; }
+  // Opened again while this copy is closing: start a fresh one as soon as this one is gone.
+  if (quitting) { app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--hidden') }); return; }
+  if (!win || win.isDestroyed()) {
+    if (!appReady) return; // still starting: the window appears on its own
+    createWindow().then(showWindow).catch((e) => console.error('reopen window', e.message));
+    return;
+  }
   showWindow();
 });
 app.whenReady().then(async () => {
@@ -1387,6 +1402,7 @@ app.whenReady().then(async () => {
   registerIpc();
   registerHotkey();
   await createWindow();
+  appReady = true;
   if (openedByUser) showWindow();
   scheduleRefresh();
   updateTray();
@@ -1415,4 +1431,8 @@ app.on('before-quit', (e) => {
   flushedOnQuit = true;
   Promise.race([hoyo.flush(), new Promise((r) => setTimeout(r, 1500))]).finally(() => app.quit());
 });
-app.on('window-all-closed', async () => { stopCapture(); hoyo.closeApiWindow(); await ocr.terminate().catch(() => {}); app.quit(); });
+app.on('window-all-closed', async () => {
+  stopCapture(); hoyo.closeApiWindow();
+  await Promise.race([ocr.terminate().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
+  app.quit();
+});

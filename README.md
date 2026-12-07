@@ -158,8 +158,8 @@ node test/codes-unit.cjs                         # códigos de canje: lista, res
 node test/gacha-unit.cjs                         # Señales: pity, 50/50, suerte, calculadora, exportar
 node test/rename-unit.cjs                        # paso de datos del nombre anterior (ZZZ Score)
 node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
-# HoYoLAB: reintento de la ventana oculta (con Electron, ver el comentario del archivo)
-# test/devhoyo-retry.cjs
+# HoYoLAB: reintento de la ventana oculta, y cerrar/volver a abrir la app (con Electron, ver el
+# comentario de cada archivo): test/devhoyo-retry.cjs, test/devclose.cjs
 ```
 Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `ZZZ_DEVSCRIPT`).
 
@@ -371,8 +371,8 @@ node test/codes-unit.cjs                            # redemption codes: list, Ho
 node test/gacha-unit.cjs                            # Signals: pity, 50/50, luck, calculator, export
 node test/rename-unit.cjs                           # data move from the former name (ZZZ Score)
 node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
-# HoYoLAB: hidden-window retry (runs in Electron, see the file's comment)
-# test/devhoyo-retry.cjs
+# HoYoLAB hidden-window retry, and closing/reopening the app (run in Electron, see each file's
+# comment): test/devhoyo-retry.cjs, test/devclose.cjs
 ```
 The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIPT` variable).
 
