@@ -8,6 +8,7 @@ on:
       - 'engine/**'
       - 'tools/audit-shipped.cjs'
       - 'tools/publish-release.sh'
+      - 'tools/check-fuses.cjs'
       - '.github/workflows/exe.yml'
   # Dependabot and other PRs are built before merging.
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'engine/**'
       - 'tools/audit-shipped.cjs'
       - 'tools/publish-release.sh'
+      - 'tools/check-fuses.cjs'
       - '.github/workflows/exe.yml'
   workflow_dispatch:
 
@@ -37,6 +39,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -73,6 +77,8 @@ jobs:
           test -f "win-unpacked/$N.exe"
           # The .exe must carry the app's own name and icon, not Electron's.
           pwsh -NoProfile -Command "\$i = (Get-Item 'win-unpacked/$N.exe').VersionInfo; if (\$i.ProductName -ne '$N') { Write-Error ('ProductName: ' + \$i.ProductName); exit 1 }; \$i.ProductName"
+          # Electron fuses: no run-as-node / NODE_OPTIONS / --inspect, cookies encrypted on disk.
+          node ../../tools/check-fuses.cjs "win-unpacked/$N.exe"
           rm -rf "$N" && mv win-unpacked "$N"
           Z="ZZZ-Proxy-Desk-$V-folder.zip"
           if command -v 7z > /dev/null; then 7z a -tzip -mx=7 "$Z" "$N" > /dev/null
@@ -107,6 +113,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write      # build provenance (attestation) below
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,3 +132,12 @@ jobs:
         run: |
           V=$(node -p "require('./app/package.json').version")
           tools/publish-release.sh "pc-v$V" "PC $V" true out/*.exe out/*.zip
+
+      # Signed record that these files were built here, from this commit (public repositories only).
+      # Check a download with: gh attestation verify <file> -R <owner>/<repo>
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: |
+            out/*.exe
+            out/*.zip

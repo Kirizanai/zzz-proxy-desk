@@ -25,6 +25,8 @@ const { createTransfer } = require('./transfer');
 const CODES = require('./codes');
 const G = require('./gacha');
 const { migrateUserData } = require('./rename-migrate');
+const { rewriteCookies } = require('./cookie-crypt');
+const { isAllowedExternal, isLocalImagePath } = require('./safe-input');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
@@ -1229,7 +1231,9 @@ function registerIpc() {
     return r.filePaths.length;
   });
   ipcMain.handle('capture:files', async (_e, paths) => {
-    for (const f of paths || []) { const img = nativeImage.createFromPath(f); if (!img.isEmpty()) queueOcr(img, path.basename(f)); }
+    // Only pictures on this computer (no network paths), at most 50 at a time.
+    const list = (Array.isArray(paths) ? paths : []).filter((f) => isLocalImagePath(f)).slice(0, 50);
+    for (const f of list) { const img = nativeImage.createFromPath(f); if (!img.isEmpty()) queueOcr(img, path.basename(f)); }
     return true;
   });
   ipcMain.handle('share:capture', async (_e, rect) => {
@@ -1249,7 +1253,7 @@ function registerIpc() {
     clipboard.writeImage(img);
     return true;
   });
-  ipcMain.handle('open:external', async (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+  ipcMain.handle('open:external', async (_e, url) => { if (isAllowedExternal(url)) shell.openExternal(url); });
   ipcMain.handle('notes:get', async () => notesPayload());
   ipcMain.handle('notes:fetch', async () => fetchNotes({ reason: 'manual' }));
   ipcMain.handle('notes:enable', async () => {
@@ -1308,10 +1312,10 @@ async function createWindow() {
     icon: path.join(ROOT, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (isAllowedExternal(url)) shell.openExternal(url); return { action: 'deny' }; });
   // The app window only ever shows the app's own page: any other page would get the app's functions.
   const appPage = pathToFileURL(path.join(ROOT, 'renderer', 'index.html')).href;
-  const stayHome = (e, url) => { if (url.split('#')[0] !== appPage) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } };
+  const stayHome = (e, url) => { if (url.split('#')[0] !== appPage) { e.preventDefault(); if (isAllowedExternal(url)) shell.openExternal(url); } };
   win.webContents.on('will-navigate', stayHome);
   win.webContents.on('will-redirect', stayHome);
   win.on('close', (e) => {
@@ -1370,6 +1374,11 @@ app.whenReady().then(async () => {
   lockDownSessions();
   pruneFailedShots();
   loadStore();
+  // Packaged builds encrypt cookies on disk; a HoYoLAB session saved before that is rewritten once so it is
+  // stored encrypted too (cookie-crypt.js).
+  if (app.isPackaged && !store.cookieCrypt) {
+    try { await rewriteCookies(session.fromPartition('persist:hoyolab')); store.cookieCrypt = 1; saveStore(); } catch (e) { console.error('cookie rewrite', e.message); }
+  }
   const delay = startHidden ? clampInt(store.settings.startDelay, 0, 240, 0) : 0;
   if (delay) await new Promise((res) => { const tm = setTimeout(res, delay * 60_000); wakeEarly = () => { clearTimeout(tm); res(); }; });
   wakeEarly = null;

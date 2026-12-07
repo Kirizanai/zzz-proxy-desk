@@ -49,6 +49,11 @@ keytool -genkeypair -alias zzzscore -keyalg RSA -keysize 3072 -validity 10000 -s
 Contenido de `ZZZ_KEYSTORE_BASE64` en PowerShell:
 `[Convert]::ToBase64String([IO.File]::ReadAllBytes("zzz.p12")) | Set-Clipboard`
 
+GitHub compila el APK sin firmar y lo firma en un paso aparte que no ejecuta nada de la compilación, así
+que ninguna dependencia ve la clave. Antes de publicar revisa que el certificado sea el de
+`mobile/signing-cert.sha256`; si usas tu propia clave, pon ahí su huella SHA-256
+(`keytool -list -v -keystore zzz.p12`, línea "SHA256").
+
 ### Instalar
 Descarga `ZZZ-Proxy-Desk-Android-x.y.z.apk` del release **Android x.y.z** (sección Releases del repositorio)
 o el artefacto `ZZZ-Proxy-Desk-APK-N` de la ejecución en Actions, pasa el `.apk` al celular y ábrelo. Android pedirá permitir apps de esa fuente; Play Protect puede avisar que es desconocida.
@@ -106,6 +111,11 @@ keytool -genkeypair -alias zzzscore -keyalg RSA -keysize 3072 -validity 10000 -s
 ```
 `ZZZ_KEYSTORE_BASE64` content in PowerShell:
 `[Convert]::ToBase64String([IO.File]::ReadAllBytes("zzz.p12")) | Set-Clipboard`
+
+GitHub builds the APK unsigned and signs it in a separate step that runs nothing from the build, so no
+dependency ever sees the key. Before publishing it checks that the certificate is the one in
+`mobile/signing-cert.sha256`; if you use your own key, put its SHA-256 fingerprint there
+(`keytool -list -v -keystore zzz.p12`, "SHA256" line).
 
 ### Installing
 Download `ZZZ-Proxy-Desk-Android-x.y.z.apk` from the **Android x.y.z** release (the repository's Releases

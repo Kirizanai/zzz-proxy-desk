@@ -101,6 +101,11 @@ function createLanServer({ transfer, onRejected }) {
         try {
           await new Promise((resolve, reject) => {
             const s = http.createServer((req, res) => { try { handle(req, res); } catch { try { res.writeHead(500); res.end(); } catch { /* closed */ } } });
+            // A request is one short GET: slow or idle connections are closed instead of holding the server.
+            s.headersTimeout = 5_000;
+            s.requestTimeout = 10_000;
+            s.keepAliveTimeout = 1_000;
+            s.setTimeout(30_000, (sock) => sock.destroy());
             s.once('error', reject);
             s.listen(pt, '0.0.0.0', () => { server = s; port = pt; resolve(); });
           });

@@ -1,7 +1,7 @@
 {
   "name": "zzz-proxy-desk",
   "productName": "ZZZ - Proxy Desk",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "ZZZ - Proxy Desk",
   "main": "src/main.js",
   "author": "Kirizanai",
@@ -61,6 +61,13 @@
       "deleteAppDataOnUninstall": false,
       "artifactName": "ZZZ-Proxy-Desk-Setup-${version}.exe",
       "include": "build/installer.nsh"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableCookieEncryption": true,
+      "grantFileProtocolExtraPrivileges": false
     }
   }
 }

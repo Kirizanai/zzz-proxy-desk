@@ -56,6 +56,10 @@ Android hay que permitir que el navegador o el gestor de archivos instale apps d
 **Comprobar que el archivo es el que compiló GitHub:** las notas de cada release y el resumen de la
 ejecución muestran su SHA-256 (los artefactos traen además un `.sha256`). En PowerShell:
 `Get-FileHash .\ZZZ-Proxy-Desk-<versión>-folder.zip -Algorithm SHA256` (o el archivo que bajaste) debe dar el mismo valor.
+Además, cada archivo de Releases lleva una constancia firmada de que GitHub lo compiló desde este
+repositorio. Con [GitHub CLI](https://cli.github.com/):
+`gh attestation verify <archivo> -R Kirizanai/zzz-proxy-desk`. El APK siempre va firmado con el mismo
+certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/signing-cert.sha256).
 
 ### Cómo trae tus builds (PC)
 | Fuente | Qué trae | Toca el juego |
@@ -153,6 +157,7 @@ node test/transfer.cjs                           # PC → celular: servidor de l
 node test/codes-unit.cjs                         # códigos de canje: lista, respuestas de HoYoverse
 node test/gacha-unit.cjs                         # Señales: pity, 50/50, suerte, calculadora, exportar
 node test/rename-unit.cjs                        # paso de datos del nombre anterior (ZZZ Score)
+node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
 # HoYoLAB: reintento de la ventana oculta (con Electron, ver el comentario del archivo)
 # test/devhoyo-retry.cjs
 ```
@@ -160,10 +165,14 @@ Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `Z
 
 ### Privacidad y seguridad
 - No toca archivos ni memoria del juego: solo APIs web oficiales e imágenes.
-- La sesión de HoYoLAB vive solo en la PC; el repo no guarda sesiones, cookies ni claves
-  (`.gitignore` excluye `store.json`, `Partitions/` y archivos de firma).
+- La sesión de HoYoLAB vive solo en la PC, con las cookies cifradas en disco por Windows (desde 1.13.1); el
+  repo no guarda sesiones, cookies ni claves (`.gitignore` excluye `store.json`, `Partitions/` y archivos
+  de firma).
 - La ventana de la app solo muestra su propia página: no navega a webs externas, no abre ventanas y no
   concede permisos web; corre con sandbox y aislamiento de contexto. Electron 45 (versión con soporte).
+  El `.exe` no acepta `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` ni `--inspect` (fuses de Electron), solo abre
+  en el navegador enlaces de HoYoLAB, HoYoverse y GitHub, y solo lee capturas de discos locales (nunca
+  rutas de red).
 - Las ventanas de HoYoLAB usan una sesión aparte, con sandbox y sin acceso a Node.
 - Señales solo lee (tres consultas de la herramienta oficial, unas pocas por hora). La copia de tus
   señales queda en `store.json` de la PC; al celular solo llega con el código QR, y allá se revisa campo
@@ -179,7 +188,9 @@ Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `Z
   incluye en el respaldo de Google.
 - Los flujos de GitHub fijan cada acción por su commit y solo leen el repo. Antes de empaquetar
   revisan que nada de lo que va dentro de la app (incluido Electron) tenga vulnerabilidades conocidas,
-  y publican la huella SHA-256 de cada archivo.
+  y publican la huella SHA-256 de cada archivo y su constancia de origen. El APK se compila sin firmar y
+  se firma en un paso aparte que no ejecuta nada de la compilación, así que ninguna dependencia ve la
+  clave.
 - Dependabot propone cada lunes las actualizaciones (npm, Gradle y acciones); cada propuesta se compila
   antes de aceptarla.
 - Las capturas que la app no pudo leer se guardan solo para diagnóstico: las 10 más recientes y nunca
@@ -258,6 +269,10 @@ your browser or file manager to install unknown apps.
 **Check the file is the one GitHub built:** each release's notes and the run summary show its SHA-256
 (artifacts also include a `.sha256`). In PowerShell:
 `Get-FileHash .\ZZZ-Proxy-Desk-<version>-folder.zip -Algorithm SHA256` (or whichever file you downloaded) must give the same value.
+Each file in Releases also carries a signed record that GitHub built it from this repository. With
+[GitHub CLI](https://cli.github.com/): `gh attestation verify <file> -R Kirizanai/zzz-proxy-desk`. The APK is
+always signed with the same certificate; its SHA-256 fingerprint is in
+[`mobile/signing-cert.sha256`](mobile/signing-cert.sha256).
 
 ### Where your builds come from (PC)
 | Source | What it reads | Touches the game |
@@ -355,6 +370,7 @@ node test/transfer.cjs                              # PC → phone: the PC serve
 node test/codes-unit.cjs                            # redemption codes: list, HoYoverse answers
 node test/gacha-unit.cjs                            # Signals: pity, 50/50, luck, calculator, export
 node test/rename-unit.cjs                           # data move from the former name (ZZZ Score)
+node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
 # HoYoLAB: hidden-window retry (runs in Electron, see the file's comment)
 # test/devhoyo-retry.cjs
 ```
@@ -362,10 +378,14 @@ The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIP
 
 ### Privacy and security
 - It never touches game files or memory: only official web APIs and images.
-- The HoYoLAB session lives on the PC only; the repo holds no sessions, cookies or keys
-  (`.gitignore` excludes `store.json`, `Partitions/` and signing files).
+- The HoYoLAB session lives on the PC only, with cookies encrypted on disk by Windows (since 1.13.1); the
+  repo holds no sessions, cookies or keys (`.gitignore` excludes `store.json`, `Partitions/` and signing
+  files).
 - The app window only shows its own page: it never navigates to outside sites, opens windows or grants
   web permissions; it runs sandboxed with context isolation. Electron 45 (supported version).
+  The `.exe` ignores `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` and `--inspect` (Electron fuses), only opens
+  HoYoLAB, HoYoverse and GitHub links in the browser, and only reads screenshots from local drives (never
+  network paths).
 - HoYoLAB windows use a separate session, sandboxed and without Node access.
 - Signals only reads (three requests to the official tool, a few per hour). The copy of your signals stays
   in the PC's `store.json`; it reaches the phone only through the QR code, where it is checked field by
@@ -381,7 +401,8 @@ The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIP
   of Google backups.
 - GitHub workflows pin every action to its commit and only read the repo. Before packaging they check
   that nothing shipped inside the app (Electron included) has known vulnerabilities, and they publish the
-  SHA-256 fingerprint of each file.
+  SHA-256 fingerprint of each file and its provenance record. The APK is built unsigned and signed in a
+  separate step that runs nothing from the build, so no dependency ever sees the key.
 - Dependabot proposes updates every Monday (npm, Gradle and actions); each proposal is built before you
   accept it.
 - Captures the app could not read are kept only for diagnosis: the 10 newest, never older than 30 days.

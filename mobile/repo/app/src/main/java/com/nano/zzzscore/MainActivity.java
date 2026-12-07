@@ -96,7 +96,8 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return false;
-                openExternal(u);
+                // Outside links open in the browser, https only (no tel:, market:, intent: and the like).
+                if ("https".equals(u.getScheme())) openExternal(u);
                 return true;
             }
         });
