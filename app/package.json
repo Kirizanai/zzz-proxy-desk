@@ -1,0 +1,66 @@
+{
+  "name": "zzz-proxy-desk",
+  "productName": "ZZZ - Proxy Desk",
+  "version": "1.13.0",
+  "description": "ZZZ - Proxy Desk",
+  "main": "src/main.js",
+  "author": "Kirizanai",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.nano.zzzscore",
+    "productName": "ZZZ - Proxy Desk",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "renderer/**",
+      "data/**",
+      "tessdata/**",
+      "build/icon.png",
+      "package.json",
+      "build/icon.ico",
+      "build/tray.png",
+      "build/tray@2x.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ZZZ - Proxy Desk",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "ZZZ-Proxy-Desk-Setup-${version}.exe",
+      "include": "build/installer.nsh"
+    }
+  }
+}

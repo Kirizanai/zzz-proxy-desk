@@ -1,0 +1,24 @@
+name: "Idea / Feature request"
+description: "Algo que te gustaría que la app hiciera / Something you would like the app to do"
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: "¿Para cuál app? / Which app?"
+      options:
+        - "PC (Windows)"
+        - "Android"
+        - "Las dos / Both"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "¿Qué te gustaría? / What would you like?"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "¿Para qué te serviría? / How would it help you?"

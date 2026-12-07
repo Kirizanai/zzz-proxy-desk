@@ -1,0 +1,126 @@
+name: EXE (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'engine/**'
+      - 'tools/audit-shipped.cjs'
+      - 'tools/publish-release.sh'
+      - '.github/workflows/exe.yml'
+  # Dependabot and other PRs are built before merging.
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'engine/**'
+      - 'tools/audit-shipped.cjs'
+      - 'tools/publish-release.sh'
+      - '.github/workflows/exe.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned to full commit SHAs (a moved tag cannot change what runs here).
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            engine/package-lock.json
+            app/package-lock.json
+
+      - name: Engine / Motor
+        working-directory: engine
+        run: |
+          npm ci
+          node ../tools/audit-shipped.cjs . --also=rxjs,tslib
+          node build.mjs
+          cp dist/engine.cjs ../app/src/engine.cjs
+
+      - name: Build / Compilar
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci
+          node ../tools/audit-shipped.cjs . --also=electron
+          npm run dist -- --publish never
+
+      # Portable folder: the unpacked app inside one folder named like the app. Unzipped once, it runs from
+      # a fixed place with nothing installed and nothing unpacked on each launch.
+      - name: Portable folder (.zip)
+        working-directory: app/dist
+        run: |
+          V=$(node -p "require('../package.json').version")
+          N=$(node -p "require('../package.json').productName")
+          test -f "win-unpacked/$N.exe"
+          # The .exe must carry the app's own name and icon, not Electron's.
+          pwsh -NoProfile -Command "\$i = (Get-Item 'win-unpacked/$N.exe').VersionInfo; if (\$i.ProductName -ne '$N') { Write-Error ('ProductName: ' + \$i.ProductName); exit 1 }; \$i.ProductName"
+          rm -rf "$N" && mv win-unpacked "$N"
+          Z="ZZZ-Proxy-Desk-$V-folder.zip"
+          if command -v 7z > /dev/null; then 7z a -tzip -mx=7 "$Z" "$N" > /dev/null
+          else pwsh -NoProfile -Command "Compress-Archive -Path '$N' -DestinationPath '$Z'"; fi
+          # The zip must open to one folder with the app inside.
+          { 7z l "$Z" 2>/dev/null || unzip -l "$Z"; } | grep -qF "$N.exe"
+
+      # Fingerprint to check the downloaded file is exactly what this run built.
+      - name: SHA-256
+        working-directory: app/dist
+        run: |
+          # Only the two downloads: installer (Setup) and portable folder.
+          for f in ZZZ-Proxy-Desk-*.exe ZZZ-Proxy-Desk-*.zip; do sha256sum "$f" | tee "$f.sha256"; done
+          ls ZZZ-Proxy-Desk-Setup-*.exe ZZZ-Proxy-Desk-*-folder.zip
+          { echo '### SHA-256'; echo '```'; cat *.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZZZ-Proxy-Desk-EXE-${{ github.run_number }}
+          path: |
+            app/dist/ZZZ-Proxy-Desk-*.exe
+            app/dist/ZZZ-Proxy-Desk-*.zip
+            app/dist/ZZZ-Proxy-Desk-*.sha256
+          retention-days: 30
+
+  # A new PC version (app/package.json) becomes a GitHub release with the installer and the portable folder. Separate job so only this
+  # step, which runs no npm code, gets write access. Pull requests never publish.
+  release:
+    needs: exe
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZZZ-Proxy-Desk-EXE-${{ github.run_number }}
+          path: out
+
+      - name: Release / Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          V=$(node -p "require('./app/package.json').version")
+          tools/publish-release.sh "pc-v$V" "PC $V" true out/*.exe out/*.zip

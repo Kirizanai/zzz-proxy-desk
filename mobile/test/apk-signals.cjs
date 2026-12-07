@@ -1,0 +1,93 @@
+// Señales on the phone: the PC sends its Signal Search records with the builds; the phone checks them field by
+// field, shows the same view, shares the card through Android and exports CSV/JSON. Fake Android side.
+const { app, BrowserWindow } = require('electron');
+const http = require('http'), fs = require('fs'), path = require('path');
+const G = require('../../app/src/gacha.js');
+const F = require('../../test/fixtures-gacha.cjs');
+const ROOT = process.env.WWW || '/tmp/www-test', OUT = process.env.OUT || '/tmp/apkshots';
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0;
+const check = (name, ok, detail = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `  ${detail}` : ''}`); };
+// what the PC sends: its builds plus the Signal Search state
+const hist = {};
+for (const ts of F.index.type_stats) { const n = G.BY_KEY[ts.gacha_type.replace('GACHA_TYPE_', '')].num; hist[n] = [F.hist(n, ts.has_data_vers.filter((v) => v !== '3.4'))]; }
+const sg = G.normalize({ index: F.index, cur: F.cur, hist }, Date.now());
+const pc = JSON.parse(fs.readFileSync('/tmp/apkweb/transfer.json', 'utf8'));
+const withSignals = JSON.stringify({ ...pc, signals: { ...sg, player: { nickname: 'Proxy', uid: '1000000001' } } });
+app.whenReady().then(async () => {
+  const srv = http.createServer((req, res) => {
+    const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => srv.on('listening', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const win = new BrowserWindow({ width: 390, height: 844, show: true, x: 0, y: 0, webPreferences: { preload: path.join(__dirname, 'fake-android-preload.cjs'), contextIsolation: false, sandbox: false } });
+  win.webContents.on('console-message', (_e, lvl, msg) => { if (lvl >= 2) console.log('[page]', msg.slice(0, 220)); });
+  const js = (c) => win.webContents.executeJavaScript(c);
+  const shot = async (n) => fs.writeFileSync(path.join(OUT, n), (await win.webContents.capturePage()).toPNG());
+  const toasts = () => js(`[...document.querySelectorAll('.toast')].map((x) => x.textContent).join(' | ')`);
+  const nav = async (v) => { await js(`document.querySelector('#menuBtn')?.click()`); await wait(250); await js(`document.querySelector('[data-nav="${v}"]')?.click()`); await wait(700); };
+  try {
+    await win.loadURL(`${base}/renderer/index.html`); await wait(3500);
+    await js(`localStorage.clear()`); await win.reload(); await wait(3500);
+
+    // empty: Señales explains how to bring them
+    await nav('signals');
+    check('menu has Señales', await js(`S.view`) === 'signals');
+    check('empty view points to the PC', /En la PC conecta HoYoLAB|On the PC, connect HoYoLAB/.test(await js(`document.querySelector('#main').innerText`)) && await js(`!!document.querySelector('#main [data-go="xfer"]')`));
+    await shot('g0-empty.png');
+
+    // import with the builds
+    await js(`window.__fakeTransfer = ${JSON.stringify(withSignals)}`);
+    await js(`document.querySelector('#main [data-go="xfer"]').click()`); await wait(2500);
+    check('toast says the signals came', /También llegaron tus señales: 143 S|Your signals came too: 143/.test(await toasts()), await toasts());
+    await nav('signals'); await wait(500);
+    const txt = await js(`document.querySelector('#main').innerText.replace(/\\s+/g, ' ')`);
+    check('view shows the channels', /Canal exclusivo|Exclusive Channel/.test(txt) && /Calculadora de tiradas|Pull calculator/.test(txt) && /Historial de S|S-Rank history/.test(txt));
+    check('no refresh button on the phone', await js(`!document.querySelector('#sgRefresh') && !document.querySelector('#sgOpen')`));
+    await shot('g1-signals.png');
+    await js(`document.querySelector('.sg-plan').scrollIntoView()`); await wait(200); await shot('g2-planner.png');
+    await js(`document.querySelector('#sgHist').scrollIntoView()`); await wait(200); await shot('g3-history.png');
+
+    // share: the card fits on the screen and Android gets its rectangle in device pixels
+    await js(`window.scrollTo(0, 0); document.querySelector('#sgShare').click()`); await wait(1500);
+    const r = await js(`(() => { const b = document.querySelector('#sgCard').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight }; })()`);
+    check('share card fits the phone screen', r.x >= 0 && r.y >= 0 && r.x + r.w <= r.vw + 1 && r.y + r.h <= r.vh + 1, JSON.stringify(r));
+    await shot('g4-share.png');
+    check('one share button on the phone', await js(`!document.querySelector('#sgcCopy') && /Compartir imagen|Share image/.test(document.querySelector('#sgcSave').textContent)`));
+    await js(`window.__nativeLog = []; document.querySelector('#sgcSave').click()`); await wait(400);
+    const log = await js(`JSON.stringify(window.__nativeLog)`);
+    check('Android draws the card and opens the share menu', /captureRect/.test(log) && /shareCaptured","ZZZ-senales-todo"/.test(log), log);
+    await js(`document.querySelector('#sgcClose').click()`); await wait(200);
+
+    // export goes to Android's share menu as a file
+    await js(`window.__nativeLog = []; document.querySelector('[data-sg-export="csv"]').click()`); await wait(500);
+    const csv = await js(`window.__sharedText || ''`);
+    check('CSV export shared', /shareText","ZZZ-senales-\d{4}-\d\d-\d\d\.csv","text\/csv"/.test(await js(`JSON.stringify(window.__nativeLog)`)) && csv.split('\r\n').filter(Boolean).length === 144, csv.slice(0, 80));
+    await js(`document.querySelector('[data-sg-export="json"]').click()`); await wait(500);
+    check('JSON export shared', JSON.parse(await js(`window.__sharedText`)).records.length === 143);
+
+    // kept after a restart
+    await win.reload(); await wait(3500); await nav('signals');
+    check('kept after a restart', /Canal exclusivo|Exclusive Channel/.test(await js(`document.querySelector('#main').innerText`)));
+
+    // hostile data from a fake "PC": cleaned field by field
+    const evil = JSON.parse(withSignals);
+    evil.builds = [];
+    evil.signals.records = [{ ch: 'CHARACTER_UP', sort: 9999, id: '1601', name: '<img src=x onerror=alert(1)>', icon: 'javascript:alert(1)', kind: 'agent', pity: 500, time: Date.now() }, { ch: 'EVIL', sort: 1, id: '1' }];
+    evil.signals.player = { nickname: '<b>x</b>', uid: 'abc' };
+    await js(`window.__fakeTransfer = ${JSON.stringify(JSON.stringify(evil))}; document.querySelectorAll('.toast').forEach((x) => x.remove())`);
+    await js(`window.__nativeLog = []; window.zzz.transferScan().then((x) => window.__r = x).catch((e) => window.__r = String(e))`); await wait(1500);
+    const st = await js(`JSON.parse(localStorage.getItem('zzzScore.v1')).signals`);
+    const bad = st.records.find((x) => x.sort === 9999);
+    check('hostile record cleaned', bad && bad.icon === null && bad.pity === 100 && !st.records.some((x) => x.ch === 'EVIL'), JSON.stringify(bad));
+    check('records merged, nothing lost', st.records.length === 144, st.records.length);
+    check('bad UID dropped', st.player.uid === '', JSON.stringify(st.player));
+    await nav('signals');
+    check('no markup rendered', await js(`!document.querySelector('#main img[src="x"]') && !document.querySelector('#main b b')`));
+  } catch (e) { console.error('ERR', e); fails++; }
+  console.log(fails ? `${fails} failed` : 'all passed');
+  srv.close(); app.exit(fails ? 1 : 0);
+});

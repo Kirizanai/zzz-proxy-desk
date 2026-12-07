@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Proxy Desk</string>
+    <string name="share_label">Leer disco en Proxy Desk</string>
+    <string name="pick_title">Elige capturas de discos o toma una foto</string>
+    <string name="no_browser">No hay un navegador para abrir el enlace.</string>
+</resources>

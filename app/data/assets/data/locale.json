@@ -1,0 +1,820 @@
+{
+"suits": {
+"31000": {
+"en": "Woodpecker Electro",
+"es": "Tecno pícido"
+},
+"31100": {
+"en": "Puffer Electro",
+"es": "Tecno tetraodóntido"
+},
+"31200": {
+"en": "Shockstar Disco",
+"es": "Disco sacudestrellas"
+},
+"31300": {
+"en": "Freedom Blues",
+"es": "Blues libre"
+},
+"31400": {
+"en": "Hormone Punk",
+"es": "Punk hormonal"
+},
+"31500": {
+"en": "Soul Rock",
+"es": "Rock espiritual"
+},
+"31600": {
+"en": "Swing Jazz",
+"es": "Jazz oscilante"
+},
+"31800": {
+"en": "Chaos Jazz",
+"es": "Jazz caótico"
+},
+"31900": {
+"en": "Proto Punk",
+"es": "Punk primitivo"
+},
+"32200": {
+"en": "Inferno Metal",
+"es": "Metal infernal"
+},
+"32300": {
+"en": "Chaotic Metal",
+"es": "Metal caótico"
+},
+"32400": {
+"en": "Thunder Metal",
+"es": "Metal eléctrico"
+},
+"32500": {
+"en": "Polar Metal",
+"es": "Metal polar"
+},
+"32600": {
+"en": "Fanged Metal",
+"es": "Metal colmilludo"
+},
+"32700": {
+"en": "Branch & Blade Song",
+"es": "Balada de la rama y la espada"
+},
+"32800": {
+"en": "Astral Voice",
+"es": "Voz astral"
+},
+"32900": {
+"en": "Shadow Harmony",
+"es": "Armonía umbría"
+},
+"33000": {
+"en": "Phaethon's Melody",
+"es": "Melodía de Faetón"
+},
+"33100": {
+"en": "Yunkui Tales",
+"es": "Fábula Yunkui"
+},
+"33200": {
+"en": "King of the Summit",
+"es": "Monarca del Pináculo"
+},
+"33300": {
+"en": "Dawn's Bloom",
+"es": "Floración del alba"
+},
+"33400": {
+"en": "Moonlight Lullaby",
+"es": "Nana a la luz cenicienta"
+},
+"33500": {
+"en": "White Water Ballad",
+"es": "Balada de aguas blancas"
+},
+"33600": {
+"en": "Shining Aria",
+"es": "Aria radiante"
+},
+"33700": {
+"en": "Bunny in Wonderland",
+"es": "Conejo en el país de las maravillas"
+},
+"33800": {
+"en": "Notes From the Chained",
+"es": "Diario de una prisionera"
+},
+"33900": {
+"en": "Wuthering Salon",
+"es": "Salón huracanado"
+},
+"34000": {
+"en": "The Sky Ablaze",
+"es": "Firmamento llameante"
+},
+"34100": {
+"en": "Feathered Fate",
+"es": "Hado emplumado"
+},
+"34200": {
+"en": "Thorned Rose",
+"es": "Rosa espinosa"
+},
+"34300": {
+"en": "Monument of the Star",
+"es": "Monumento de la estrella"
+},
+"34400": {
+"en": "Bloodwing Nocturne",
+"es": "Nocturno de ala carmesí"
+}
+},
+"agents": {
+"1011": {
+"en": "Anby",
+"es": "Anby"
+},
+"1021": {
+"en": "Nekomata",
+"es": "Nekomata"
+},
+"1031": {
+"en": "Nicole",
+"es": "Nicole"
+},
+"1041": {
+"en": "Soldier 11",
+"es": "N.º 11"
+},
+"1051": {
+"en": "Yidhari",
+"es": "Yidhari"
+},
+"1061": {
+"en": "Corin",
+"es": "Corin"
+},
+"1071": {
+"en": "Caesar",
+"es": "César"
+},
+"1081": {
+"en": "Billy",
+"es": "Billy"
+},
+"1091": {
+"en": "Miyabi",
+"es": "Miyabi"
+},
+"1101": {
+"en": "Koleda",
+"es": "Koleda"
+},
+"1111": {
+"en": "Anton",
+"es": "Antón"
+},
+"1121": {
+"en": "Ben",
+"es": "Ben"
+},
+"1131": {
+"en": "Soukaku",
+"es": "Soukaku"
+},
+"1141": {
+"en": "Lycaon",
+"es": "Lycaon"
+},
+"1151": {
+"en": "Lucy",
+"es": "Lucy"
+},
+"1161": {
+"en": "Lighter",
+"es": "Lighter"
+},
+"1171": {
+"en": "Burnice",
+"es": "Burnice"
+},
+"1181": {
+"en": "Grace",
+"es": "Grace"
+},
+"1191": {
+"en": "Ellen",
+"es": "Ellen"
+},
+"1201": {
+"en": "Harumasa",
+"es": "Harumasa"
+},
+"1211": {
+"en": "Rina",
+"es": "Rina"
+},
+"1221": {
+"en": "Yanagi",
+"es": "Yanagi"
+},
+"1241": {
+"en": "Zhu Yuan",
+"es": "Zhu Yuan"
+},
+"1251": {
+"en": "Qingyi",
+"es": "Qingyi"
+},
+"1261": {
+"en": "Jane",
+"es": "Jane"
+},
+"1271": {
+"en": "Seth",
+"es": "Seth"
+},
+"1281": {
+"en": "Piper",
+"es": "Piper"
+},
+"1291": {
+"en": "Hugo",
+"es": "Hugo"
+},
+"1301": {
+"en": "Orphie & Magus",
+"es": "Orfia y Magas"
+},
+"1311": {
+"en": "Astra Yao",
+"es": "Astra Yao"
+},
+"1321": {
+"en": "Evelyn",
+"es": "Evelyn"
+},
+"1331": {
+"en": "Vivian",
+"es": "Vivian"
+},
+"1341": {
+"en": "Zhao",
+"es": "Zhao"
+},
+"1351": {
+"en": "Pulchra",
+"es": "Pulchra"
+},
+"1361": {
+"en": "Trigger",
+"es": "Gatillo"
+},
+"1371": {
+"en": "Yixuan",
+"es": "Yixuan"
+},
+"1381": {
+"en": "Soldier 0 - Anby",
+"es": "N.º 0: Anby"
+},
+"1391": {
+"en": "Ju Fufu",
+"es": "Ju Fufu"
+},
+"1401": {
+"en": "Alice",
+"es": "Alice"
+},
+"1411": {
+"en": "Yuzuha",
+"es": "Yuzuha"
+},
+"1421": {
+"en": "Pan Yinhu",
+"es": "Pan Yinhu"
+},
+"1431": {
+"en": "Ye Shunguang",
+"es": "Ye Shunguang"
+},
+"1441": {
+"en": "Manato",
+"es": "Manato"
+},
+"1451": {
+"en": "Lucia",
+"es": "Lucía"
+},
+"1461": {
+"en": "Seed",
+"es": "Sporos"
+},
+"1471": {
+"en": "Banyue",
+"es": "Banyue"
+},
+"1481": {
+"en": "Dialyn",
+"es": "Dialyn"
+},
+"1491": {
+"en": "Sunna",
+"es": "Sunna"
+},
+"1501": {
+"en": "Aria",
+"es": "Aria"
+},
+"1511": {
+"en": "Nangong Yu",
+"es": "Nangong Yu"
+},
+"1521": {
+"en": "Cissia",
+"es": "Cissia"
+},
+"1531": {
+"en": "Starlight - Billy",
+"es": "Billy Estelar"
+},
+"1541": {
+"en": "Promeia",
+"es": "Promeia"
+},
+"1551": {
+"en": "Pyrois",
+"es": "Pyrois"
+},
+"1561": {
+"en": "Velina",
+"es": "Velina"
+},
+"1571": {
+"en": "Norma",
+"es": "Norma"
+},
+"1581": {
+"en": "Remielle",
+"es": "Remielle"
+},
+"1591": {
+"en": "Sigrid",
+"es": "Sigrid"
+},
+"1601": {
+"en": "Sunbringer",
+"es": "Dama del Albor"
+},
+"1611": {
+"en": "Claret",
+"es": "Claret"
+},
+"1621": {
+"en": "Roxy",
+"es": "Roxy"
+},
+"1631": {
+"en": "Severian",
+"es": "Severian"
+},
+"1641": {
+"en": "Phoenix",
+"es": "Phoenix"
+},
+"1651": {
+"en": "Kafka",
+"es": "Kafka"
+},
+"1661": {
+"en": "Robin",
+"es": "Robin"
+}
+},
+"wengines": {
+"12001": {
+"en": "[Lunar] Pleniluna",
+"es": "Fase lunar - Plenilunio"
+},
+"12002": {
+"en": "[Lunar] Decrescent",
+"es": "Fase lunar - Luna menguante"
+},
+"12003": {
+"en": "[Lunar] Noviluna",
+"es": "Fase lunar - Novilunio"
+},
+"12004": {
+"en": "[Reverb] Mark I",
+"es": "Repercusión - Modelo I"
+},
+"12005": {
+"en": "[Reverb] Mark II",
+"es": "Repercusión - Modelo II"
+},
+"12006": {
+"en": "[Reverb] Mark III",
+"es": "Repercusión - Modelo III"
+},
+"12007": {
+"en": "[Vortex] Revolver",
+"es": "Turbulencia - Arcabuz"
+},
+"12008": {
+"en": "[Vortex] Arrow",
+"es": "Turbulencia - Flecha"
+},
+"12009": {
+"en": "[Vortex] Hatchet",
+"es": "Turbulencia - Hacha"
+},
+"12010": {
+"en": "[Magnetic Storm] Alpha",
+"es": "Tormenta magnética - Alfa"
+},
+"12011": {
+"en": "[Magnetic Storm] Bravo",
+"es": "Tormenta magnética - Bravo"
+},
+"12012": {
+"en": "[Magnetic Storm] Charlie",
+"es": "Tormenta magnética - Charlie"
+},
+"12013": {
+"en": "[Identity] Base",
+"es": "Identidad - Raíz"
+},
+"12014": {
+"en": "[Identity] Inflection",
+"es": "Identidad - Desinencia"
+},
+"12015": {
+"en": "[Cinder] Cobalt",
+"es": "Ceniza - Cobalto"
+},
+"12016": {
+"en": "[Lunar] Semiluna",
+"es": "Fase lunar - Semiluna"
+},
+"13001": {
+"en": "Street Superstar",
+"es": "Estrella callejera"
+},
+"13002": {
+"en": "Slice of Time",
+"es": "Lapso de tiempo"
+},
+"13003": {
+"en": "Rainforest Gourmet",
+"es": "Gastrónomo selvático"
+},
+"13004": {
+"en": "Starlight Engine",
+"es": "Motor estelar"
+},
+"13005": {
+"en": "Steam Oven",
+"es": "Última cena"
+},
+"13006": {
+"en": "Precious Fossilized Core",
+"es": "Fósil preciado"
+},
+"13007": {
+"en": "Original Transmorpher",
+"es": "Transmorfer original"
+},
+"13008": {
+"en": "Weeping Gemini",
+"es": "Llanto mielgo"
+},
+"13009": {
+"en": "Electro-Lip Gloss",
+"es": "Brillo labial electrizante"
+},
+"13010": {
+"en": "Bunny Band",
+"es": "Cesta conejera"
+},
+"13011": {
+"en": "Spring Embrace",
+"es": "Primavera termal"
+},
+"13012": {
+"en": "Puzzle Sphere",
+"es": "Rompecabezas ilusorio"
+},
+"13013": {
+"en": "Gilded Blossom",
+"es": "Florescencia aurífera"
+},
+"13014": {
+"en": "Radiowave Journey",
+"es": "Tránsito herciano"
+},
+"13015": {
+"en": "Marcato Desire",
+"es": "Anhelo marcato"
+},
+"13016": {
+"en": "Reel Projector",
+"es": "Proyector de celuloide"
+},
+"13017": {
+"en": "Catty Luck",
+"es": "Fortuna felina"
+},
+"13018": {
+"en": "Boisterous Echoes",
+"es": "Ecos bulliciosos"
+},
+"13019": {
+"en": "Cauldron of Clarity",
+"es": "Caldero de la claridad"
+},
+"13020": {
+"en": "The Simmering Pot",
+"es": "Caldero ardiente"
+},
+"13021": {
+"en": "Bloodmarrow Coffer",
+"es": "Arca de médula ósea"
+},
+"13022": {
+"en": "Candlelit Scheme",
+"es": "Truco de las velas"
+},
+"13101": {
+"en": "Demara Battery Mark II",
+"es": "Batería de Demara (II)"
+},
+"13103": {
+"en": "The Vault",
+"es": "Cámara acorazada"
+},
+"13106": {
+"en": "Housekeeper",
+"es": "Amo de llaves"
+},
+"13108": {
+"en": "Starlight Engine Replica",
+"es": "Réplica de motor estelar"
+},
+"13111": {
+"en": "Drill Rig - Red Axis",
+"es": "Taladradora giratoria - Eje rojo"
+},
+"13112": {
+"en": "Big Cylinder",
+"es": "Cilindro neumático de Bigger"
+},
+"13113": {
+"en": "Bashful Demon",
+"es": "Demonio cohibido"
+},
+"13115": {
+"en": "Kaboom the Cannon",
+"es": "Cañón bombástico"
+},
+"13127": {
+"en": "Peacekeeper - Specialized",
+"es": "Pacificador especializado"
+},
+"13128": {
+"en": "Roaring Ride",
+"es": "Viaje estruendoso"
+},
+"13135": {
+"en": "Box Cutter",
+"es": "Cúter"
+},
+"13142": {
+"en": "Tremor Trigram Vessel",
+"es": "Receptáculo de trigramas sísmico"
+},
+"13144": {
+"en": "Grill O'Wisp",
+"es": "Ignición fatua"
+},
+"14001": {
+"en": "Cannon Rotor",
+"es": "Rotor de cañón"
+},
+"14002": {
+"en": "Unfettered Game Ball",
+"es": "Bola de juego desenfrenada"
+},
+"14003": {
+"en": "Six Shooter",
+"es": "Barril giratorio"
+},
+"14102": {
+"en": "Steel Cushion",
+"es": "Almohadillas férreas"
+},
+"14104": {
+"en": "The Brimstone",
+"es": "Petrazufre"
+},
+"14105": {
+"en": "Kraken's Cradle",
+"es": "Cuna del <i>kraken</i>"
+},
+"14107": {
+"en": "Tusks of Fury",
+"es": "Colmillos furibundos"
+},
+"14109": {
+"en": "Hailstorm Shrine",
+"es": "Templo a la granizada estelífera"
+},
+"14110": {
+"en": "Hellfire Gears",
+"es": "Engranaje infernal"
+},
+"14114": {
+"en": "The Restrained",
+"es": "El sometido"
+},
+"14116": {
+"en": "Blazing Laurel",
+"es": "Láurea ardiente"
+},
+"14117": {
+"en": "Flamemaker Shaker",
+"es": "Coctelera incandescente"
+},
+"14118": {
+"en": "Fusion Compiler",
+"es": "Compilador quimérico"
+},
+"14119": {
+"en": "Deep Sea Visitor",
+"es": "Visitante de altamar"
+},
+"14120": {
+"en": "Zanshin Herb Case",
+"es": "Dispensador de fármacos zanshin"
+},
+"14121": {
+"en": "Weeping Cradle",
+"es": "Cuna plañidera"
+},
+"14122": {
+"en": "Timeweaver",
+"es": "Urdidor del tiempo"
+},
+"14124": {
+"en": "Riot Suppressor Mark VI",
+"es": "Antidisturbios (VI)"
+},
+"14125": {
+"en": "Ice-Jade Teapot",
+"es": "Tetera esmeraldina"
+},
+"14126": {
+"en": "Sharpened Stinger",
+"es": "Aguijón agudo"
+},
+"14129": {
+"en": "Myriad Eclipse",
+"es": "Miríada de eclipses"
+},
+"14130": {
+"en": "Bellicose Blaze",
+"es": "Fogonazo belicoso"
+},
+"14131": {
+"en": "Elegant Vanity",
+"es": "Envanecimiento primoroso"
+},
+"14132": {
+"en": "Heartstring Nocturne",
+"es": "Acordes del corazón nocturno"
+},
+"14133": {
+"en": "Flight of Fancy",
+"es": "Revoloteo ensoñador"
+},
+"14134": {
+"en": "Half-Sugar Bunny",
+"es": "Conejita semiazucarada"
+},
+"14136": {
+"en": "Spectral Gaze",
+"es": "Visión espectral"
+},
+"14137": {
+"en": "Qingming Birdcage",
+"es": "Nidal Qingming"
+},
+"14138": {
+"en": "Severed Innocence",
+"es": "Inocencia sacrificada"
+},
+"14139": {
+"en": "Roaring Fur-nace",
+"es": "Rugiente urna de la fortuna"
+},
+"14140": {
+"en": "Practiced Perfection",
+"es": "Excelencia disciplinada"
+},
+"14141": {
+"en": "Metanukimorphosis",
+"es": "Metanukimorfosis"
+},
+"14143": {
+"en": "Cloudcleave Radiance",
+"es": "Esplendor surcanimbos"
+},
+"14145": {
+"en": "Dreamlit Hearth",
+"es": "Hogar de ensueño"
+},
+"14146": {
+"en": "Cordis Germina",
+"es": "Cordis germina"
+},
+"14147": {
+"en": "Wrathful Vajra",
+"es": "Vajra iracundo"
+},
+"14148": {
+"en": "Yesterday Calls",
+"es": "Llamada del ayer"
+},
+"14149": {
+"en": "Thoughtbop",
+"es": "Pensamientos hechos canción"
+},
+"14150": {
+"en": "Angel in the Shell",
+"es": "El ángel en la carcasa"
+},
+"14151": {
+"en": "Neon Fantasies",
+"es": "Delusiones de neón"
+},
+"14152": {
+"en": "Serpentine Seeker",
+"es": "Rastreador serpentino"
+},
+"14153": {
+"en": "Starlight Rider Faceplate",
+"es": "Yelmo de motorista estelar"
+},
+"14154": {
+"en": "Frostfall Sickle",
+"es": "Falce escarchada"
+},
+"14155": {
+"en": "Sol Exuvia",
+"es": "Sol exuvia"
+},
+"14156": {
+"en": "Joyau Dore",
+"es": "Joyau doré"
+},
+"14157": {
+"en": "Chief Sidekick",
+"es": "Subalterno jefe"
+},
+"14158": {
+"en": "Ode of Resurrected Wings",
+"es": "Oda de alas renacidas"
+},
+"14159": {
+"en": "Knight's Extolment",
+"es": "Exaltación de caballería"
+},
+"14160": {
+"en": "Dragonfire Mirage",
+"es": "Miraje draconiano"
+},
+"14161": {
+"en": "Crimson Thirst",
+"es": "Sed escarlata"
+},
+"14162": {
+"en": "Crimson Moon Casket",
+"es": "Féretro de la luna carmesí"
+},
+"14163": {
+"en": "Incarcerating Grip",
+"es": "Agarre de encarcelación"
+},
+"14164": {
+"en": "Plume of Rebirth",
+"es": "Pluma del renacimiento"
+},
+"14165": {
+"en": "Requiem Araneae",
+"es": "Réquiem arácnido"
+},
+"14166": {
+"en": "Iridescent Starsong",
+"es": "Astraria iridiscente"
+}
+}
+}

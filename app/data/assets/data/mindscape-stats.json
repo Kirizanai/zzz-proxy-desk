@@ -1,0 +1,550 @@
+{
+  "comment": "Defines unconditional stat bonuses from mindscapes. Only includes bonuses that are always active (not conditional).",
+  "mindscapes": {
+    "1091": {
+      "comment": "Miyabi",
+      "2": [
+        {
+          "type": "CRIT_Rate",
+          "value": 15,
+          "format": "%",
+          "note": "Upon entering the battlefield, CRIT Rate increases by 15%",
+          "name": "Breath Technique"
+        }
+      ]
+    },
+    "1321": {
+      "comment": "Evelyn",
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 15,
+          "format": "%",
+          "note": "Unconditional ATK increase",
+          "name": "Dance of Fire"
+        }
+      ],
+      "4": [
+        {
+          "type": "CRIT_DMG",
+          "value": 40,
+          "format": "%",
+          "note": "",
+          "name": "Fate's Melody"
+        }
+      ]
+    },
+    "1461": {
+      "comment": "Seed",
+      "6": [
+        {
+          "type": "CRIT_DMG",
+          "value": 50,
+          "format": "%",
+          "note": "Unconditional CRIT DMG increase",
+          "name": "Theory of the Heart"
+        }
+      ]
+    },
+    "1051": {
+      "comment": "Yidhari",
+      "2": [
+        {
+          "type": "CRIT_DMG",
+          "value": 40,
+          "format": "%",
+          "note": "Unconditional CRIT DMG increase",
+          "name": "Who Lingers Here, Lost in Thought?"
+        }
+      ]
+    },
+    "1381": {
+      "comment": "Soldier 0 - Anby",
+      "2": [
+        {
+          "type": "CRIT_Rate",
+          "value": 12,
+          "format": "%",
+          "note": "Unconditional CRIT Rate increase",
+          "name": "Fail-Safe Protocol"
+        }
+      ]
+    },
+    "1191": {
+      "comment": "Ellen",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 12,
+          "format": "%",
+          "note": "",
+          "name": "Glacial Omen"
+        }
+      ],
+      "6": [
+        {
+          "type": "PEN_Ratio",
+          "value": 20,
+          "format": "%",
+          "note": "When using certain attacks (treated as unconditional for simplicity)",
+          "name": "The Feast Begins"
+        }
+      ]
+    },
+    "1351": {
+      "comment": "Pulchra",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 10,
+          "format": "%",
+          "note": "",
+          "name": "Self-Interest"
+        }
+      ],
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 15,
+          "format": "%",
+          "note": "While in Hunter's Gait state",
+          "name": "Opportunistic"
+        }
+      ]
+    },
+    "1441": {
+      "comment": "Manato",
+      "4": [
+        {
+          "type": "HP%",
+          "value": 8,
+          "format": "%",
+          "note": "Unconditional Max HP increase",
+          "name": "Childhood Oath"
+        }
+      ]
+    },
+    "1011": {
+      "comment": "Anby",
+      "1": [
+        {
+          "type": "Energy_Regen",
+          "value": 12,
+          "format": "%",
+          "note": "4th hit of basic",
+          "name": "Rapid Charge Mode"
+        }
+      ]
+    },
+    "1111": {
+      "comment": "Anton",
+      "4": [
+        {
+          "type": "CRIT_Rate",
+          "value": 10,
+          "format": "%",
+          "note": "When Anton uses a Chain Attack or Ultimate, all squad members' CRIT Rate increases by 10% for 12s.",
+          "name": "Everyone Get Fired Up!"
+        }
+      ]
+    },
+    "1311": {
+      "comment": "Astra Yao",
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 19,
+          "format": "%",
+          "note": "The ATK buff from Core Passive: Graceful Andante is further increased by 19%, with an increased maximum of 400. While in the Idyllic Cadenza state, when other characters switch in through a Quick Assist, Chain Attack, Defensive Assist, or Evasive Assist, Astra Yao will additionally follow up with 1 Tremolo and 3 Tone Clusters to attack. This effect can trigger once every 3s.",
+          "name": "Art of Greed"
+        }
+      ]
+    },
+    "1471": {
+      "comment": "Banyue",
+      "2": [
+        {
+          "type": "CRIT_DMG",
+          "value": 15,
+          "format": "%",
+          "note": "The CRIT DMG bonus from the Core Passive is increased by an additional 15%, and the Fire DMG bonus is increased by an additional 15%. While in the Visage of Wrath state, Banyue restores an additional 5 Adrenaline when consuming Mountain's Might to unleash an EX Special Attack.",
+          "name": "Anger Cuts Like a Blade"
+        }
+      ]
+    },
+    "1081": {
+      "comment": "Billy",
+      "4": [
+        {
+          "type": "CRIT_Rate",
+          "value": 32,
+          "format": "%",
+          "note": "When Billy hits an enemy with his EX Special Attack, the skill's CRIT Rate increases based on the distance from the enemy. The closer he is to the target, the greater the effect, up to a maximum increase of 32%.",
+          "name": "Starlight Ballistics"
+        }
+      ]
+    },
+    "1071": {
+      "comment": "Caesar",
+      "2": [
+        {
+          "type": "Energy_Regen",
+          "value": 10,
+          "format": "%",
+          "note": "While Radiant Aegis is active during Core Passive: Barrier of Resilience, Caesar's Energy Generation increases by 10%, and the shield bearer's attack boost is increased to 150% of its original value.",
+          "name": "Legacy of the Far Lands"
+        }
+      ],
+      "6": [
+        {
+          "type": "CRIT_Rate",
+          "value": 30,
+          "format": "%",
+          "note": "",
+          "name": "Overlord's Will"
+        },
+        {
+          "type": "CRIT_DMG",
+          "value": 60,
+          "format": "%",
+          "note": "",
+          "name": "Overlord's Will"
+        }
+      ]
+    },
+    "1391": {
+      "comment": "Ju Fufu",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 12,
+          "format": "%",
+          "note": "",
+          "name": "Super Scary Little Tiger"
+        }
+      ],
+      "2": [
+        {
+          "type": "CRIT_DMG",
+          "value": 22,
+          "format": "%",
+          "note": "",
+          "name": "Almighty Qingming Warrior"
+        }
+      ],
+      "4": [
+        {
+          "type": "CRIT_DMG",
+          "value": 35,
+          "format": "%",
+          "note": "",
+          "name": "Monster-Slaying Tiger Mystic"
+        }
+      ]
+    },
+    "1151": {
+      "comment": "Lucy",
+      "4": [
+        {
+          "type": "CRIT_DMG",
+          "value": 10,
+          "format": "%",
+          "note": "",
+          "name": "Chaos Ball Game"
+        }
+      ]
+    },
+    "1021": {
+      "comment": "Nekomata",
+      "4": [
+        {
+          "type": "CRIT_Rate",
+          "value": 14,
+          "format": "%",
+          "note": "",
+          "name": "Sharpen Claws"
+        }
+      ],
+      "6": [
+        {
+          "type": "CRIT_DMG",
+          "value": 54,
+          "format": "%",
+          "note": "",
+          "name": "Predator Lineage"
+        }
+      ]
+    },
+    "1031": {
+      "comment": "Nicole",
+      "6": [
+        {
+          "type": "CRIT_Rate",
+          "value": 15,
+          "format": "%",
+          "note": "",
+          "name": "Corrupting Energy Field"
+        }
+      ]
+    },
+    "1301": {
+      "comment": "Orphie & Magus",
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 20,
+          "format": "%",
+          "note": "",
+          "name": "Weird Food List"
+        }
+      ]
+    },
+    "1251": {
+      "comment": "Qingyi",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 20,
+          "format": "%",
+          "note": "",
+          "name": "Insulation Breakdown"
+        }
+      ]
+    },
+    "1211": {
+      "comment": "Rina",
+      "4": [
+        {
+          "type": "Energy_Regen",
+          "value": 0.5,
+          "format": "flat",
+          "note": "",
+          "name": "Needle and Hammer"
+        }
+      ]
+    },
+    "1361": {
+      "comment": "Trigger",
+      "2": [
+        {
+          "type": "CRIT_DMG",
+          "value": 24,
+          "format": "%",
+          "note": "",
+          "name": "Ether Vision"
+        }
+      ]
+    },
+    "1221": {
+      "comment": "Yanagi",
+      "1": [
+        {
+          "type": "Anomaly_Proficiency",
+          "value": 80,
+          "format": "flat",
+          "note": "",
+          "name": "Know Thy Self, Know Thy Enemy"
+        }
+      ],
+      "4": [
+        {
+          "type": "PEN_Ratio",
+          "value": 16,
+          "format": "%",
+          "note": "",
+          "name": "Chessmaster"
+        }
+      ]
+    },
+    "1371": {
+      "comment": "YiXuan",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 10,
+          "format": "%",
+          "note": "",
+          "name": "Spiritual Path"
+        }
+      ]
+    },
+    "1341": {
+      "comment": "Zhao",
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 20,
+          "format": "%",
+          "note": "",
+          "name": "Krampus Senior"
+        }
+      ],
+      "4": [
+        {
+          "type": "CRIT_DMG",
+          "value": 40,
+          "format": "%",
+          "note": "",
+          "name": "Featherlight Footsteps"
+        }
+      ],
+      "6": [
+        {
+          "type": "CRIT_Rate",
+          "value": 9.45,
+          "format": "%",
+          "note": "",
+          "name": "No Value Has Its Own Value"
+        }
+      ]
+    },
+    "1491": {
+      "comment": "Sunna",
+      "2": [
+        {
+          "type": "ATK%",
+          "value": 10,
+          "format": "%",
+          "note": "",
+          "name": "Feline Go-With-the-Flow"
+        }
+      ],
+      "6": [
+        {
+          "type": "CRIT_Rate",
+          "value": 100,
+          "format": "%",
+          "note": "",
+          "name": "Hollow Big Bang"
+        },
+        {
+          "type": "CRIT_DMG",
+          "value": 105,
+          "format": "%",
+          "note": "",
+          "name": "Hollow Big Bang"
+        }
+      ]
+    },
+    "1511": {
+      "comment": "NangongYu",
+      "4": [
+        {
+          "type": "Anomaly_Proficiency",
+          "value": 40,
+          "format": "flat",
+          "note": "",
+          "name": "Accomplice's Dance Step"
+        }
+      ]
+    },
+    "1541": {
+      "comment": "Promeia",
+      "2": [
+        {
+          "type": "Anomaly_Proficiency",
+          "value": 40,
+          "format": "flat",
+          "note": "",
+          "name": "Faltering Conviction"
+        }
+      ]
+    },
+    "1531": {
+      "comment": "StarlightBilly",
+      "4": [
+        {
+          "type": "CRIT_DMG",
+          "value": 16,
+          "format": "%",
+          "note": "",
+          "name": "Flames of Justice"
+        }
+      ]
+    },
+    "1551": {
+      "comment": "Pyrois",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 8,
+          "format": "%",
+          "note": "",
+          "name": "Shadows of Twilight Past"
+        }
+      ]
+    },
+    "1561": {
+      "comment": "Velina",
+      "4": [
+        {
+          "type": "ATK%",
+          "value": 15,
+          "format": "%",
+          "note": "",
+          "name": "Tea Party Tribunal"
+        }
+      ]
+    },
+    "1291": {
+      "comment": "Hugo",
+      "1": [
+        {
+          "type": "CRIT_Rate",
+          "value": 12,
+          "format": "%",
+          "note": "",
+          "name": "Child of Hatred"
+        },
+        {
+          "type": "CRIT_DMG",
+          "value": 30,
+          "format": "%",
+          "note": "",
+          "name": "Child of Hatred"
+        }
+      ]
+    },
+    "1591": {
+      "comment": "Sigrid",
+      "1": [
+        {
+          "type": "ATK%",
+          "value": 25,
+          "format": "%",
+          "note": ""
+        }
+      ]
+    },
+    "1621": {
+      "comment": "Roxy",
+      "1": [
+        {
+          "type": "CRIT_DMG",
+          "value": 40,
+          "format": "%",
+          "note": ""
+        }
+      ]
+    },
+    "1631": {
+      "comment": "Severian",
+      "2": [
+        {
+          "type": "PEN_Ratio",
+          "value": 20,
+          "format": "%",
+          "note": ""
+        }
+      ],
+      "4": [
+        {
+          "type": "ATK%",
+          "value": 10,
+          "format": "%",
+          "note": ""
+        }
+      ]
+    }
+  }
+}

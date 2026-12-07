@@ -1,0 +1,5072 @@
+{
+  "comment": "Agent-specific stat breakpoints for build scoring. Fill in optimal stat targets for each agent. Use 0 for stats that do not matter.",
+  "agents": {
+    "1011": {
+      "comment": "Anby",
+      "name": "Anby",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1400,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 140,
+          "optimal": 140
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 41
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "PEN",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK%": 0.85,
+        "ATK": 0.15,
+        "PEN": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1021": {
+      "comment": "Nekomata",
+      "name": "Nekomata",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 58,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 115,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK%": 0.85,
+        "ATK": 0.15,
+        "PEN": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "PEN_Ratio": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1031": {
+      "comment": "Nicole",
+      "name": "Nicole",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1559,
+          "optimal": 1559
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 72,
+          "optimal": 72
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK",
+        "ATK%",
+        "Anomaly_Proficiency",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1,
+        "ATK%": 0.95,
+        "ATK": 0.15,
+        "PEN": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "Anomaly_Mastery": 3,
+          "ATK%": 2,
+          "Energy_Regen": 2
+        }
+      }
+    },
+    "1041": {
+      "comment": "Soldier 11",
+      "name": "Soldier 11",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 115,
+          "optimal": 115
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK%": 0.85,
+        "Anomaly_Proficiency": 0.75,
+        "ATK": 0.15,
+        "PEN": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "PEN_Ratio": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1051": {
+      "comment": "Yidhari",
+      "name": "Yidhari",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 0,
+          "optimal": 0
+        },
+        "def": {
+          "min": 0,
+          "optimal": 0
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 48,
+          "optimal": 49
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "HP",
+        "HP%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "HP%": 0.85,
+        "HP": 0.15,
+        "ATK%": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1061": {
+      "comment": "Corin",
+      "name": "Corin",
+      "breakpoints": {
+        "hp": {
+          "min": 7420,
+          "optimal": 7420
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 58,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 115,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "PEN_Ratio": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1071": {
+      "comment": "Caesar",
+      "name": "Caesar",
+      "breakpoints": {
+        "hp": {
+          "min": 9900,
+          "optimal": 9900
+        },
+        "atk": {
+          "min": 1160,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 680,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 120,
+          "optimal": 130
+        },
+        "anomalyMastery": {
+          "min": 72,
+          "optimal": 72
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 45
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 180,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "Anomaly_Proficiency",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "PEN",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "Anomaly_Proficiency": 1.3,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 2
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1081": {
+      "comment": "Billy",
+      "name": "Billy",
+      "breakpoints": {
+        "hp": {
+          "min": 7420,
+          "optimal": 7420
+        },
+        "atk": {
+          "min": 1980,
+          "optimal": 2100
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 58,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 115,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK%": 0.85,
+        "ATK": 0.15,
+        "PEN": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1091": {
+      "comment": "Miyabi",
+      "name": "Miyabi",
+      "breakpoints": {
+        "hp": {
+          "min": 7800,
+          "optimal": 8245
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2025
+        },
+        "def": {
+          "min": 650,
+          "optimal": 708
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 116,
+          "optimal": 116
+        },
+        "critRate": {
+          "min": 38,
+          "optimal": 38
+        },
+        "critDmg": {
+          "min": 90,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 130,
+          "optimal": 152
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "Anomaly_Proficiency",
+        "Anomaly_Mastery",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "PEN",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "Anomaly_Proficiency": 0.55,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "Anomaly_Proficiency": 1,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 1
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 2
+        }
+      }
+    },
+    "1101": {
+      "comment": "Koleda",
+      "name": "Koleda",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1400,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 135,
+          "optimal": 140
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 41
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "PEN",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1111": {
+      "comment": "Anton",
+      "name": "Anton",
+      "breakpoints": {
+        "hp": {
+          "min": 7420,
+          "optimal": 7420
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2100
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1121": {
+      "comment": "Ben",
+      "name": "Ben",
+      "breakpoints": {
+        "hp": {
+          "min": 9490,
+          "optimal": 9490
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 680,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 45
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "DEF%",
+        "DEF",
+        "PEN_Ratio",
+        "PEN",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "DEF%": 1,
+        "CRIT_Rate": 1,
+        "CRIT_DMG": 1,
+        "PEN": 0.15,
+        "DEF": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "DEF%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "DEF%": 3
+        },
+        "Drive6": {
+          "DEF%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1131": {
+      "comment": "Soukaku",
+      "name": "Soukaku",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 2060,
+          "optimal": 2080
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 45
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["ATK%", "ATK", "Element_DMG"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "ATK%": 3,
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1141": {
+      "comment": "Lycaon",
+      "name": "Lycaon",
+      "breakpoints": {
+        "hp": {
+          "min": 8660,
+          "optimal": 8660
+        },
+        "atk": {
+          "min": 1650,
+          "optimal": 1650
+        },
+        "def": {
+          "min": 700,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 140,
+          "optimal": 140
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 41
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1151": {
+      "comment": "Lucy",
+      "name": "Lucy",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1590,
+          "optimal": 1880
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 33,
+          "optimal": 45
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1161": {
+      "comment": "Lighter",
+      "name": "Lighter",
+      "breakpoints": {
+        "hp": {
+          "min": 8660,
+          "optimal": 8660
+        },
+        "atk": {
+          "min": 1400,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 137,
+          "optimal": 137
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 38,
+          "optimal": 38
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Impact",
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1171": {
+      "comment": "Burnice",
+      "name": "Burnice",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1969,
+          "optimal": 1969
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 125,
+          "optimal": 125
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 186,
+          "optimal": 186
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1181": {
+      "comment": "Grace",
+      "name": "Grace",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1891,
+          "optimal": 1891
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 125,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 219,
+          "optimal": 219
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "PEN",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1191": {
+      "comment": "Ellen",
+      "name": "Ellen",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 645,
+          "optimal": 645
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1201": {
+      "comment": "Harumasa",
+      "name": "Harumasa",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 110,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["CRIT_DMG", "CRIT_Rate", "ATK%", "ATK", "Element_DMG"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1211": {
+      "comment": "Rina",
+      "name": "Rina",
+      "breakpoints": {
+        "hp": {
+          "min": 8660,
+          "optimal": 8660
+        },
+        "atk": {
+          "min": 1650,
+          "optimal": 1950
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 165,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 24,
+          "optimal": 30
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "Anomaly_Proficiency",
+        "PEN_Ratio",
+        "PEN",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1221": {
+      "comment": "Yanagi",
+      "name": "Yanagi",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 120,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 180,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "ATK",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1241": {
+      "comment": "Zhu Yuan",
+      "name": "Zhu Yuan",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 52
+        },
+        "critDmg": {
+          "min": 110,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "PEN_Ratio",
+        "PEN",
+        "ATK%",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1251": {
+      "comment": "Qingyi",
+      "name": "Qingyi",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1480,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 140,
+          "optimal": 145
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 41
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 158,
+          "optimal": 158
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "ATK%",
+        "Impact",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1261": {
+      "comment": "Jane",
+      "name": "Jane",
+      "breakpoints": {
+        "hp": {
+          "min": 7420,
+          "optimal": 7500
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2100
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 120,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 180,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Proficiency",
+        "Anomaly_Mastery",
+        "ATK%",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1271": {
+      "comment": "Seth",
+      "name": "Seth",
+      "breakpoints": {
+        "hp": {
+          "min": 9080,
+          "optimal": 9080
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 740,
+          "optimal": 740
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 165,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "Anomaly_Proficiency",
+        "PEN",
+        "Anomaly_Mastery",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Anomaly_Mastery": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1281": {
+      "comment": "Piper",
+      "name": "Piper",
+      "breakpoints": {
+        "hp": {
+          "min": 7420,
+          "optimal": 7420
+        },
+        "atk": {
+          "min": 2060,
+          "optimal": 2100
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 125,
+          "optimal": 125
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 180,
+          "optimal": 220
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK",
+        "ATK%",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1291": {
+      "comment": "Hugo",
+      "name": "Hugo",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 110,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "PEN_Ratio",
+        "PEN",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1301": {
+      "comment": "Orphie & Magus",
+      "name": "Orphie & Magus",
+      "breakpoints": {
+        "hp": {
+          "min": 7800,
+          "optimal": 8012
+        },
+        "atk": {
+          "min": 1921,
+          "optimal": 1921
+        },
+        "def": {
+          "min": 680,
+          "optimal": 715
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 34,
+          "optimal": 34
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 99
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 1.5,
+          "optimal": 2.0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "Energy_Regen",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1311": {
+      "comment": "Astra Yao",
+      "name": "Astra Yao",
+      "breakpoints": {
+        "hp": {
+          "min": 8660,
+          "optimal": 8660
+        },
+        "atk": {
+          "min": 1871,
+          "optimal": 3200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK",
+        "ATK%",
+        "Energy_Regen",
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 2,
+          "CRIT_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1321": {
+      "comment": "Evelyn",
+      "name": "Evelyn",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 2068,
+          "optimal": 2123
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 40,
+          "optimal": 48
+        },
+        "critDmg": {
+          "min": 111,
+          "optimal": 111
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "PEN_Ratio": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1331": {
+      "comment": "Vivian",
+      "name": "Vivian",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1650,
+          "optimal": 1800
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 120,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 212,
+          "optimal": 212
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "PEN_Ratio",
+        "PEN",
+        "ATK%",
+        "ATK",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 2
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1341": {
+      "comment": "Zhao",
+      "name": "Zhao",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1570,
+          "optimal": 1570
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 25,
+          "optimal": 25
+        },
+        "critDmg": {
+          "min": 41,
+          "optimal": 41
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK",
+        "ATK%",
+        "HP",
+        "HP%",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "HP%": 1.5,
+        "CRIT_Rate": 1,
+        "CRIT_DMG": 1,
+        "HP": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 2,
+          "CRIT_DMG": 2,
+          "HP%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1351": {
+      "comment": "Pulchra",
+      "name": "Pulchra",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1480,
+          "optimal": 1650
+        },
+        "def": {
+          "min": 700,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 45
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "Impact",
+        "CRIT_Rate",
+        "PEN",
+        "ATK",
+        "ATK%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "Anomaly_Mastery": 3,
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1361": {
+      "comment": "Trigger",
+      "name": "Trigger",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1400,
+          "optimal": 1650
+        },
+        "def": {
+          "min": 620,
+          "optimal": 620
+        },
+        "impact": {
+          "min": 131,
+          "optimal": 131
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 38,
+          "optimal": 38
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 90
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "Impact": 3
+        }
+      }
+    },
+    "1371": {
+      "comment": "Yixuan",
+      "name": "Yixuan",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1700,
+          "optimal": 1847
+        },
+        "def": {
+          "min": 450,
+          "optimal": 486
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 52,
+          "optimal": 52
+        },
+        "critDmg": {
+          "min": 95,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "HP",
+        "HP%",
+        "ATK%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "HP%": 1,
+        "HP": 0.15,
+        "ATK%": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1381": {
+      "comment": "Soldier 0 - Anby",
+      "name": "Soldier 0 - Anby",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 48,
+          "optimal": 58
+        },
+        "critDmg": {
+          "min": 110,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK",
+        "ATK%",
+        "PEN",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1391": {
+      "comment": "Ju Fufu",
+      "name": "Ju Fufu",
+      "breakpoints": {
+        "hp": {
+          "min": 9080,
+          "optimal": 9080
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 700,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 115,
+          "optimal": 120
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 41,
+          "optimal": 41
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "CRIT_DMG",
+        "PEN_Ratio",
+        "PEN",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Impact": 3
+        }
+      }
+    },
+    "1401": {
+      "comment": "Alice",
+      "name": "Alice",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1989,
+          "optimal": 1989
+        },
+        "def": {
+          "min": 620,
+          "optimal": 620
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 120,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 210,
+          "optimal": 210
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Proficiency",
+        "Anomaly_Mastery",
+        "PEN_Ratio",
+        "PEN",
+        "ATK%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.25
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 2,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Anomaly_Mastery": 3
+        }
+      }
+    },
+    "1411": {
+      "comment": "Yuzuha",
+      "name": "Yuzuha",
+      "breakpoints": {
+        "hp": {
+          "min": 9080,
+          "optimal": 9080
+        },
+        "atk": {
+          "min": 1843,
+          "optimal": 1843
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 140,
+          "optimal": 140
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 165,
+          "optimal": 165
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency",
+        "PEN",
+        "PEN_Ratio",
+        "ATK",
+        "ATK%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 0.15,
+        "CRIT_Rate": 0.15,
+        "Anomaly_Proficiency": 1.35,
+        "PEN": 0.15,
+        "ATK%": 1.25,
+        "ATK": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Anomaly_Mastery": 3,
+          "Energy_Regen": 2
+        }
+      }
+    },
+    "1421": {
+      "comment": "Pan Yinhu",
+      "name": "Pan Yinhu",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["CRIT_DMG", "CRIT_Rate", "ATK%", "ATK", "Element_DMG"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK%": 1,
+        "ATK": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1431": {
+      "comment": "Ye Shunguang",
+      "name": "Ye Shunguang",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 2154,
+          "optimal": 2160
+        },
+        "def": {
+          "min": 495,
+          "optimal": 495
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 40,
+          "optimal": 48
+        },
+        "critDmg": {
+          "min": 111,
+          "optimal": 111
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1441": {
+      "comment": "Manato",
+      "name": "Manato",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1480,
+          "optimal": 1480
+        },
+        "def": {
+          "min": 495,
+          "optimal": 495
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "HP",
+        "HP%",
+        "ATK",
+        "ATK%",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "HP": 0.15,
+        "ATK%": 0.15,
+        "ATK": 0.15,
+        "HP%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1451": {
+      "comment": "Lucia",
+      "name": "Lucia",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1480,
+          "optimal": 1480
+        },
+        "def": {
+          "min": 609,
+          "optimal": 609
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["HP", "HP%", "CRIT_DMG", "CRIT_Rate", "Element_DMG"],
+      "statWeights": {
+        "CRIT_DMG": 0.15,
+        "CRIT_Rate": 0.15,
+        "HP%": 1,
+        "HP": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 2,
+          "CRIT_DMG": 2,
+          "HP%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1461": {
+      "comment": "Seed",
+      "name": "Seed",
+      "breakpoints": {
+        "hp": {
+          "min": 8250,
+          "optimal": 8250
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 91,
+          "optimal": 105
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 3
+        }
+      }
+    },
+    "1471": {
+      "comment": "Banyue",
+      "name": "Banyue",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 10000
+        },
+        "atk": {
+          "min": 1480,
+          "optimal": 1500
+        },
+        "def": {
+          "min": 495,
+          "optimal": 495
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 99,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["CRIT_DMG", "CRIT_Rate", "HP", "HP%", "Element_DMG"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK%": 0.15,
+        "HP": 0.15,
+        "HP%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "HP%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1481": {
+      "comment": "Dialyn",
+      "name": "Dialyn",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 7840
+        },
+        "atk": {
+          "min": 1840,
+          "optimal": 1840
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 52,
+          "optimal": 52
+        },
+        "critDmg": {
+          "min": 82,
+          "optimal": 82
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1491": {
+      "comment": "Sunna",
+      "name": "Sunna",
+      "breakpoints": {
+        "hp": {
+          "min": 8660,
+          "optimal": 8660
+        },
+        "atk": {
+          "min": 2800,
+          "optimal": 3400
+        },
+        "def": {
+          "min": 660,
+          "optimal": 660
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 1.8,
+          "optimal": 2.5
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "CRIT_DMG",
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 2,
+          "CRIT_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 2
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1501": {
+      "comment": "Aria",
+      "name": "Aria",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2500,
+          "optimal": 2900
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 184,
+          "optimal": 244
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 330,
+          "optimal": 420
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1511": {
+      "comment": "Nangong Yu",
+      "name": "Nangong Yu",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2200,
+          "optimal": 2500
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 173,
+          "optimal": 211
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 280,
+          "optimal": 350
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1521": {
+      "comment": "Cissia",
+      "name": "Cissia",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2500,
+          "optimal": 2700
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 57
+        },
+        "critDmg": {
+          "min": 100,
+          "optimal": 110
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "CRIT_DMG",
+        "CRIT_Rate"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1541": {
+      "comment": "Promeia",
+      "name": "Promeia",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2600,
+          "optimal": 2900
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 184,
+          "optimal": 248
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 287,
+          "optimal": 350
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1531": {
+      "comment": "StarlightBilly",
+      "name": "StarlightBilly",
+      "breakpoints": {
+        "hp": {
+          "min": 17000,
+          "optimal": 18000
+        },
+        "atk": {
+          "min": 1800,
+          "optimal": 1950
+        },
+        "def": {
+          "min": 400,
+          "optimal": 600
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 60,
+          "optimal": 80
+        },
+        "critDmg": {
+          "min": 100,
+          "optimal": 120
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["HP%", "HP", "Element_DMG", "CRIT_DMG", "CRIT_Rate"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "HP%": 0.85,
+        "HP": 0.15,
+        "ATK%": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "HP%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3
+        }
+      }
+    },
+    "1551": {
+      "comment": "Pyrois",
+      "name": "Pyrois",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2600,
+          "optimal": 2800
+        },
+        "def": {
+          "min": 650,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 50,
+          "optimal": 60
+        },
+        "critDmg": {
+          "min": 120,
+          "optimal": 160
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["ATK%", "ATK", "Element_DMG", "CRIT_DMG", "CRIT_Rate"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1561": {
+      "comment": "Velina",
+      "name": "Velina",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2300,
+          "optimal": 2500
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 300,
+          "optimal": 350
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 225,
+          "optimal": 250
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1571": {
+      "comment": "Norma",
+      "name": "Norma",
+      "breakpoints": {
+        "hp": {
+          "min": 9080,
+          "optimal": 9080
+        },
+        "atk": {
+          "min": 1900,
+          "optimal": 2200
+        },
+        "def": {
+          "min": 700,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 70,
+          "optimal": 80
+        },
+        "critDmg": {
+          "min": 100,
+          "optimal": 100
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_Rate",
+        "ATK%",
+        "ATK",
+        "CRIT_DMG",
+        "PEN_Ratio",
+        "PEN",
+        "Impact",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "ATK": 0.15,
+        "PEN": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "ATK%": 3
+        },
+        "Drive6": {
+          "ATK%": 3,
+          "Impact": 3
+        }
+      }
+    },
+    "1581": {
+      "comment": "Remielle",
+      "name": "Remielle",
+      "breakpoints": {
+        "hp": {
+          "min": 7840,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 3000,
+          "optimal": 3800
+        },
+        "def": {
+          "min": 650,
+          "optimal": 750
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 100,
+          "optimal": 100
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 350,
+          "optimal": 370
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "PEN_Ratio",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1591": {
+      "comment": "Sigrid",
+      "name": "Sigrid",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 3000,
+          "optimal": 3200
+        },
+        "def": {
+          "min": 650,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 20,
+          "optimal": 31
+        },
+        "critDmg": {
+          "min": 150,
+          "optimal": 210
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["ATK%", "ATK", "Element_DMG", "CRIT_DMG", "CRIT_Rate"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1611": {
+      "comment": "Claret",
+      "name": "Claret",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 0,
+          "optimal": 0
+        },
+        "def": {
+          "min": 2200,
+          "optimal": 2500
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 115,
+          "optimal": 126
+        },
+        "critDmg": {
+          "min": 50,
+          "optimal": 50
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["CRIT_Rate", "DEF%", "CRIT_DMG", "PEN", "DEF"],
+      "statWeights": {
+        "CRIT_Rate": 2.0,
+        "DEF%": 1.5,
+        "CRIT_DMG": 1.0,
+        "PEN": 0.7,
+        "DEF": 0.5,
+        "ATK%": 0.0,
+        "ATK": 0.0
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "DEF%": 2
+        },
+        "Drive5": {
+          "PEN_Ratio": 3,
+          "Element_DMG": 3,
+          "DEF%": 2
+        },
+        "Drive6": {
+          "DEF%": 3
+        }
+      }
+    },
+    "1621": {
+      "comment": "Roxy",
+      "name": "Roxy",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2200,
+          "optimal": 2400
+        },
+        "def": {
+          "min": 650,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 60,
+          "optimal": 65
+        },
+        "critDmg": {
+          "min": 60,
+          "optimal": 70
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 1.5,
+          "optimal": 2.0
+        }
+      },
+      "priorityStats": ["ATK%", "ATK", "Element_DMG", "CRIT_DMG", "CRIT_Rate"],
+      "statWeights": {
+        "CRIT_DMG": 1,
+        "CRIT_Rate": 1,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 0.85
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 3,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1641": {
+      "comment": "Phoenix",
+      "name": "Phoenix",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2200,
+          "optimal": 2400
+        },
+        "def": {
+          "min": 650,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 230,
+          "optimal": 240
+        },
+        "critRate": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critDmg": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyProficiency": {
+          "min": 300,
+          "optimal": 350
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 1.5,
+          "optimal": 2.0
+        }
+      },
+      "priorityStats": [
+        "ATK%",
+        "ATK",
+        "PEN",
+        "Element_DMG",
+        "Anomaly_Mastery",
+        "Anomaly_Proficiency"
+      ],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1631": {
+      "comment": "Severian",
+      "name": "Severian",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 2800,
+          "optimal": 3000
+        },
+        "def": {
+          "min": 650,
+          "optimal": 700
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 70,
+          "optimal": 75
+        },
+        "critDmg": {
+          "min": 140,
+          "optimal": 150
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 1.5,
+          "optimal": 2.0
+        }
+      },
+      "priorityStats": ["ATK%", "ATK", "Element_DMG", "CRIT_DMG", "CRIT_Rate"],
+      "statWeights": {
+        "Anomaly_Proficiency": 1.5,
+        "PEN": 0.15,
+        "ATK": 0.15,
+        "ATK%": 1.5
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "Anomaly_Proficiency": 3,
+          "PEN_Ratio": 2,
+          "ATK%": 2
+        },
+        "Drive5": {
+          "Element_DMG": 3,
+          "ATK%": 3,
+          "PEN_Ratio": 3
+        },
+        "Drive6": {
+          "ATK%": 2,
+          "Energy_Regen": 3
+        }
+      }
+    },
+    "1601": {
+      "comment": "Sunbringer",
+      "name": "Sunbringer",
+      "breakpoints": {
+        "hp": {
+          "min": 7500,
+          "optimal": 8500
+        },
+        "atk": {
+          "min": 0,
+          "optimal": 0
+        },
+        "def": {
+          "min": 2200,
+          "optimal": 2500
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 115,
+          "optimal": 126
+        },
+        "critDmg": {
+          "min": 50,
+          "optimal": 50
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": ["CRIT_Rate", "DEF%", "CRIT_DMG", "PEN", "DEF"],
+      "statWeights": {
+        "CRIT_Rate": 2.0,
+        "DEF%": 1.5,
+        "CRIT_DMG": 1.0,
+        "PEN": 0.7,
+        "DEF": 0.5,
+        "ATK%": 0.0,
+        "ATK": 0.0
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 3,
+          "CRIT_DMG": 2,
+          "DEF%": 2
+        },
+        "Drive5": {
+          "PEN_Ratio": 3,
+          "Element_DMG": 3,
+          "DEF%": 2
+        },
+        "Drive6": {
+          "DEF%": 3
+        }
+      }
+    },
+    "1661": {
+      "comment": "Robin",
+      "name": "Robin",
+      "breakpoints": {
+        "hp": {
+          "min": 8500,
+          "optimal": 24000
+        },
+        "atk": {
+          "min": 1600,
+          "optimal": 1800
+        },
+        "def": {
+          "min": 800,
+          "optimal": 900
+        },
+        "impact": {
+          "min": 0,
+          "optimal": 0
+        },
+        "anomalyMastery": {
+          "min": 0,
+          "optimal": 0
+        },
+        "critRate": {
+          "min": 25,
+          "optimal": 25
+        },
+        "critDmg": {
+          "min": 40,
+          "optimal": 40
+        },
+        "anomalyProficiency": {
+          "min": 0,
+          "optimal": 0
+        },
+        "pen": {
+          "min": 0,
+          "optimal": 0
+        },
+        "penRatio": {
+          "min": 0,
+          "optimal": 0
+        },
+        "energyRegen": {
+          "min": 0,
+          "optimal": 0
+        }
+      },
+      "priorityStats": [
+        "CRIT_DMG",
+        "CRIT_Rate",
+        "ATK",
+        "ATK%",
+        "HP",
+        "HP%",
+        "Energy_Regen",
+        "Element_DMG"
+      ],
+      "statWeights": {
+        "HP%": 1.5,
+        "CRIT_Rate": 1,
+        "CRIT_DMG": 1,
+        "HP": 0.15
+      },
+      "mainStatWeights": {
+        "Drive4": {
+          "CRIT_Rate": 2,
+          "CRIT_DMG": 2,
+          "HP%": 3
+        },
+        "Drive5": {
+          "Element_DMG": 2,
+          "HP%": 3
+        },
+        "Drive6": {
+          "HP%": 3,
+          "Energy_Regen": 3
+        }
+      }
+    }
+  }
+}

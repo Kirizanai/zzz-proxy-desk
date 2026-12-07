@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file: https://act-webstatic.hoyoverse.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+  <title>ZZZ - Proxy Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <button type="button" class="menu-btn" id="menuBtn" data-i18n-aria="web.menu" aria-expanded="false" aria-controls="sideNav"><span></span><span></span><span></span></button>
+  <div class="nav-scrim" id="navScrim" hidden></div>
+  <aside class="side" id="sideNav">
+    <header class="brand">
+      <h1 aria-label="ZZZ - Proxy Desk"><small>ZZZ</small>Proxy Desk</h1>
+    </header>
+
+    <section class="hoyo" id="hoyoBox" aria-label="HoYoLAB"></section>
+
+    <form class="uid" id="uidForm" autocomplete="off">
+      <label for="uidInput" data-i18n="side.uidLabel"></label>
+      <div class="uid-row">
+        <input id="uidInput" inputmode="numeric" pattern="\d*" placeholder="1000000000" maxlength="12">
+        <button type="submit" class="btn primary" id="uidBtn" data-i18n="side.import"></button>
+      </div>
+      <p class="hint" id="uidStatus"></p>
+    </form>
+
+    <div class="auto-wrap">
+      <div class="auto">
+        <label class="check"><input type="checkbox" id="autoToggle"> <span data-i18n="side.rescan"></span></label>
+        <input type="number" id="autoMinutes" min="5" max="180" value="10" data-i18n-aria="side.rescanMin"> min
+      </div>
+      <p class="hint" id="autoStatus"></p>
+    </div>
+
+    <nav class="roster" id="roster" data-i18n-aria="side.roster"></nav>
+
+    <nav class="tools" data-i18n-aria="side.tools">
+      <button class="btn tool" data-nav="capture" data-i18n="nav.capture"></button>
+      <button class="btn tool" data-nav="compare" data-i18n="nav.compare"></button>
+      <button class="btn tool" data-nav="farm" data-i18n="nav.farm"></button>
+      <button class="btn tool" data-nav="dailies" data-i18n="nav.dailies"></button>
+      <button class="btn tool" data-nav="signals" data-i18n="nav.signals"></button>
+      <button class="btn tool" data-nav="challenges" data-i18n="nav.challenges"></button>
+      <button class="btn tool" data-nav="newagents" data-i18n="nav.newagents"></button>
+      <button class="btn tool" data-nav="settings" data-i18n="nav.settings"></button>
+    </nav>
+    <div class="datastat"><span class="hint" id="dataStatus"></span><button class="btn small ghost" id="dataBtn" data-i18n="data.check"></button></div>
+  </aside>
+
+  <main class="main" id="main"></main>
+
+  <div class="modal" id="shareModal" hidden>
+    <div class="modal-inner">
+      <div id="shareCard" class="share-card"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="shareSave" data-i18n="share.save"></button>
+        <button class="btn" id="shareCopy" data-i18n="share.copy"></button>
+        <button class="btn ghost" id="shareClose" data-i18n="share.close"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

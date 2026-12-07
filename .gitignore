@@ -1,0 +1,33 @@
+# dependencies and build output
+node_modules/
+app/dist/
+engine/dist/
+mobile/repo/.gradle/
+mobile/repo/build/
+mobile/repo/app/build/
+mobile/repo/local.properties
+mobile/repo/.idea/
+*.iml
+# the Android app's web part is generated from the PC sources: node mobile/build.mjs
+mobile/repo/app/src/main/assets/www/
+
+# test output (screenshots and reports written by the dev scripts)
+test/out*/
+test/v[0-9]*/
+
+# duplicate of app/data kept only on the dev machine
+/data/
+
+# never commit signing keys, sessions or local settings
+*.p12
+*.jks
+*.keystore
+*.pem
+.env
+store.json
+Partitions/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
