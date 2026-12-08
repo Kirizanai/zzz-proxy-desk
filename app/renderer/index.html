@@ -33,9 +33,10 @@
       <p class="hint" id="autoStatus"></p>
     </div>
 
-    <nav class="roster" id="roster" data-i18n-aria="side.roster"></nav>
 
     <nav class="tools" data-i18n-aria="side.tools">
+      <button class="btn tool" data-nav="home" data-i18n="nav.home"></button>
+      <button class="btn tool" data-nav="builds" data-i18n="nav.builds"></button>
       <button class="btn tool" data-nav="capture" data-i18n="nav.capture"></button>
       <button class="btn tool" data-nav="compare" data-i18n="nav.compare"></button>
       <button class="btn tool" data-nav="farm" data-i18n="nav.farm"></button>
@@ -51,7 +52,8 @@
   <main class="main" id="main"></main>
 
   <div class="modal" id="shareModal" hidden>
-    <div class="modal-inner">
+    <div class="modal-inner share-inner" role="dialog" aria-modal="true" data-i18n-aria="share.title">
+      <div id="shareOpts" class="share-opts"></div>
       <div id="shareCard" class="share-card"></div>
       <div class="modal-actions">
         <button class="btn primary" id="shareSave" data-i18n="share.save"></button>

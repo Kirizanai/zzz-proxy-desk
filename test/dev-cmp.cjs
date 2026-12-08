@@ -3,7 +3,7 @@ module.exports = async ({ app, win, queueOcr, nativeImage }) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const js = (code) => win.webContents.executeJavaScript(code);
   await wait(1500);
-  await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1091').click()`); await wait(300);
+  await js(`(S.selected = '1091', S.view = 'build', renderRoster(), render())`); await wait(300);
   await js(`document.querySelector('[data-compare][data-slot="Drive4"]').click()`); await wait(500);
   console.log('slot before', await js(`S.cmp.slot`));
   await queueOcr(nativeImage.createFromPath(path.join(__dirname, 'shots/miyabi/miyabi_1.png')), 'miyabi_1.png'); await wait(1500);

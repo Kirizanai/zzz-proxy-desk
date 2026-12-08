@@ -79,7 +79,11 @@ const defaults = {
     weekly: { enabled: true, time: '21:00' },
     // Stats table: in-game agent screen by default; "battle" adds the checked combat bonuses
     statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
+    // Builds tab: card size and order. Share picture: what it shows (uid: hidden / partial / full).
+    builds: { size: 'm', sort: 'score' },
+    share: { nick: true, uid: 'hidden', profile: true, weapon: true, stats: true, discs: true, date: true },
   },
+  shareArt: {},     // agentId -> { use, x, y, z }: own picture on the share card (file in userData/share-art)
   notes: null,      // last parsed real-time notes
   notesState: {},   // { batteryNotified, reminderDay, weeklyKey, hiddenHintShown, disabled, lastError }
   checkin: {},      // { day, signed, totalDays, reward, captcha, lastTry, lastError }
@@ -96,7 +100,8 @@ function loadStore() {
   store.capture = { ...defaults.capture, ...store.capture };
   store.history = store.history || {};
   const ds = defaults.settings, ss = store.settings || {};
-  store.settings = { ...ds, ...ss, battery: { ...ds.battery, ...ss.battery }, reminder: { ...ds.reminder, ...ss.reminder }, dailies: { ...ds.dailies, ...ss.dailies }, statsView: { ...ds.statsView, ...ss.statsView }, checkin: { ...ds.checkin, ...ss.checkin }, codes: { ...ds.codes, ...ss.codes }, weekly: { ...ds.weekly, ...ss.weekly }, signals: { ...ds.signals, ...ss.signals } };
+  store.settings = { ...ds, ...ss, battery: { ...ds.battery, ...ss.battery }, reminder: { ...ds.reminder, ...ss.reminder }, dailies: { ...ds.dailies, ...ss.dailies }, statsView: { ...ds.statsView, ...ss.statsView }, checkin: { ...ds.checkin, ...ss.checkin }, codes: { ...ds.codes, ...ss.codes }, weekly: { ...ds.weekly, ...ss.weekly }, signals: { ...ds.signals, ...ss.signals }, builds: { ...ds.builds, ...ss.builds }, share: { ...ds.share, ...ss.share } };
+  store.shareArt = store.shareArt && typeof store.shareArt === 'object' ? store.shareArt : {};
   store.signals = { records: [], histDone: {}, poolTotals: {}, alerts: {}, ...(store.signals || {}) };
   store.notesState = store.notesState || {};
   store.checkin = store.checkin || {};
@@ -1122,7 +1127,7 @@ async function transferStart() {
 function registerIpc() {
   ipcMain.handle('init', async () => ({
     agents: engine.agents, wEngines: engine.wEngines, discSetNames: engine.discSetNames, discSetIcons: engine.discSetIcons, constants: engine.constants,
-    locale, store: { uid: store.uid, autoRefresh: store.autoRefresh, lastFetch: store.lastFetch, ttl: store.ttl, player: store.player, capture: store.capture, capturesDraft: store.capturesDraft, hoyolab: store.hoyolab, icons: store.icons, hotkeyActive, settings: store.settings },
+    locale, store: { uid: store.uid, autoRefresh: store.autoRefresh, lastFetch: store.lastFetch, ttl: store.ttl, player: store.player, capture: store.capture, capturesDraft: store.capturesDraft, hoyolab: store.hoyolab, icons: store.icons, hotkeyActive, settings: store.settings, shareArt: store.shareArt },
     notes: notesPayload(), checkin: checkinPayload(), signals: signalsPayload(), platform: process.platform,
     builds: Object.keys(store.builds).map(summarize).filter(Boolean),
     bangboo: bangbooData,
@@ -1156,9 +1161,19 @@ function registerIpc() {
     if (patch.autoRefresh) store.autoRefresh = { ...store.autoRefresh, ...patch.autoRefresh };
     if (patch.capture) store.capture = { ...store.capture, ...patch.capture };
     if (patch.capturesDraft !== undefined) store.capturesDraft = patch.capturesDraft;
+    if (patch.shareArt && typeof patch.shareArt === 'object') {
+      const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d);
+      for (const [id, v] of Object.entries(patch.shareArt)) {
+        if (!/^\d{1,8}$/.test(id)) continue;
+        if (!v) delete store.shareArt[id];
+        else store.shareArt[id] = { use: !!v.use, x: num(v.x, 0, 1, 0.5), y: num(v.y, 0, 1, 0.3), z: num(v.z, 1, 4, 1) };
+      }
+    }
     if (patch.settings) {
       const prev = store.settings, p = patch.settings;
-      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, signals: { ...prev.signals, ...p.signals } };
+      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, signals: { ...prev.signals, ...p.signals }, builds: { ...prev.builds, ...p.builds }, share: { ...prev.share, ...p.share } };
+      if (p.builds) { const b = store.settings.builds; if (!['s', 'm', 'l'].includes(b.size)) b.size = 'm'; if (!['score', 'name', 'recent'].includes(b.sort)) b.sort = 'score'; }
+      if (p.share) { const sh = store.settings.share; if (!['hidden', 'partial', 'full'].includes(sh.uid)) sh.uid = 'hidden'; for (const k of ['nick', 'profile', 'weapon', 'stats', 'discs', 'date']) sh[k] = sh[k] !== false; }
       if (p.signals) { store.settings.signals.pityAt = clampInt(store.settings.signals.pityAt, 1, 89, 10); store.settings.signals.endDays = clampInt(store.settings.signals.endDays, 1, 14, 3); }
       if (p.signals) {
         const sg = store.settings.signals;
@@ -1258,6 +1273,40 @@ function registerIpc() {
     if (r.canceled || !r.filePath) return null;
     fs.writeFileSync(r.filePath, nativeImage.createFromDataURL(dataUrl).toPNG());
     return r.filePath;
+  });
+  // Own picture for an agent's share card: picked from the PC, kept in userData/share-art/<agentId>.<ext>.
+  // PNG and JPEG are decoded, shrunk to at most 2400 px and saved as JPEG (no metadata); WebP is kept as is.
+  const artDir = () => path.join(app.getPath('userData'), 'share-art');
+  const ART_EXT = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  const artFiles = (id) => Object.keys(ART_EXT).map((e) => path.join(artDir(), `${id}.${e}`)).filter((f) => fs.existsSync(f));
+  const artUrl = (f) => `data:${ART_EXT[path.extname(f).slice(1)]};base64,${fs.readFileSync(f).toString('base64')}`;
+  const okId = (id) => /^\d{1,8}$/.test(String(id));
+  ipcMain.handle('share:artGet', async (_e, id) => { if (!okId(id)) return null; const f = artFiles(id)[0]; return f ? artUrl(f) : null; });
+  ipcMain.handle('share:artClear', async (_e, id) => { if (!okId(id)) return false; for (const f of artFiles(id)) fs.rmSync(f, { force: true }); return true; });
+  ipcMain.handle('share:artPick', async (_e, id) => {
+    if (!okId(id)) return null;
+    const r = await dialog.showOpenDialog(win, { title: t('share.pickArt'), properties: ['openFile'], filters: [{ name: t('share.images'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] });
+    if (r.canceled || !r.filePaths?.[0]) return null;
+    const src = r.filePaths[0];
+    if (fs.statSync(src).size > 25 * 1024 * 1024) throw new Error(t('share.artTooBig'));
+    const buf = fs.readFileSync(src);
+    const kind = buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png'
+      : buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff ? 'jpg'
+        : buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP' ? 'webp' : null;
+    if (!kind) throw new Error(t('share.artBad'));
+    let out = buf, ext = kind;
+    if (kind !== 'webp') {
+      let im = nativeImage.createFromBuffer(buf);
+      if (im.isEmpty()) throw new Error(t('share.artBad'));
+      const { width, height } = im.getSize();
+      if (Math.max(width, height) > 2400) im = im.resize(width >= height ? { width: 2400, quality: 'best' } : { height: 2400, quality: 'best' });
+      out = im.toJPEG(92); ext = 'jpg';
+    } else if (buf.length > 15 * 1024 * 1024) throw new Error(t('share.artTooBig'));
+    fs.mkdirSync(artDir(), { recursive: true });
+    for (const f of artFiles(id)) fs.rmSync(f, { force: true });
+    const dest = path.join(artDir(), `${id}.${ext}`);
+    fs.writeFileSync(dest, out);
+    return artUrl(dest);
   });
   // Several images at once (the year summary): one folder prompt, then a PNG per image.
   ipcMain.handle('share:saveMany', async (_e, items) => {

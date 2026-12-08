@@ -46,12 +46,12 @@ module.exports = async ({ app, win, store, runCheckin, checkAlerts, fetchNotes }
     console.log('weekly reminder key set:', !!store.notesState.weeklyKey);
     // official numbers: sync the HoYoLAB fixture
     await js(`document.querySelector('#hoyoSync').click()`); await wait(2000);
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1601').click()`); await wait(600);
+    await js(`(S.selected = '1601', S.view = 'build', renderRoster(), render())`); await wait(600);
     await js(`document.querySelector('#statView').scrollIntoView({block:'center'})`); await wait(300);
     console.log('official table:', await js(`[...document.querySelectorAll('#statView tr')].map(r => r.innerText.replace(/\\s+/g,' ')).join(' | ') + ' || ' + (document.querySelector('#statView .ok-line, #statView .warn-line')?.innerText || 'no check line')`));
     await shot('d3-official.png');
     // disc explanation
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1091').click()`); await wait(500);
+    await js(`(S.selected = '1091', S.view = 'build', renderRoster(), render())`); await wait(500);
     await js(`document.querySelector('[data-why="Drive4"]').click()`); await wait(400);
     console.log('why:', await js(`document.querySelector('#whyModal .why-inner').innerText.replace(/\\s+/g,' ').slice(0, 400)`));
     await shot('d4-why.png');

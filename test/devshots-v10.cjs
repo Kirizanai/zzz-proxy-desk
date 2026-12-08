@@ -14,7 +14,7 @@ module.exports = async ({ app, win, store }) => {
   hoyo.fetchAll = async () => { throw new Error('no network in this test'); };
   const open = async (id) => {
     await js(`S.view = 'builds'; render();`); await wait(400);
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '${id}').click()`); await wait(700);
+    await js(`(S.selected = '${id}', S.view = 'build', renderRoster(), render())`); await wait(700);
     await js(`document.querySelector('#statView')?.scrollIntoView({block:'center'})`); await wait(300);
     return js(`(() => { const v = document.querySelector('#statView'); return { text: v.innerText.replace(/\\s+/g,' '), marks: v.querySelectorAll('td.met, td.miss').length, miss: v.querySelectorAll('td.miss').length }; })()`);
   };

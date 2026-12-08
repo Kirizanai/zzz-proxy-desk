@@ -25,7 +25,7 @@ const t = (k, ...a) => tr(lang(), k, ...a);
 const DEFAULT_SETTINGS = {
   lang: (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en',
   statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
-  signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true },
+  signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true }, builds: { size: 'm', sort: 'score' },
 };
 function loadState() {
   let s = null;
@@ -35,7 +35,7 @@ function loadState() {
     uid: s.uid || '', lastFetch: s.lastFetch || null, ttl: s.ttl || 0, player: s.player || null,
     builds: s.builds || {}, history: s.history || {}, capturesDraft: s.capturesDraft || null,
     signals: s.signals && s.signals.snapshot ? s.signals : null, // Signal Search records brought from the PC
-    settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}), statsView: { ...DEFAULT_SETTINGS.statsView, ...(s.settings?.statsView || {}) }, signals: { ...DEFAULT_SETTINGS.signals, ...(s.settings?.signals || {}) } },
+    settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}), statsView: { ...DEFAULT_SETTINGS.statsView, ...(s.settings?.statsView || {}) }, signals: { ...DEFAULT_SETTINGS.signals, ...(s.settings?.signals || {}) }, builds: { ...DEFAULT_SETTINGS.builds, ...(s.settings?.builds || {}) } },
   };
 }
 const state = loadState();
@@ -405,7 +405,7 @@ window.zzz = {
     if (patch.capturesDraft !== undefined) state.capturesDraft = patch.capturesDraft;
     if (patch.settings) {
       const p = patch.settings;
-      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) } };
+      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) }, builds: { ...state.settings.builds, ...(p.builds || {}) } };
       if (p.lang) window.__lang = p.lang;
     }
     save();

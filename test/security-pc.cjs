@@ -21,7 +21,7 @@ module.exports = async ({ app, win }) => {
     const hoyo = session.fromPartition('persist:hoyolab');
     console.log('hoyolab partition check (notifications):', await new Promise((r) => { const w = new (require('electron').BrowserWindow)({ show: false, webPreferences: { partition: 'persist:hoyolab', sandbox: true } }); w.loadURL('data:text/html,<p>x</p>').then(() => w.webContents.executeJavaScript(`Notification.requestPermission()`)).then((v) => { w.destroy(); r(v); }); }));
     console.log('webview tag allowed:', await js(`(() => { const v = document.createElement('webview'); return typeof v.loadURL === 'function'; })()`));
-    console.log('app still renders roster:', await js(`document.querySelectorAll('.agent-row').length`));
+    console.log('app still renders builds:', await js(`S.builds.size`));
   } catch (e) { console.error('security test error', e); }
   app.exit(0);
 };

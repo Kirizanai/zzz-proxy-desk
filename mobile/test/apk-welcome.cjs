@@ -25,7 +25,7 @@ app.whenReady().then(async () => {
     await win.webContents.insertText('1000000001'); await wait(200);
     console.log('typed value visible in box:', await js(`document.querySelector('#uidInput').value`));
     await js(`document.querySelector('#uidForm').requestSubmit()`); await wait(2500);
-    console.log('after import:', await js(`[...document.querySelectorAll('.agent-row')].length + ' agents | ' + document.querySelector('#uidStatus').innerText`));
+    console.log('after import:', await js(`S.builds.size + ' agents | ' + document.querySelector('#uidStatus').innerText`));
   } catch (e) { console.error('TEST ERROR', e); }
   srv.close(); app.exit(0);
 });

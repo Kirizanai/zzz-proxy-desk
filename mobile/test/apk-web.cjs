@@ -26,10 +26,11 @@ app.whenReady().then(async () => {
     // UID showcase
     await click('#menuBtn'); await wait(250);
     await js(`document.querySelector('#uidInput').value = '1000000001'; document.querySelector('#uidForm').requestSubmit();`); await wait(2500);
-    console.log('roster after UID:', await js(`[...document.querySelectorAll('.agent-row')].map((r) => r.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')`));
+    await js(`S.view = 'builds'; render()`); await wait(400);
+    console.log('builds after UID:', await js(`[...document.querySelectorAll('.bl-card')].map((r) => r.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')`));
     console.log('uid status:', await js(`document.querySelector('#uidStatus').innerText`));
     await shot('a1-roster.png');
-    await click('.agent-row'); await wait(1200);
+    await click('.bl-card'); await wait(1200);
     console.log('build view:', await js(`JSON.stringify({ score: document.querySelector('.hero')?.innerText.match(/\\d+\\.\\d/)?.[0], discCards: document.querySelectorAll('#buildDiscs .disc').length, share: !!document.querySelector('#shareBtn') })`));
     await shot('a2-build.png');
     await js(`document.querySelector('#buildDiscs [data-why]')?.click()`); await wait(600);

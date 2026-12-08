@@ -8,8 +8,8 @@ module.exports = async ({ app, win, queueOcr, nativeImage }) => {
   try {
     await wait(1800); await shot('1-build.png');
     await js(`document.querySelector('.main').scrollTo(0, 600)`); await wait(300); await shot('1b-build-scrolled.png');
-    await js(`document.querySelectorAll('.agent-row')[1].click()`); await wait(500); await shot('1c-build-ellen.png');
-    await js(`document.querySelectorAll('.agent-row')[0].click()`); await wait(300);
+    await js(`(S.selected = blList({ filtered: false })[1].id, S.view = 'build', renderRoster(), render())`); await wait(500); await shot('1c-build-ellen.png');
+    await js(`(S.selected = blList({ filtered: false })[0].id, S.view = 'build', renderRoster(), render())`); await wait(300);
     await js(`document.querySelector('#shareBtn').click()`); await wait(2500); await shot('2-share.png');
     const dataUrl = await js(`new Promise(r => setTimeout(() => r(window.__s || null), 10))`);
     await js(`document.querySelector('#shareClose').click()`);

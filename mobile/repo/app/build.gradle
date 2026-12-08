@@ -17,7 +17,7 @@ android {
         applicationId 'com.nano.zzzscore'
         minSdk 24
         targetSdk 34
-        versionName '1.4.1'
+        versionName '1.5.0'
         // Taken from the version name (1.3.0 -> 10300), not from the build number: every repository and every
         // build of a version gets the same number, and a newer version always a higher one, so Android never
         // treats an update as a downgrade.

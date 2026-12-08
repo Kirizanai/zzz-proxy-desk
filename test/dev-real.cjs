@@ -4,7 +4,7 @@ module.exports = async ({ app, win, queueOcr, nativeImage }) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const js = (code) => win.webContents.executeJavaScript(code);
   await wait(1500);
-  await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1601').click()`); await wait(300);
+  await js(`(S.selected = '1601', S.view = 'build', renderRoster(), render())`); await wait(300);
   await js(`document.querySelector('[data-compare][data-slot="Drive1"]').click()`); await wait(500);
   await queueOcr(nativeImage.createFromPath(process.env.ZZZ_SHOT || path.join(__dirname, 'shots', 'es_1080_slot1.png')), 'atajo'); await wait(1200);
   console.log('slot', await js(`S.cmp.slot`), '| toast:', await js(`[...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ')`));

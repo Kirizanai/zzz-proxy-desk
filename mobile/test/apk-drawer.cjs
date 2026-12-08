@@ -1,4 +1,4 @@
-// Drawer on a phone with many agents: swipes move the agent list, never the page behind it.
+// Phone with many agents: opens on the Builds tab; the drawer holds only the menu, and swipes never move the page behind it.
 const { app, BrowserWindow, session } = require('electron');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.env.WWW, OUT = process.env.OUT || '/tmp/apkshots';
@@ -34,7 +34,12 @@ app.whenReady().then(async () => {
       localStorage.setItem(k, JSON.stringify(s)); })()`);
     await win.loadURL(url); await wait(3500);
     await withTimeout(dbg.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }), 5000, 'touch emulation'); console.log('step: touch emulation on');
-    await js(`document.querySelector('.agent-row').click()`); await wait(1200); // a long build page behind
+    // the phone opens on the Builds tab: a card per agent
+    const cards = await js(`document.querySelectorAll('.bl-card').length`);
+    console.log('builds tab on start:', await js(`S.view`), '| cards', cards, '| size', await js(`document.querySelector('.bl-grid').className`));
+    fs.writeFileSync(path.join(OUT, 'd0-builds.png'), (await win.webContents.capturePage()).toPNG());
+    await js(`document.querySelector('.bl-card').click()`); await wait(1200); // a long build page behind
+    console.log('card opens a build:', await js(`S.view`), '| has back button', await js(`!!document.querySelector('#bBack')`));
     await js(`window.scrollTo(0, 900)`); await wait(300);
     const pageY0 = await js(`Math.round(window.scrollY)`); console.log('step: page at', pageY0);
     await swipe(200, 600, -300); await wait(600);
@@ -42,22 +47,16 @@ app.whenReady().then(async () => {
     await js(`window.scrollTo(0, 900)`); await wait(300);
     await js(`document.querySelector('#menuBtn').click()`); await wait(400);
     console.log('page stays visually where it was:', await js(`document.body.style.top`));
-    const info = JSON.parse(await js(`JSON.stringify((() => { const r = document.querySelector('#roster'); return { agents: r.querySelectorAll('.agent-row').length, listScrollable: r.scrollHeight > r.clientHeight, listTop: Math.round(r.getBoundingClientRect().top), listBottom: Math.round(r.getBoundingClientRect().bottom) }; })())`));
+    const info = JSON.parse(await js(`JSON.stringify((() => { const nav = [...document.querySelectorAll('.tools .tool')].filter((b) => getComputedStyle(b).display !== 'none'); return { buttons: nav.map((b) => b.textContent.trim()), noAgentList: !document.querySelector('#roster'), current: document.querySelector('.tools [aria-current=true]')?.textContent.trim() }; })())`));
     console.log('drawer open:', JSON.stringify(info), '| page scrolled to', pageY0);
-    // swipe up on the agent list (finger moves up = list scrolls down)
-    await swipe(180, 600, -500); await wait(600);
-    const a = JSON.parse(await js(`JSON.stringify({ list: Math.round(document.querySelector('#roster').scrollTop), page: Math.round(window.scrollY) })`));
-    console.log('swipe on agent list -> list scrollTop', a.list, '| page scrollY', a.page);
-    // swipe on the drawer header (not the list) and on the dark area beside the drawer
-    await swipe(150, 200, -400); await wait(600);
+    // swipes on the drawer and beside it never move the page behind
+    await swipe(150, 600, -400); await wait(600);
     await swipe(370, 500, -400); await wait(600);
-    const b = JSON.parse(await js(`JSON.stringify({ list: Math.round(document.querySelector('#roster').scrollTop), page: Math.round(window.scrollY) })`));
-    console.log('swipe on header and beside drawer -> page scrollY', b.page, '(was', pageY0 + ')');
+    const b = JSON.parse(await js(`JSON.stringify({ page: Math.round(window.scrollY) })`));
+    console.log('swipe on drawer and beside drawer -> page scrollY', b.page, '(was', pageY0 + ')');
     fs.writeFileSync(path.join(OUT, 'd1-drawer-scrolled.png'), (await win.webContents.capturePage()).toPNG());
-    // last agent reachable
-    for (let i = 0; i < 6; i++) { await swipe(180, 680, -420); await wait(250); }
-    const last = JSON.parse(await js(`JSON.stringify((() => { const rows = [...document.querySelectorAll('#roster .agent-row')]; const r = rows[rows.length - 1].getBoundingClientRect(); return { lastVisible: r.bottom <= innerHeight && r.top >= 0, name: rows[rows.length - 1].innerText.split('\\n')[0] }; })())`));
-    console.log('last agent reachable by swiping:', JSON.stringify(last));
+    const last = JSON.parse(await js(`JSON.stringify((() => { const t = [...document.querySelectorAll('.tools .tool')].filter((x) => getComputedStyle(x).display !== 'none').pop(); for (let i = 0; i < 20; i++) document.querySelector('.side').scrollTop += 200; const r = t.getBoundingClientRect(); return { lastVisible: r.bottom <= innerHeight && r.top >= 0, name: t.textContent.trim() }; })())`));
+    console.log('last menu button reachable:', JSON.stringify(last));
     // close the drawer: page scroll works again and is where it was
     await js(`document.querySelector('#navScrim').click()`); await wait(400);
     console.log('drawer closed -> back at', await js(`Math.round(window.scrollY)`), '(expected 900)');

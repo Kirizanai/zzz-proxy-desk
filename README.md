@@ -83,8 +83,15 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
 - **Score:** calidad de discos 75 %, eficiencia de stats 15 %, breakpoints 5 %, daño estimado 5 %.
   Desde 1.6.0 cada bono % de PV/ATQ/DEF/Tasa de Anomalía cuenta una vez, así que puede diferir un
   poco de la web original. Cada rango (X, S+, S, A+, A, B, C, D, E, F) tiene su **medalla**.
-- **Imagen de la build:** arte del agente con el color de su elemento, nota con medalla, stats y los 6
-  discos con su rango, para guardar o copiar.
+- **Builds (desde 1.15.0):** pestaña con un recuadro por agente (arte, nota y medalla) en 3 tamaños,
+  con búsqueda por nombre, filtros por elemento, especialidad, rango y origen (HoYoLAB, escaparate o
+  capturas), y orden por nota, nombre o más recientes. Dentro de una build, las flechas ← → (botones o
+  teclado) pasan al agente anterior o siguiente de esa lista. Los botones de la app quedan en una lista
+  a la izquierda.
+- **Compartir una build:** arte del agente con el color de su elemento, nota con medalla, stats y los 6
+  discos con su rango, para guardar o copiar. Eliges qué se ve (nick, UID oculto, parcial o completo,
+  perfil, W-Engine y mindscape, stats, discos, fecha) y puedes usar una imagen tuya de la PC: la mueves
+  arrastrando y la acercas con zoom; queda guardada para ese agente.
 - **Stats:** vista "como el menú del agente" o "en batalla", con un interruptor por bono (efecto del
   W-Engine, mindscape, pasivas, 4 piezas). Al sincronizar HoYoLAB se compara con los stats oficiales
   (columna "Juego", ✓/✗). La app calcula cada agente al máximo (nivel 60, habilidad central 7,
@@ -172,7 +179,7 @@ node test/rename-unit.cjs                        # paso de datos del nombre ante
 node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
 # HoYoLAB: reintento de la ventana oculta, y cerrar/volver a abrir la app (con Electron, ver el
 # comentario de cada archivo): test/devhoyo-retry.cjs, test/devclose.cjs
-# Inicio, medallas, animación de S nueva, gráfico de suerte, Tu año e imagen de build: test/devshots-v12.cjs
+# Inicio, Builds, medallas, animación de S nueva, gráfico de suerte, Tu año y Compartir: test/devshots-v12.cjs
 ```
 Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `ZZZ_DEVSCRIPT`).
 
@@ -309,8 +316,14 @@ always signed with the same certificate; its SHA-256 fingerprint is in
 - **Score:** disc quality 75 %, stat efficiency 15 %, breakpoints 5 %, estimated damage 5 %.
   Since 1.6.0 each HP/ATK/DEF/Anomaly Mastery % bonus counts once, so it can differ slightly from the
   original website. Every rank (X, S+, S, A+, A, B, C, D, E, F) has its own **medal**.
-- **Build picture:** agent art in their element's colour, score with medal, stats and the 6 discs with
-  their rank, to save or copy.
+- **Builds (since 1.15.0):** a tab with a card per agent (art, score and medal) in 3 sizes, with name
+  search, filters by element, specialty, rank and source (HoYoLAB, showcase or screenshots), and order by
+  score, name or most recent. Inside a build, the ← → arrows (buttons or keyboard) go to the previous or
+  next agent of that list. The app's buttons sit in a list on the left.
+- **Share a build:** agent art in their element's colour, score with medal, stats and the 6 discs with
+  their rank, to save or copy. You choose what shows (nickname, UID hidden, partial or full, profile,
+  W-Engine and mindscape, stats, discs, date) and can use your own picture from the PC: drag to move it
+  and zoom in; it is kept for that agent.
 - **Stats:** "as in the agent menu" or "in combat" view, with one switch per bonus (W-Engine effect,
   mindscape, passives, 4-piece). After a HoYoLAB sync it is checked against the official stats
   ("Game" column, ✓/✗). The app always calculates a maxed agent (level 60, core skill 7, W-Engine 60);
@@ -398,7 +411,7 @@ node test/rename-unit.cjs                           # data move from the former 
 node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
 # HoYoLAB hidden-window retry, and closing/reopening the app (run in Electron, see each file's
 # comment): test/devhoyo-retry.cjs, test/devclose.cjs
-# Home, medals, new S-Rank animation, luck chart, Your year and build picture: test/devshots-v12.cjs
+# Home, Builds, medals, new S-Rank animation, luck chart, Your year and Share: test/devshots-v12.cjs
 ```
 The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIPT` variable).
 

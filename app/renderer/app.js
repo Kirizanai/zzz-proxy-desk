@@ -103,20 +103,10 @@ function translateFeedback(m) {
 }
 
 // ------------------------------------------------------------ sidebar
+// The agent list moved from the side to the Builds tab. Callers still call renderRoster() after the builds change;
+// it marks the current section in the side list and redraws the Builds tab when that is what is open.
 function renderRoster() {
-  const list = [...S.builds.values()].sort((a, b) => (b.result?.composite?.score ?? -1) - (a.result?.composite?.score ?? -1));
-  const el = $('#roster');
-  if (!list.length) { el.innerHTML = `<p class="roster-empty">${h(t('roster.empty'))}</p>`; return; }
-  el.innerHTML = list.map((b) => {
-    const a = b.result?.agent || S.agentsById.get(b.agentId) || { name: b.agentId };
-    const c = b.result?.composite;
-    const incomplete = c?.rating?.grade === 'INCOMPLETE';
-    return `<button class="agent-row" data-agent="${h(b.agentId)}" aria-current="${S.view === 'build' && S.selected === b.agentId}">
-      <img src="${h(img(a.icon))}" alt="">
-      <span><span class="nm">${h(a.name)}</span><br><span class="src">${h(t(`src.${['enka', 'hoyolab'].includes(b.source) ? b.source : 'ocr'}`))}, ${h(ago(b.updatedAt))}</span></span>
-      <span class="sc">${incomplete || !c ? `<span class="hint">${h(t('roster.incomplete'))}</span>` : `${h(c.score)}<br>${chip(c.rating)}`}</span>
-    </button>`;
-  }).join('');
+  document.querySelectorAll('.tools [data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === S.view || (S.view === 'build' && b.dataset.nav === 'builds'))));
 }
 
 function renderUidStatus() {
@@ -322,7 +312,14 @@ function renderBuild(agentId) {
   const legend = BKEYS.map(([k, wk, lab, col]) => `<div><span class="k"><i style="background:${col}"></i>${h(t('bk.weight', t(lab), Math.round(W[wk] * 100)))}</span><span class="v">${bd[k] != null ? h(bd[k]) : '—'}<small>/100</small></span></div>`).join('');
   const notes = (r.feedback || []).filter((f) => f.category !== 'disc').map((f) => `<li>${h(translateFeedback(f.message))}</li>`).join('');
 
+  const nb = blNeighbours(agentId);
   $('#main').innerHTML = `
+  <nav class="bnav" aria-label="${h(t('bl.nav'))}">
+    <button type="button" class="btn small ghost" id="bBack">‹ ${h(t('bl.title'))}</button>
+    ${nb.i >= 0 ? `<span class="hint">${h(t('bl.pos', nb.i + 1, nb.n))}</span>` : ''}
+    <span class="bnav-arrows"><button type="button" class="btn small" id="bPrev" ${nb.prev ? '' : 'disabled'} aria-label="${h(t('bl.prev'))}${nb.prev ? `: ${h(nb.prev.name)}` : ''}">‹ ${h(nb.prev?.name || '')}</button>
+    <button type="button" class="btn small" id="bNext" ${nb.next ? '' : 'disabled'} aria-label="${h(t('bl.next'))}${nb.next ? `: ${h(nb.next.name)}` : ''}">${h(nb.next?.name || '')} ›</button></span>
+  </nav>
   <section class="hero">
     <img class="portrait" src="${h(img(a.icon))}" alt="">
     <div>
@@ -371,6 +368,9 @@ function renderBuild(agentId) {
     if (s) { S.builds.set(agentId, s); renderBuild(agentId); renderRoster(); }
   });
   $('#shareBtn')?.addEventListener('click', () => openShare(agentId));
+  $('#bBack')?.addEventListener('click', () => { S.view = 'builds'; renderRoster(); render(); });
+  $('#bPrev')?.addEventListener('click', () => goBuild(-1));
+  $('#bNext')?.addEventListener('click', () => goBuild(1));
   $('#editBtn').addEventListener('click', () => editInCapture(agentId));
   $('#delBtn').addEventListener('click', async () => {
     await window.zzz.deleteBuild(agentId); S.builds.delete(agentId);
@@ -524,6 +524,109 @@ function imgsReady(root, ms = 4000) {
   return Promise.race([Promise.all([...root.querySelectorAll('img')].map(one)), new Promise((r) => setTimeout(r, ms))]);
 }
 
+// ------------------------------------------------------------ Builds tab
+const RANK_ORDER = ['X', 'S+', 'S', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'INCOMPLETE'];
+const blPrefs = () => ({ size: 'm', sort: 'score', ...(S.store.settings?.builds || {}) });
+function blSetPref(patch) { S.store.settings = { ...S.store.settings, builds: { ...blPrefs(), ...patch } }; window.zzz.setSettings({ settings: { builds: patch } }); }
+const blFold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function blItems() {
+  return [...S.builds.values()].map((b) => {
+    const r = b.result; const a = S.agentsById.get(String(b.agentId)) || r?.agent || { name: b.agentId };
+    const grade = r?.composite?.rating?.grade || 'INCOMPLETE';
+    return { b, id: b.agentId, a, name: r?.agent?.name || a.name || b.agentId, grade, score: grade === 'INCOMPLETE' ? -1 : r.composite.score,
+      src: ['enka', 'hoyolab'].includes(b.source) ? b.source : 'ocr', time: Date.parse(b.updatedAt) || 0 };
+  });
+}
+/** Builds in the order and with the filters of the Builds tab (filtered = false: every build, same order). */
+function blList({ filtered = true } = {}) {
+  const f = S.bl || {}; const q = blFold(f.q);
+  const sort = blPrefs().sort;
+  let list = blItems();
+  if (filtered) {
+    list = list.filter((x) => (!q || blFold(x.name).includes(q))
+      && (!f.el?.length || f.el.includes(x.a.element)) && (!f.sp?.length || f.sp.includes(x.a.specialty))
+      && (!f.rk?.length || f.rk.includes(x.grade)) && (!f.src?.length || f.src.includes(x.src)));
+  }
+  const byName = (x, y) => x.name.localeCompare(y.name, loc());
+  return list.sort(sort === 'name' ? byName : sort === 'recent' ? (x, y) => y.time - x.time || byName(x, y) : (x, y) => y.score - x.score || byName(x, y));
+}
+function blCard(x) {
+  const r = x.b.result; const a = x.a;
+  const inc = x.grade === 'INCOMPLETE';
+  return `<button type="button" class="hb-card bl-card" data-open-agent="${h(x.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}" aria-label="${h(`${x.name}, ${inc ? t('roster.incomplete') : `${x.score} ${t('grade.rank', x.grade)}`}`)}">
+    ${(r?.agent?.icon || a.icon) ? `<img class="hb-art" src="${h(img(r?.agent?.icon || a.icon))}" alt="">` : ''}
+    ${a.elementIcon ? `<img class="bl-el" src="${h(img(a.elementIcon))}" alt="">` : ''}
+    <span class="hb-name">${h(x.name)}</span>
+    <span class="hb-score">${inc ? `<span class="bl-inc">${h(t('grade.incomplete'))}</span>` : `<b>${h(x.score)}</b>${medal(x.grade, 'md')}`}</span>
+    <span class="bl-src">${h(t(`src.${x.src}`))} · ${h(ago(x.b.updatedAt))}</span>
+  </button>`;
+}
+function blGridHTML() {
+  const list = blList();
+  if (!list.length) return `<div class="notice bl-none"><p>${h(t('bl.none'))}</p><div><button type="button" class="btn small" data-bl-clear>${h(t('bl.clear'))}</button></div></div>`;
+  return `<div class="bl-grid size-${h(blPrefs().size)}">${list.map(blCard).join('')}</div>`;
+}
+function renderBuilds() {
+  if (!S.builds.size) return renderEmpty();
+  S.bl = { q: '', el: [], sp: [], rk: [], src: [], ...(S.bl || {}) };
+  const f = S.bl; const p = blPrefs(); const items = blItems();
+  const uniq = (fn) => [...new Set(items.map(fn).filter(Boolean))];
+  const chipBtn = (grp, v, label, on) => `<button type="button" class="chip bl-chip ${on ? 'on' : ''}" aria-pressed="${on}" data-bl="${grp}" data-v="${h(v)}">${label}</button>`;
+  const els = uniq((x) => x.a.element).sort((a2, b2) => elementName(a2).localeCompare(elementName(b2), loc()));
+  const elIcon = (e) => items.find((x) => x.a.element === e)?.a.elementIcon;
+  const sps = uniq((x) => x.a.specialty).sort((a2, b2) => roleName(a2).localeCompare(roleName(b2), loc()));
+  const rks = RANK_ORDER.filter((g) => items.some((x) => x.grade === g));
+  const srcs = ['hoyolab', 'enka', 'ocr'].filter((v) => items.some((x) => x.src === v));
+  const any = f.q || f.el.length || f.sp.length || f.rk.length || f.src.length;
+  $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('bl.title'))}</h2><p class="cap-steps" id="blCount"></p></div>
+      <div class="seg" role="group" aria-label="${h(t('bl.size'))}">${['s', 'm', 'l'].map((k) => `<button type="button" class="btn small ${p.size === k ? 'primary' : ''}" aria-pressed="${p.size === k}" data-bl-size="${k}">${h(t(`bl.size.${k}`))}</button>`).join('')}</div></section>
+    <div class="bl-tools">
+      <div class="bl-row"><input type="search" id="blSearch" placeholder="${h(t('bl.search'))}" aria-label="${h(t('bl.search'))}" value="${h(f.q)}">
+        <label class="sg-sort"><span>${h(t('sg.sortLabel'))}</span><select id="blSort">${['score', 'name', 'recent'].map((k) => `<option value="${k}" ${p.sort === k ? 'selected' : ''}>${h(t(`bl.sort.${k}`))}</option>`).join('')}</select></label>
+        <button type="button" class="btn small ghost" id="blClear" data-bl-clear ${any ? '' : 'hidden'}>${h(t('bl.clear'))}</button></div>
+      <details class="bl-filters" ${(S.blOpen ?? !window.matchMedia('(max-width: 820px)').matches) ? 'open' : ''}><summary>${h(t('bl.filters'))}${any ? ` <span class="cnt">${h(f.el.length + f.sp.length + f.rk.length + f.src.length + (f.q ? 1 : 0))}</span>` : ''}</summary>
+      <div class="bl-groups">
+        ${els.length > 1 ? `<div class="bl-group" role="group" aria-label="${h(t('bl.element'))}">${els.map((e) => chipBtn('el', e, `${elIcon(e) ? `<img src="${h(img(elIcon(e)))}" alt="">` : ''}${h(elementName(e))}`, f.el.includes(e))).join('')}</div>` : ''}
+        ${sps.length > 1 ? `<div class="bl-group" role="group" aria-label="${h(t('bl.specialty'))}">${sps.map((v) => chipBtn('sp', v, h(roleName(v)), f.sp.includes(v))).join('')}</div>` : ''}
+        ${rks.length > 1 ? `<div class="bl-group" role="group" aria-label="${h(t('bl.rank'))}">${rks.map((g) => chipBtn('rk', g, g === 'INCOMPLETE' ? h(t('grade.incomplete')) : medal(g, 'sm'), f.rk.includes(g))).join('')}</div>` : ''}
+        ${srcs.length > 1 ? `<div class="bl-group" role="group" aria-label="${h(t('bl.origin'))}">${srcs.map((v) => chipBtn('src', v, h(t(`src.${v}`)), f.src.includes(v))).join('')}</div>` : ''}
+      </div></details>
+    </div>
+    <div id="blGrid"></div>`;
+  const grid = () => {
+    $('#blGrid').innerHTML = blGridHTML();
+    const n = blList().length;
+    const fl = S.bl; $('#blClear').hidden = !(fl.q || fl.el.length || fl.sp.length || fl.rk.length || fl.src.length);
+    $('#blCount').textContent = n === S.builds.size ? t('bl.count', n) : t('bl.countOf', n, S.builds.size);
+    $('#blGrid').querySelectorAll('[data-open-agent]').forEach((b) => b.addEventListener('click', () => { S.selected = b.dataset.openAgent; S.view = 'build'; renderRoster(); render(); }));
+    $('#blGrid').querySelectorAll('[data-bl-clear]').forEach((b) => b.addEventListener('click', clear));
+  };
+  const clear = () => { S.bl = { q: '', el: [], sp: [], rk: [], src: [] }; renderBuilds(); };
+  grid();
+  $('#blSearch').addEventListener('input', (e) => { S.bl.q = e.target.value; grid(); });
+  $('#main').querySelector('.bl-filters')?.addEventListener('toggle', (e) => { S.blOpen = e.target.open; });
+  $('#blSort').addEventListener('change', (e) => { blSetPref({ sort: e.target.value }); grid(); });
+  $('#main').querySelectorAll('[data-bl-size]').forEach((b) => b.addEventListener('click', () => { blSetPref({ size: b.dataset.blSize }); renderBuilds(); }));
+  $('#main').querySelectorAll('.bl-tools [data-bl-clear]').forEach((b) => b.addEventListener('click', clear));
+  $('#main').querySelectorAll('[data-bl]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.bl, v = b.dataset.v; const set = new Set(S.bl[k]);
+    if (set.has(v)) set.delete(v); else set.add(v);
+    S.bl[k] = [...set]; renderBuilds();
+    $(`[data-bl="${k}"][data-v="${CSS.escape(v)}"]`)?.focus();
+  }));
+}
+/** Previous / next build, in the Builds tab's order (its filters if the agent is in them). */
+function blNeighbours(id) {
+  let list = blList(); if (!list.some((x) => x.id === id)) list = blList({ filtered: false });
+  const i = list.findIndex((x) => x.id === id);
+  return { i, n: list.length, prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+}
+function goBuild(step) {
+  if (S.view !== 'build' || !S.selected) return;
+  const nb = blNeighbours(S.selected); const x = step < 0 ? nb.prev : nb.next;
+  if (x) { S.selected = x.id; renderRoster(); render(); window.scrollTo(0, 0); $('#main').scrollTop = 0; $(step < 0 ? '#bPrev' : '#bNext')?.focus(); }
+}
+
 // ------------------------------------------------------------ Inicio (PC home)
 function homeHero(view) {
   const ch = view?.channels.find((c) => c.key === 'CHARACTER_UP');
@@ -612,7 +715,7 @@ function renderHome() {
   const builds = top.length ? `<h3 class="section-title">${h(t('home.builds'))}</h3><div class="home-builds">${top.map((b) => {
     const r = b.result; const a = S.agentsById.get(r.agent.id) || r.agent;
     return `<button type="button" class="hb-card" data-open-agent="${h(r.agent.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
-      ${r.agent.icon ? `<img src="${h(img(r.agent.icon))}" alt="">` : ''}
+      ${r.agent.icon ? `<img class="hb-art" src="${h(img(r.agent.icon))}" alt="">` : ''}
       <span class="hb-name">${h(r.agent.name)}</span><span class="hb-score"><b>${h(r.composite.score)}</b>${medal(r.composite.rating.grade, 'md')}</span></button>`;
   }).join('')}</div>` : '';
   const soon = view ? sgUpcoming(view) : '';
@@ -631,39 +734,125 @@ function renderHome() {
   main.querySelectorAll('[data-open-agent]').forEach((b) => b.addEventListener('click', () => { S.selected = b.dataset.openAgent; S.view = 'build'; renderRoster(); render(); }));
 }
 
-// ------------------------------------------------------------ share image
+// ------------------------------------------------------------ share image (build card)
+// What the card shows is chosen in the dialog and remembered (settings.share). An agent can use its own picture
+// from the PC instead of the app's art; it is moved by dragging and zoomed, and kept per agent (shareArt).
+const SHARE_DEF = { nick: true, uid: 'hidden', profile: true, weapon: true, stats: true, discs: true, date: true };
+const CARD_W = 960, CARD_H = 540;
 async function openShare(agentId) {
-  const r = S.builds.get(agentId)?.result;
+  const b = S.builds.get(agentId); const r = b?.result;
   if (!r) return;
-  const st = statValues(S.builds.get(agentId), statsView()) || r.screenStats || r.stats;
+  const sh = { agentId, url: null, art: S.store.shareArt?.[agentId] || null, ims: null };
+  S.share = sh;
+  sh.url = await window.zzz.shareArtGet?.(agentId).catch(() => null) || null;
+  if (!sh.url) sh.art = null;
+  $('#shareModal').hidden = false;
+  drawShareOpts(); await drawShareCard();
+  $('#shareSave').focus();
+}
+const sharePrefs = () => ({ ...SHARE_DEF, ...(S.store.settings?.share || {}) });
+function setSharePref(patch) { S.store.settings = { ...S.store.settings, share: { ...sharePrefs(), ...patch } }; window.zzz.setSettings({ settings: { share: patch } }); }
+let artSaveT = null;
+function saveShareArt() {
+  const sh = S.share; if (!sh) return;
+  S.store.shareArt = { ...(S.store.shareArt || {}), [sh.agentId]: sh.art };
+  clearTimeout(artSaveT); artSaveT = setTimeout(() => window.zzz.setSettings({ shareArt: { [sh.agentId]: sh.art } }), 300);
+}
+function drawShareOpts() {
+  const p = sharePrefs(); const sh = S.share; const own = !!(sh.url && sh.art?.use);
+  const tog = (k) => `<button type="button" class="chip bl-chip ${p[k] ? 'on' : ''}" aria-pressed="${!!p[k]}" data-so="${k}">${h(t(`so.${k}`))}</button>`;
+  $('#shareOpts').innerHTML = `<div class="so-row" role="group" aria-label="${h(t('so.show'))}"><span class="so-lab">${h(t('so.show'))}</span>
+      ${['nick', 'profile', 'weapon', 'stats', 'discs', 'date'].map(tog).join('')}
+      <span class="so-lab so-sub">UID</span><div class="seg" role="group" aria-label="UID">${['hidden', 'partial', 'full'].map((k) => `<button type="button" class="btn small ${p.uid === k ? 'primary' : ''}" aria-pressed="${p.uid === k}" data-so-uid="${k}">${h(t(`so.uid.${k}`))}</button>`).join('')}</div></div>
+    <div class="so-row" role="group" aria-label="${h(t('so.picture'))}"><span class="so-lab">${h(t('so.picture'))}</span>
+      <div class="seg" role="group" aria-label="${h(t('so.picture'))}"><button type="button" class="btn small ${own ? '' : 'primary'}" aria-pressed="${!own}" data-so-art="app">${h(t('so.appArt'))}</button><button type="button" class="btn small ${own ? 'primary' : ''}" aria-pressed="${own}" data-so-art="own">${h(t('so.ownArt'))}</button></div>
+      <button type="button" class="btn small" id="soPick">${h(sh.url ? t('so.change') : t('so.upload'))}</button>
+      ${own ? `<label class="so-zoom"><span>${h(t('so.zoom'))}</span><input type="range" id="soZoom" min="1" max="4" step="0.05" value="${h(sh.art.z)}"></label>
+        <button type="button" class="btn small ghost" id="soReset">${h(t('so.reset'))}</button><span class="hint">${h(t('so.drag'))}</span>` : ''}
+      ${sh.url ? `<button type="button" class="btn small ghost" id="soRemove">${h(t('so.remove'))}</button>` : ''}</div>`;
+  const box = $('#shareOpts');
+  box.querySelectorAll('[data-so]').forEach((x) => x.addEventListener('click', () => { const k = x.dataset.so; setSharePref({ [k]: !sharePrefs()[k] }); drawShareOpts(); drawShareCard(); box.querySelector(`[data-so="${k}"]`)?.focus(); }));
+  box.querySelectorAll('[data-so-uid]').forEach((x) => x.addEventListener('click', () => { setSharePref({ uid: x.dataset.soUid }); drawShareOpts(); drawShareCard(); }));
+  box.querySelectorAll('[data-so-art]').forEach((x) => x.addEventListener('click', async () => {
+    if (x.dataset.soArt === 'own' && !sh.url) return pickShareArt();
+    sh.art = { x: 0.5, y: 0.3, z: 1, ...(sh.art || {}), use: x.dataset.soArt === 'own' }; saveShareArt(); drawShareOpts(); drawShareCard();
+  }));
+  $('#soPick').addEventListener('click', pickShareArt);
+  $('#soZoom')?.addEventListener('input', (e) => { sh.art.z = Number(e.target.value); placeShareArt(); saveShareArt(); });
+  $('#soReset')?.addEventListener('click', () => { sh.art = { ...sh.art, x: 0.5, y: 0.3, z: 1 }; saveShareArt(); drawShareOpts(); placeShareArt(); });
+  $('#soRemove')?.addEventListener('click', async () => { await window.zzz.shareArtClear(sh.agentId); sh.url = null; sh.art = null; S.store.shareArt = { ...(S.store.shareArt || {}), [sh.agentId]: null }; window.zzz.setSettings({ shareArt: { [sh.agentId]: null } }); drawShareOpts(); drawShareCard(); });
+}
+async function pickShareArt() {
+  const sh = S.share;
+  try {
+    const url = await window.zzz.shareArtPick(sh.agentId);
+    if (!url) return;
+    sh.url = url; sh.art = { use: true, x: 0.5, y: 0.3, z: 1 }; saveShareArt(); drawShareOpts(); await drawShareCard();
+  } catch (e) { toast(cleanErr(e), 'warn'); }
+}
+/** Puts the own picture so it always covers the card: zoom 1 = just covers it, x/y = where the extra goes. */
+function placeShareArt() {
+  const sh = S.share; const im = $('#shareCard .sc-custom img'); if (!im || !im.naturalWidth || !sh.art) return;
+  const base = Math.max(CARD_W / im.naturalWidth, CARD_H / im.naturalHeight);
+  const w = im.naturalWidth * base * sh.art.z, hgt = im.naturalHeight * base * sh.art.z;
+  im.style.width = `${w}px`; im.style.height = `${hgt}px`;
+  im.style.left = `${-(w - CARD_W) * sh.art.x}px`; im.style.top = `${-(hgt - CARD_H) * sh.art.y}px`;
+  sh.ims = { w, h: hgt };
+}
+async function drawShareCard() {
+  const sh = S.share; const b = S.builds.get(sh.agentId); const r = b.result;
+  const p = sharePrefs(); const own = !!(sh.url && sh.art?.use);
+  const st = statValues(b, statsView()) || r.screenStats || r.stats;
   const up = Object.fromEntries(r.upgrades.map((u) => [u.slot, u]));
   const statline = [[STAT.ATK, st.atk], [STAT.HP, st.hp], [STAT.DEF, st.def], [t('share.crit'), `${Math.round(st.critRate * 10) / 10}% / ${Math.round(st.critDmg * 10) / 10}%`], [t('share.ap'), st.anomalyProficiency], [STAT.PEN_Ratio, `${Math.round(st.penRatio * 10) / 10}%`]]
     .map(([k, v]) => `<span>${k}<b>${h(typeof v === 'number' ? Math.round(v) : v)}</b></span>`).join('');
   const a = S.agentsById.get(String(r.agent.id)) || r.agent;
+  const nick = S.store.player?.name || S.store.hoyolab?.nickname || '';
+  const uid = S.store.hoyolab?.uid || S.store.uid || '';
+  const uidText = p.uid === 'full' ? uid : p.uid === 'partial' ? maskUid(uid) : '';
   const card = $('#shareCard');
-  card.className = 'share-card v2';
+  card.className = `share-card v2${own ? ' custom' : ''}${p.discs ? '' : ' no-discs'}`;
   card.style.setProperty('--el', ELEMENT_COLOR[a.element] || '#ffb800');
-  card.innerHTML = `<div class="sc-glow"></div><div class="sc-band"></div>
-    ${r.agent.icon ? `<img class="sc-art" src="${h(img(r.agent.icon))}" alt="">` : ''}
+  const kick = [p.nick && nick ? `<b>${h(nick)}</b>` : '', uidText ? `<span>UID ${h(uidText)}</span>` : '', p.profile && r.buildType ? `<span>${h(t('build.profile'))} ${h(r.buildType)}</span>` : ''].filter(Boolean).join('');
+  card.innerHTML = `${own ? `<div class="sc-custom"><img src="${h(sh.url)}" alt="" draggable="false"></div>` : `<div class="sc-glow"></div><div class="sc-band"></div>
+    ${r.agent.icon ? `<img class="sc-art" src="${h(img(r.agent.icon))}" alt="">` : ''}`}
     <div class="sc-id">
-      <p class="sc-kick"><b>${h(S.store.player?.name || t('share.myBuild'))}</b>${r.buildType ? `<span>${h(t('build.profile'))} ${h(r.buildType)}</span>` : ''}</p>
+      ${kick ? `<p class="sc-kick">${kick}</p>` : ''}
       <h3>${h(r.agent.name)}</h3>
       <p class="sc-sub">${a.elementIcon ? `<img src="${h(img(a.elementIcon))}" alt="">` : ''}${a.element ? `<span>${h(elementName(a.element))}${a.specialty ? `, ${h(roleName(a.specialty))}` : ''}</span>` : ''}</p>
-      <p class="sc-sub"><span>${h(r.wEngine?.name || t('share.noW'))}${r.wEngine ? ` <b>R${h(r.wEngineRefinement)}</b>` : ''}</span><span>Mindscape <b>M${h(r.mindscapeLevel)}</b></span></p>
+      ${p.weapon ? `<p class="sc-sub"><span>${h(r.wEngine?.name || t('share.noW'))}${r.wEngine ? ` <b>R${h(r.wEngineRefinement)}</b>` : ''}</span><span>Mindscape <b>M${h(r.mindscapeLevel)}</b></span></p>` : ''}
     </div>
     <div class="sc-right">
       <div class="sc-score">${hero(r, { share: true })}</div>
-      <div class="statline">${statline}</div>
-      <div class="mini">${SLOTS.map((s) => discCard(s, r.discs?.[s], r.discScores?.[s], up[s], { compact: true })).join('')}</div>
+      ${p.stats ? `<div class="statline">${statline}</div>` : ''}
+      ${p.discs ? `<div class="mini">${SLOTS.map((s2) => discCard(s2, r.discs?.[s2], r.discScores?.[s2], up[s2], { compact: true })).join('')}</div>` : ''}
     </div>
-    <div class="foot"><span>ZZZ - Proxy Desk</span><span>${new Date().toLocaleDateString(loc())}</span></div>`;
-  $('#shareModal').hidden = false;
+    <div class="foot"><span>ZZZ - Proxy Desk</span><span>${p.date ? h(new Date().toLocaleDateString(loc())) : ''}</span></div>`;
+  S.shareName = `${r.agent.name}-${r.composite.score}`;
+  const im = card.querySelector('.sc-custom img');
+  if (im) {
+    if (!im.complete) await new Promise((res) => { im.onload = res; im.onerror = res; });
+    placeShareArt();
+    let drag = null;
+    card.onpointerdown = (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY }; card.setPointerCapture(e.pointerId); card.classList.add('dragging'); };
+    card.onpointermove = (e) => {
+      if (!drag || !sh.ims) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+      const ox = sh.ims.w - CARD_W, oy = sh.ims.h - CARD_H;
+      if (ox > 0) sh.art.x = Math.min(1, Math.max(0, sh.art.x - dx / ox));
+      if (oy > 0) sh.art.y = Math.min(1, Math.max(0, sh.art.y - dy / oy));
+      placeShareArt();
+    };
+    card.onpointerup = card.onpointercancel = () => { if (drag) { drag = null; card.classList.remove('dragging'); saveShareArt(); } };
+    card.onwheel = (e) => { e.preventDefault(); sh.art.z = Math.min(4, Math.max(1, Math.round((sh.art.z - Math.sign(e.deltaY) * 0.1) * 100) / 100)); placeShareArt(); saveShareArt(); const zr = $('#soZoom'); if (zr) zr.value = sh.art.z; };
+  } else { card.onpointerdown = card.onpointermove = card.onpointerup = card.onpointercancel = card.onwheel = null; }
   await imgsReady(card);
   await document.fonts.ready;
+}
+async function shareShot() {
   await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   const rect = $('#shareCard').getBoundingClientRect();
-  S.shareData = await window.zzz.shareCapture({ x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) });
-  S.shareName = `${r.agent.name}-${r.composite.score}`;
+  return window.zzz.shareCapture({ x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) });
 }
 
 // ------------------------------------------------------------ capture mode
@@ -2321,8 +2510,9 @@ function renderSettings() {
 // ------------------------------------------------------------ routing
 function render() {
   closeSetPicker();
-  document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === S.view)));
+  document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === S.view || (S.view === 'build' && b.dataset.nav === 'builds'))));
   if (S.view === 'home') return renderHome();
+  if (S.view === 'builds') return renderBuilds();
   if (S.view === 'capture') return renderCapture();
   if (S.view === 'compare') return renderCompare();
   if (S.view === 'farm') return renderFarm();
@@ -2400,13 +2590,14 @@ async function boot() {
   };
   $('#menuBtn')?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
   $('#navScrim')?.addEventListener('click', () => setNav(false));
-  $('#sideNav')?.addEventListener('click', (e) => { if (e.target.closest('[data-nav], .agent-row')) setNav(false, { toTop: true }); });
+  $('#sideNav')?.addEventListener('click', (e) => { if (e.target.closest('[data-nav]')) setNav(false, { toTop: true }); });
   // Android back button (APK): close what is open, then go back to the agent, then leave the app.
   window.__onBack = () => {
     if (document.body.classList.contains('nav-open')) { setNav(false); return true; }
     const modal = [...document.querySelectorAll('.modal')].find((m) => !m.hidden);
     if ($('#setPop') || modal) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); if (modal) modal.hidden = true; return true; }
-    if (S.view !== 'build' && S.selected && S.builds.has(S.selected)) { S.view = 'build'; renderRoster(); render(); return true; }
+    // back: a build goes to the Builds tab, any other section too, then the menu opens, then the app closes
+    if (S.view !== 'builds' && S.view !== 'empty' && S.builds.size) { S.view = 'builds'; renderRoster(); render(); window.scrollTo(0, 0); return true; }
     if (!document.body.classList.contains('nav-open') && window.matchMedia('(max-width: 820px)').matches && S.view !== 'empty') { setNav(true); return true; }
     return false;
   };
@@ -2425,7 +2616,11 @@ async function boot() {
   renderDataStatus();
   if (S.builds.size) { S.selected = [...S.builds.values()].sort((a, b) => (b.result?.composite?.score ?? -1) - (a.result?.composite?.score ?? -1))[0].agentId; S.view = 'build'; }
   // The PC app opens on Inicio; the phone keeps opening on the best build.
-  if (window.__web) { const bh = document.querySelector('.brand-home'); bh?.replaceWith(...bh.childNodes); } else S.view = 'home';
+  if (window.__web) {
+    const bh = document.querySelector('.brand-home'); bh?.replaceWith(...bh.childNodes);
+    document.querySelector('.tools [data-nav="home"]')?.remove();
+    if (S.builds.size) S.view = 'builds';
+  } else S.view = 'home';
   renderRoster(); render();
 
   $('#uidForm').addEventListener('submit', (e) => { e.preventDefault(); doImport($('#uidInput').value.trim()); });
@@ -2438,10 +2633,6 @@ async function boot() {
     const m = Math.max(5, Math.min(180, Number(e.target.value) || 10)); e.target.value = m;
     S.store.autoRefresh = { ...S.store.autoRefresh, minutes: m };
     window.zzz.setSettings({ autoRefresh: S.store.autoRefresh });
-  });
-  $('#roster').addEventListener('click', (e) => {
-    const row = e.target.closest('.agent-row'); if (!row) return;
-    S.selected = row.dataset.agent; S.view = 'build'; renderRoster(); render();
   });
   document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
     S.view = b.dataset.nav; renderRoster(); render();
@@ -2466,8 +2657,9 @@ async function boot() {
 
   // share modal
   $('#shareClose').addEventListener('click', () => { $('#shareModal').hidden = true; });
-  $('#shareSave').addEventListener('click', async () => { if (!S.shareData) return; const p = await window.zzz.shareSave(S.shareData, S.shareName); if (p) toast(t('share.saved', p)); });
-  $('#shareCopy').addEventListener('click', async () => { if (!S.shareData) return; await window.zzz.shareCopy(S.shareData); toast(t('share.copied')); });
+  $('#shareSave').addEventListener('click', async () => { try { const p = await window.zzz.shareSave(await shareShot(), S.shareName); if (p) toast(t('share.saved', p)); } catch (e) { toast(cleanErr(e), 'warn'); } });
+  $('#shareCopy').addEventListener('click', async () => { await window.zzz.shareCopy(await shareShot()); toast(t('share.copied')); });
+  $('#shareModal').addEventListener('click', (e) => { if (e.target === $('#shareModal')) $('#shareModal').hidden = true; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#shareModal').hidden = true; closeSetPicker(); } });
 
   // drag & drop screenshots
@@ -2527,6 +2719,11 @@ async function boot() {
   window.zzz._ready?.(); // Android app: shared pictures can arrive now
   window.zzz.onCheckin((c) => { S.checkin = c; if (S.view === 'dailies') renderDailies(); });
   window.zzz.onSignalsNew?.((list) => queueNewS(list));
+  document.addEventListener('keydown', (e) => {
+    if (S.view !== 'build' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input, select, textarea, [contenteditable]') || document.querySelector('.modal:not([hidden]), .nsx, #setPop')) return;
+    e.preventDefault(); goBuild(e.key === 'ArrowLeft' ? -1 : 1);
+  });
   window.zzz.onSignals?.((g) => {
     S.signals = g;
     // keep the open share card and the history tab as they are; refresh the rest of the view

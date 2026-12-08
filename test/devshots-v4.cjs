@@ -21,7 +21,7 @@ module.exports = async ({ app, win, queueOcr, nativeImage, store, checkAlerts, f
     await wait(1200);
     await fetchNotes({ reason: 'test' });
     await wait(400);
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1091').click()`); await wait(500);
+    await js(`(S.selected = '1091', S.view = 'build', renderRoster(), render())`); await wait(500);
     await shot('es-1-build.png');
     await js(`document.querySelector('[data-nav="dailies"]').click()`); await wait(500); await shot('es-2-dailies.png');
     await js(`document.querySelector('[data-nav="settings"]').click()`); await wait(400); await shot('es-3-settings.png');
@@ -30,12 +30,12 @@ module.exports = async ({ app, win, queueOcr, nativeImage, store, checkAlerts, f
     console.log('lang after click', store.settings.lang, 'resync urls', langSeen);
     await shot('en-1-settings.png');
     await js(`document.querySelector('[data-nav="dailies"]').click()`); await wait(400); await shot('en-2-dailies.png');
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1091').click()`); await wait(500); await shot('en-3-build.png');
+    await js(`(S.selected = '1091', S.view = 'build', renderRoster(), render())`); await wait(500); await shot('en-3-build.png');
     await js(`document.querySelector('.main').scrollTo(0, 560)`); await wait(300); await shot('en-4-build-lower.png');
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1601').click()`); await wait(500);
+    await js(`(S.selected = '1601', S.view = 'build', renderRoster(), render())`); await wait(500);
     await js(`document.querySelector('.guide').scrollIntoView()`); await wait(300); await shot('en-5-guide.png');
     console.log('skill names', await js(`JSON.stringify([...document.querySelectorAll('.guide .gcard')].find(c => /Skills/.test(c.textContent))?.innerText.split('\\n').slice(0,4))`));
-    await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '1091').click()`); await wait(400);
+    await js(`(S.selected = '1091', S.view = 'build', renderRoster(), render())`); await wait(400);
     await js(`document.querySelector('[data-compare][data-slot="Drive4"]').click()`); await wait(600);
     await js(`document.querySelector('[data-manual-cand="0"]').click()`); await wait(600); await shot('en-6-compare.png');
     await js(`document.querySelector('[data-nav="farm"]').click()`); await wait(1000); await shot('en-7-farm.png');
@@ -44,13 +44,13 @@ module.exports = async ({ app, win, queueOcr, nativeImage, store, checkAlerts, f
     await queueOcr(nativeImage.createFromPath('/tmp/thumbs/s344.jpg'), 'atajo');
     await wait(800); await shot('en-8-capture.png');
     console.log('cap log', await js(`S.cap.log.slice(0,2).join(' || ')`));
-    await js(`document.querySelectorAll('.agent-row')[0].click()`); await wait(300);
+    await js(`(S.selected = blList({ filtered: false })[0].id, S.view = 'build', renderRoster(), render())`); await wait(300);
     await js(`document.querySelector('#shareBtn').click()`); await wait(2500); await shot('en-9-share.png');
     await js(`document.querySelector('#shareClose').click()`);
     // leftover Spanish check across views
     const views = ['build', 'dailies', 'settings', 'capture', 'compare', 'farm'];
     for (const v of views) {
-      if (v === 'build') await js(`document.querySelectorAll('.agent-row')[0].click()`); else await js(`document.querySelector('[data-nav="${v}"]').click()`);
+      if (v === 'build') await js(`(S.selected = blList({ filtered: false })[0].id, S.view = 'build', renderRoster(), render())`); else await js(`document.querySelector('[data-nav="${v}"]').click()`);
       await wait(v === 'farm' ? 900 : 350);
       const txt = await js(`document.body.innerText`);
       const hits = txt.split('\n').filter((l) => /\b(el|la|los|las|del|que|con|para|tus?|una?|sin|discos?|ranura|agente|guardar|captura|batería|ajustes|actividad|semanales)\b/i.test(l) && !/Woodpecker|Branch|Puffer|Fanged|Monument/.test(l));

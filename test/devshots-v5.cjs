@@ -12,7 +12,7 @@ module.exports = async ({ app, win, store }) => {
   const tableText = () => js(`[...document.querySelectorAll('#statView tr')].map(r => r.innerText.replace(/\\s+/g,' ')).join(' | ')`);
   try {
     await wait(1500);
-    const open = async (id) => { await js(`[...document.querySelectorAll('.agent-row')].find(r => r.dataset.agent === '${id}').click()`); await wait(500); await js(`document.querySelector('#statView').scrollIntoView({block:'center'})`); await wait(300); };
+    const open = async (id) => { await js(`(S.selected = '${id}', S.view = 'build', renderRoster(), render())`); await wait(500); await js(`document.querySelector('#statView').scrollIntoView({block:'center'})`); await wait(300); };
     await open('1091');
     console.log('ES screen:', await tableText());
     await shot('s1-es-screen.png');

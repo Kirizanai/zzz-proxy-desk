@@ -548,9 +548,9 @@ input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
 .statview .ok-line { color: var(--ok); font-weight: 600; font-size: 14px; }
 .statview .warn-line { color: var(--gold); font-weight: 600; font-size: 14px; }
 
-/* ---------- tools: two columns so the agent list keeps its room */
-.tools { grid-template-columns: 1fr 1fr; }
-.tools .tool { padding: 7px 12px; font-size: 15px; }
+/* ---------- tools: one list down the side (the agents live in the Builds tab) */
+.tools { grid-template-columns: 1fr; gap: 3px; }
+.tools .tool { padding: 7px 16px; font-size: 16px; }
 
 /* ---------- disc rating explanation */
 .disc .ds.why { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
@@ -647,7 +647,7 @@ input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
 /* ---------- Android app (discs only) */
 .apk #hoyoBox, .apk .auto-wrap, .apk .datastat,
 .apk [data-nav="farm"], .apk [data-nav="dailies"], .apk [data-nav="challenges"], .apk [data-nav="newagents"] { display: none !important; }
-.apk .tools { grid-template-columns: 1fr 1fr; }
+.apk .tools { grid-template-columns: 1fr; }
 
 /* ---------- Signal Search */
 .sg-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; margin: 20px 0 26px; }
@@ -921,10 +921,10 @@ button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon
   border: 2px solid var(--edge); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line);
   background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--el) 40%, transparent), transparent 75%), #161616;
 }
-.hb-card img { position: absolute; left: 50%; top: -4%; width: 118%; translate: -50% 0; transition: scale .25s ease; transform-origin: 50% 12%; }
+.hb-card .hb-art { position: absolute; left: 50%; top: -4%; width: 118%; translate: -50% 0; transition: scale .25s ease; transform-origin: 50% 12%; }
 .hb-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(12,12,12,.95) 88%); }
 .hb-card:hover, .hb-card:focus-visible { border-color: var(--neon); outline: none; }
-.hb-card:hover img { scale: 1.04; }
+.hb-card:hover .hb-art { scale: 1.04; }
 .hb-name { position: absolute; z-index: 1; left: 16px; bottom: 46px; right: 12px; font: 900 34px/.9 var(--display); font-style: italic; text-transform: uppercase; text-shadow: 0 2px 0 #000; }
 .hb-score { position: absolute; z-index: 1; left: 16px; bottom: 12px; display: flex; align-items: center; gap: 10px; }
 .hb-score b { font: 900 30px/1 var(--display); color: var(--neon); }
@@ -934,7 +934,7 @@ button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon
   .home-builds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hh-arts { inset: 0 0 0 30%; }
 }
-@media (prefers-reduced-motion: reduce) { .hb-card img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-card .hb-art { transition: none; } }
 
 /* ---------- luck chart (Señales) */
 .lc { position: relative; margin: 4px 0 16px; padding: 14px 16px 10px; background: var(--panel); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
@@ -1066,3 +1066,64 @@ button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon
   .yr-nav { height: 44px; width: 100%; }
   .yr-inner .modal-actions { flex-wrap: wrap; justify-content: center; }
 }
+
+/* ---------- Builds tab */
+.bl-tools { display: grid; gap: 12px; margin: 18px 0 18px; }
+.bl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+#blSearch { width: 260px; max-width: 100%; }
+.bl-groups { display: flex; flex-wrap: wrap; gap: 8px 0; }
+.bl-group { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 0 0; margin-right: 16px; border-right: 2px solid #262626; }
+.bl-group:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.bl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 14px 4px 12px; font: 800 14px/1 var(--display); color: var(--text); background: #0d0d0d; border: 0; cursor: pointer; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.bl-chip img { width: 18px; height: 18px; }
+.bl-chip .medal { --m: 20px; }
+.bl-chip:hover { background: #222; }
+.bl-chip.on { background: var(--neon); color: var(--neon-ink); }
+.bl-chip:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.bl-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(var(--cw), 1fr)); }
+.bl-grid.size-s { --cw: 150px; } .bl-grid.size-s .bl-card { height: 210px; }
+.bl-grid.size-m { --cw: 210px; } .bl-grid.size-m .bl-card { height: 290px; }
+.bl-grid.size-l { --cw: 290px; } .bl-grid.size-l .bl-card { height: 400px; }
+.bl-grid.size-s .hb-name { font-size: 24px; bottom: 40px; }
+.bl-grid.size-s .hb-score b { font-size: 24px; }
+.bl-grid.size-s .bl-src { display: none; }
+.bl-grid.size-l .hb-name { font-size: 44px; bottom: 52px; }
+.bl-grid.size-l .hb-score b { font-size: 36px; }
+.bl-el { position: absolute; z-index: 1; left: 10px; top: 10px; width: 26px; height: 26px; filter: drop-shadow(0 1px 2px #000); }
+.bl-src { position: absolute; z-index: 1; right: 12px; bottom: 16px; font-size: 12px; color: #cfcfc6; text-shadow: 0 1px 2px #000; }
+.bl-inc { font: 800 15px/1 var(--display); color: var(--muted); background: #0d0d0d; padding: 4px 9px; text-transform: uppercase; }
+.bl-none { display: grid; gap: 10px; justify-items: start; }
+.bnav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -10px 0 14px; }
+.bnav-arrows { margin-left: auto; display: flex; gap: 6px; }
+.bnav-arrows .btn { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 820px) {
+  .bl-grid.size-s { --cw: 120px; } .bl-grid.size-m { --cw: 150px; } .bl-grid.size-l { --cw: 260px; }
+  .bl-grid.size-s .bl-card { height: 180px; } .bl-grid.size-m .bl-card { height: 230px; }
+  .bl-grid.size-m .hb-name { font-size: 26px; } .bl-grid.size-m .bl-src { display: none; }
+  .bnav-arrows .btn { max-width: 130px; }
+  #blSearch { width: 100%; }
+}
+
+/* ---------- share build: options and own picture */
+#shareModal { overflow: auto; place-items: safe center; padding: 12px 0; }
+.share-inner { gap: 12px; }
+.share-opts { width: 960px; display: grid; gap: 8px; padding: 12px 14px; background: var(--panel); border: 2px solid var(--edge); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.so-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.so-lab { min-width: 74px; font: 800 15px/1 var(--display); text-transform: uppercase; color: var(--muted); }
+.so-lab.so-sub { min-width: 0; margin-left: 10px; }
+.so-zoom { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; font: 800 14px/1 var(--display); color: var(--muted); }
+.so-zoom input { width: 150px; accent-color: var(--neon); }
+.share-opts .hint { font-size: 13px; }
+.share-card.v2 .sc-custom { position: absolute; inset: 0; overflow: hidden; }
+.share-card.v2 .sc-custom img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.share-card.v2.custom { cursor: grab; touch-action: none; }
+.share-card.v2.custom.dragging { cursor: grabbing; }
+.share-card.v2.custom::after { background: linear-gradient(15deg, rgba(10,10,10,.92) 6%, rgba(10,10,10,.45) 28%, transparent 46%), linear-gradient(270deg, rgba(10,10,10,.5), transparent 42%); }
+.share-card.v2.no-discs .sc-right { bottom: auto; }
+.bl-filters > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 800 16px/1 var(--display); text-transform: uppercase; color: var(--muted); padding: 2px 0; list-style: none; }
+.bl-filters > summary::-webkit-details-marker { display: none; }
+.bl-filters > summary::before { content: '▸'; transition: rotate .15s; }
+.bl-filters[open] > summary::before { rotate: 90deg; }
+.bl-filters > summary .cnt { background: var(--neon); color: var(--neon-ink); padding: 1px 7px; font-size: 13px; }
+.bl-filters[open] > .bl-groups { margin-top: 10px; }
+.bl-filters > summary:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
