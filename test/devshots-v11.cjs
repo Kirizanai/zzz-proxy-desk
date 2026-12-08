@@ -62,6 +62,8 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     await js(`document.querySelector('.sg-plan').scrollIntoView({ block: 'start' })`); await shot('s2-planner.png');
     await js(`document.querySelector('#sgHist').scrollIntoView({ block: 'start' })`); await shot('s3-history.png');
     // grid of faces (default): every S of the channel, pity colour, pull number, 50/50 mark
+    const cardW = await js(`Math.min(...[...document.querySelectorAll('.sg-grid > *')].map((c) => c.getBoundingClientRect().width))`);
+    check('channel cards keep their width (not squeezed by the face grid)', cardW >= 280, cardW);
     const tiles = await js(`document.querySelectorAll('#sgHist .sgt').length`);
     check('grid is the default and shows the channel', tiles === 73, tiles);
     check('grid tile parts', await js(`(() => { const t = document.querySelector('#sgHist .sgt'); return !!t.querySelector('.sgt-face') && /^\\d+$/.test(t.querySelector('.sgt-pity').textContent) && /^#\\d+$/.test(t.querySelector('.sgt-no').textContent) && /^(lo|mid|hi)$/.test([...t.classList].find((c) => c !== 'sgt')); })()`));

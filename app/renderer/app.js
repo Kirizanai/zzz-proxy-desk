@@ -1392,7 +1392,7 @@ function sgHistory(view) {
   const MARK_ICON = { won: '✓', lost: '✕', sure: '★' };
   let body;
   if (grid) {
-    body = `<ol class="sg-grid">${list.slice(0, shown).map((r) => {
+    body = `<ol class="sgf-grid">${list.slice(0, shown).map((r) => {
       const f = sgFace(r);
       const m = markOf(r);
       const tone = pityTone(r.pity, c.hard) || 'none';
