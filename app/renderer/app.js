@@ -1270,9 +1270,12 @@ function checkinCard() {
 // ------------------------------------------------------------ Signal Search (official HoYoLAB tool)
 const nf = (n) => (n == null ? '—' : Number(n).toLocaleString(loc()));
 const nf1 = (n) => (n == null ? '—' : Number(n).toLocaleString(loc(), { maximumFractionDigits: 1 }));
+// Upcoming agents and W-Engines are often missing from the full game data (no stats yet) and HoYoLAB sends no
+// name for them; the names list (locale.json) usually has them already, so use it before falling back to the id.
+const locName = (sec, id) => { const e = S.locale?.[sec]?.[String(id)]; return e ? (loc() === 'en' ? e.en : e.es || e.en) || '' : ''; };
 function sgItem(r) {
-  if (r.kind === 'agent') { const a = S.agentsById.get(String(r.id)); return { name: a?.name || r.name || r.id, src: a?.icon ? img(a.icon) : r.icon }; }
-  if (r.kind === 'wengine') { const w = S.wById.get(String(r.id)); return { name: w?.name || r.name || r.id, src: w?.icon ? img(w.icon) : r.icon }; }
+  if (r.kind === 'agent') { const a = S.agentsById.get(String(r.id)); return { name: a?.name || r.name || locName('agents', r.id) || r.id, src: a?.icon ? img(a.icon) : r.icon }; }
+  if (r.kind === 'wengine') { const w = S.wById.get(String(r.id)); return { name: w?.name || r.name || locName('wengines', r.id) || r.id, src: w?.icon ? img(w.icon) : r.icon }; }
   if (r.kind === 'bangboo') return { name: S.bangboo?.names?.[r.id] || r.name || r.id, src: bangbooIcon({ id: r.id }) || r.icon };
   return { name: r.name || r.id, src: r.icon };
 }

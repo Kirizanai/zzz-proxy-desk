@@ -20,6 +20,9 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
   const js = (c) => win.webContents.executeJavaScript(c);
   const shot = async (n) => { await wait(250); fs.writeFileSync(path.join(out, n), (await win.webContents.capturePage()).toPNG()); };
   let fails = 0;
+  // If the app was already in the middle of its own automatic Señales read, fetchSignals hands back that read,
+  // which started before the test changed the fixtures: then read once more.
+  const fetchNow = async () => { const before = asked.index; const r = await fetchSignals({ reason: 'test' }); return asked.index === before ? fetchSignals({ reason: 'test' }) : r; };
   const check = (name, ok, detail = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `  ${detail}` : ''}`); };
   // notifications are counted instead of shown
   const shown = [];
@@ -39,14 +42,14 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     await wait(2000);
 
     // first read: everything, no alerts for old S-Ranks
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     const sg = store.signals;
     check('first read keeps every S-Rank', sg.records.length === 143, sg.records.length);
     check('first read asks every channel and past version', asked.index === 1 && asked.cur === 6 && asked.hist.length >= 10, JSON.stringify(asked).slice(0, 200));
     check('no alerts for old S-Ranks', !shown.some((x) => /S nueva|New S/.test(x)), shown.join(' / '));
     // second read: only the latest past version again
     asked.hist = [];
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     check('second read re-asks only the most recent past version', asked.hist.length === 5 && asked.hist.every((x) => x.split(':')[1].split(',').length === 1), asked.hist.join(' '));
 
     // view
@@ -62,6 +65,7 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     await js(`document.querySelector('.sg-plan').scrollIntoView({ block: 'start' })`); await shot('s2-planner.png');
     await js(`document.querySelector('#sgHist').scrollIntoView({ block: 'start' })`); await shot('s3-history.png');
     // grid of faces (default): every S of the channel, pity colour, pull number, 50/50 mark
+    check('upcoming agent/W-Engine names come from the names list, not the id', await js(`sgItem({ kind: 'agent', id: '1651' }).name === 'Kafka' && /^(Réquiem arácnido|Requiem Araneae)$/.test(sgItem({ kind: 'wengine', id: '14165' }).name) && sgItem({ kind: 'agent', id: '9999' }).name === '9999'`));
     const cardW = await js(`Math.min(...[...document.querySelectorAll('.sg-grid > *')].map((c) => c.getBoundingClientRect().width))`);
     check('channel cards keep their width (not squeezed by the face grid)', cardW >= 280, cardW);
     const tiles = await js(`document.querySelectorAll('#sgHist .sgt').length`);
@@ -119,7 +123,7 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     const ex = index.type_stats.find((x) => x.gacha_type === 'GACHA_TYPE_CHARACTER_UP');
     ex.total_count = '4975'; ex.s_count = '74'; ex.next_s_cur_times = 25; ex.new_s_max_times = 65;
     cur[2].list[0].cur_records.unshift({ item_id: '1211', name: 'Rina', icon: '', item_type: 'ItemType_Avatar', rarity: 'S', is_up: false, up_tag: 'UP_TAG_NONE', count: '49', record_time: String(Math.floor(Date.now() / 1000) - 3600), sort: '4950' });
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     check('new S alert says the next one is guaranteed', shown.some((x) => /¡S nueva: Rina!/.test(x) && /tirada 49/.test(x) && /UP segura/.test(x)), shown.join(' / '));
     await js(`render()`); await wait(300);
     check('view now says guaranteed', /Próxima S: UP segura/.test(await js(`document.querySelector('.sg-ch').innerText`)));
@@ -127,7 +131,7 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     // alert: close to the guaranteed S
     shown.length = 0;
     ex.next_s_cur_times = 84; ex.new_s_max_times = 6; ex.total_count = '5034';
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     check('pity alert', shown.some((x) => /cerca de la S garantizada/.test(x) && /6 tiradas/.test(x) && /destacada/.test(x)), shown.join(' / '));
     shown.length = 0; checkSignalAlerts();
     check('pity alert only once', !shown.length);
@@ -137,9 +141,9 @@ module.exports = async ({ app, win, store, fetchSignals, checkSignalAlerts, save
     const end = Math.floor(Date.now() / 1000) + 2 * 86400;
     const w = index.type_stats.find((x) => x.gacha_type === 'GACHA_TYPE_WEAPON_UP');
     cur[3].list[0] = { ...cur[3].list[0], start_ts: Math.floor(Date.now() / 1000) - 10 * 86400, end_ts: end, cur_item_list: [{ ...cur[3].list[0].cur_item_list[0], item_id: '14165' }], cur_records: [] };
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     w.total_count = '1400';
-    await fetchSignals({ reason: 'test' });
+    await fetchNow();
     check('channel ending alert', shown.some((x) => /el canal termina en 2 días/.test(x) && /Aún no lo tienes/.test(x)), shown.join(' / '));
 
     // Settings
