@@ -56,8 +56,9 @@ Android hay que permitir que el navegador o el gestor de archivos instale apps d
 **Comprobar que el archivo es el que compiló GitHub:** las notas de cada release y el resumen de la
 ejecución muestran su SHA-256 (los artefactos traen además un `.sha256`). En PowerShell:
 `Get-FileHash .\ZZZ-Proxy-Desk-<versión>-folder.zip -Algorithm SHA256` (o el archivo que bajaste) debe dar el mismo valor.
-Además, cada archivo de Releases lleva una constancia firmada de que GitHub lo compiló desde este
-repositorio. Con [GitHub CLI](https://cli.github.com/):
+Además, desde PC 1.15.2 y Android 1.5.1 cada archivo de Releases lleva una constancia firmada de que
+GitHub lo compiló desde este repositorio (las versiones anteriores se publicaron con el repo privado y no
+la tienen). Con [GitHub CLI](https://cli.github.com/):
 `gh attestation verify <archivo> -R Kirizanai/zzz-proxy-desk`. El APK siempre va firmado con el mismo
 certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/signing-cert.sha256).
 
@@ -290,7 +291,8 @@ your browser or file manager to install unknown apps.
 **Check the file is the one GitHub built:** each release's notes and the run summary show its SHA-256
 (artifacts also include a `.sha256`). In PowerShell:
 `Get-FileHash .\ZZZ-Proxy-Desk-<version>-folder.zip -Algorithm SHA256` (or whichever file you downloaded) must give the same value.
-Each file in Releases also carries a signed record that GitHub built it from this repository. With
+Since PC 1.15.2 and Android 1.5.1, each file in Releases also carries a signed record that GitHub built it
+from this repository (earlier versions were published while the repo was private and don't have it). With
 [GitHub CLI](https://cli.github.com/): `gh attestation verify <file> -R Kirizanai/zzz-proxy-desk`. The APK is
 always signed with the same certificate; its SHA-256 fingerprint is in
 [`mobile/signing-cert.sha256`](mobile/signing-cert.sha256).
