@@ -1773,9 +1773,16 @@ async function openYearRecap(opener = document.activeElement) {
     await document.fonts.ready;
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   };
+  // Slides are drawn at 540×675 and scaled down to fit small windows and phones.
+  const fit = () => {
+    const narrow = window.matchMedia('(max-width: 620px)').matches;
+    const w = window.innerWidth - (narrow ? 24 : 150), hgt = window.innerHeight - (narrow ? 230 : 170);
+    $('#yrSlide').style.zoom = String(Math.min(1, w / 540, hgt / 675));
+  };
   const show = async (i) => {
     st.i = Math.max(0, Math.min(st.slides.length - 1, i));
     $('#yrSlide').innerHTML = st.slides[st.i];
+    fit();
     modal.querySelector('.yr-dots').innerHTML = st.slides.map((_, k) => `<button type="button" class="${k === st.i ? 'on' : ''}" data-yr-i="${k}" aria-label="${h(t('yr.slideN', k + 1, st.slides.length))}" aria-current="${k === st.i}"></button>`).join('');
     modal.querySelector('.prev').disabled = st.i === 0; modal.querySelector('.next').disabled = st.i === st.slides.length - 1;
     modal.querySelectorAll('[data-yr]').forEach((b) => { const on = Number(b.dataset.yr) === st.year; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
@@ -1797,8 +1804,9 @@ async function openYearRecap(opener = document.activeElement) {
     await show(keep);
     try { const dir = await window.zzz.shareSaveMany(items); if (dir) toast(t('yr.savedAll', items.length, dir)); } catch (e) { toast(cleanErr(e), 'warn'); }
   });
-  const close = () => { modal.hidden = true; document.removeEventListener('keydown', key); opener?.focus?.(); };
+  const close = () => { modal.hidden = true; document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); opener?.focus?.(); };
   const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
+  window.addEventListener('resize', fit);
   document.addEventListener('keydown', key);
   modal.onclick = (e) => { if (e.target === modal) close(); };
   $('#yrClose').addEventListener('click', close);

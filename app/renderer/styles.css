@@ -1060,3 +1060,9 @@ button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon
 .share-card .mini .disc { position: relative; }
 .share-card .mini .disc-medal { position: absolute; top: 7px; right: 7px; }
 .share-card .mini .disc-top { padding-right: 30px; }
+@media (max-width: 620px) {
+  .yr-stage { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 10px; }
+  .yr-stage #yrSlide { grid-column: 1 / -1; order: -1; }
+  .yr-nav { height: 44px; width: 100%; }
+  .yr-inner .modal-actions { flex-wrap: wrap; justify-content: center; }
+}

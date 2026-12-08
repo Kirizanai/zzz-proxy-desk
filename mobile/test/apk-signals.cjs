@@ -51,6 +51,16 @@ app.whenReady().then(async () => {
     await js(`document.querySelector('.sg-plan').scrollIntoView()`); await wait(200); await shot('g2-planner.png');
     await js(`document.querySelector('#sgHist').scrollIntoView()`); await wait(200); await shot('g3-history.png');
 
+    // year summary: the slide is scaled to fit the phone and Android shares it
+    await js(`window.scrollTo(0, 0); document.querySelector('#sgYear').click()`); await wait(2000);
+    const yr = await js(`(() => { const b = document.querySelector('#yrSlide').firstElementChild.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight }; })()`);
+    check('year slide fits the phone screen', yr.x >= 0 && yr.y >= 0 && yr.x + yr.w <= yr.vw + 1 && yr.y + yr.h <= yr.vh + 1 && yr.w > yr.vw * 0.8, JSON.stringify(yr));
+    await shot('g3b-year.png');
+    await js(`window.__nativeLog = []; document.querySelector('#yrSave').click()`); await wait(500);
+    const ylog = await js(`JSON.stringify(window.__nativeLog)`);
+    check('Android shares the year slide', /captureRect/.test(ylog) && /shareCaptured","ZZZ-(resumen|recap)-\d{4}-1"/.test(ylog), ylog);
+    await js(`document.querySelector('#yrClose').click()`); await wait(300);
+
     // share: the card fits on the screen and Android gets its rectangle in device pixels
     await js(`window.scrollTo(0, 0); document.querySelector('#sgShare').click()`); await wait(1500);
     const r = await js(`(() => { const b = document.querySelector('#sgCard').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, vw: innerWidth, vh: innerHeight }; })()`);
