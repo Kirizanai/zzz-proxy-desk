@@ -177,6 +177,7 @@ node test/codes-unit.cjs                         # códigos de canje: lista, res
 node test/gacha-unit.cjs                         # Señales: pity, 50/50, suerte, calculadora, exportar
 node test/rename-unit.cjs                        # paso de datos del nombre anterior (ZZZ Score)
 node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
+node test/lan-port-unit.cjs                      # Pasar builds: salta un puerto que otro programa tomó en la IP de la PC
 # HoYoLAB: reintento de la ventana oculta, y cerrar/volver a abrir la app (con Electron, ver el
 # comentario de cada archivo): test/devhoyo-retry.cjs, test/devclose.cjs
 # Inicio, Builds, medallas, animación de S nueva, gráfico de suerte, Tu año y Compartir: test/devshots-v12.cjs
@@ -409,6 +410,7 @@ node test/codes-unit.cjs                            # redemption codes: list, Ho
 node test/gacha-unit.cjs                            # Signals: pity, 50/50, luck, calculator, export
 node test/rename-unit.cjs                           # data move from the former name (ZZZ Score)
 node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
+node test/lan-port-unit.cjs                         # Send builds: skips a port another program took on the PC's address
 # HoYoLAB hidden-window retry, and closing/reopening the app (run in Electron, see each file's
 # comment): test/devhoyo-retry.cjs, test/devclose.cjs
 # Home, Builds, medals, new S-Rank animation, luck chart, Your year and Share: test/devshots-v12.cjs

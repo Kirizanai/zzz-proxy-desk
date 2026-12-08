@@ -8,6 +8,7 @@
  * this PC in their Host header (blocks DNS-rebinding pages).
  */
 const http = require('http');
+const net = require('net');
 const os = require('os');
 const { execFile } = require('child_process');
 
@@ -61,6 +62,28 @@ function networkAddresses() {
   return { allowed, excluded, profileKnown: profile.known };
 }
 
+/**
+ * Is `port` free on this exact address? On Windows another program can hold the port on one address (say the
+ * Wi-Fi's) while this app holds it on 0.0.0.0; the more specific one wins, so the phone would reach the other
+ * program. Binding the exact address shows it: it fails with EADDRINUSE when someone holds it.
+ */
+function portFreeOn(port, address) {
+  return new Promise((resolve) => {
+    const t = net.createServer();
+    t.once('error', (e) => resolve(e.code !== 'EADDRINUSE' && e.code !== 'EACCES'));
+    t.listen({ port, host: address, exclusive: true }, () => t.close(() => resolve(true)));
+  });
+}
+/** First port from `want` (10 tries) that no other program holds on any of `addresses`; null if none. */
+async function firstFreePort(want, addresses) {
+  for (let pt = want; pt < want + 10; pt++) {
+    let free = true;
+    for (const a of addresses) if (!(await portFreeOn(pt, a))) { free = false; break; }
+    if (free) return pt;
+  }
+  return null;
+}
+
 const plainIp = (addr) => String(addr || '').replace(/^::ffff:/, '');
 const isLoopback = (ip) => ip === '::1' || ip.startsWith('127.');
 
@@ -97,7 +120,12 @@ function createLanServer({ transfer, onRejected }) {
   return {
     async start(wantPort = 8765) {
       if (server) return port;
+      await refreshProfile(0);
+      const mine = networkAddresses().allowed.map((a) => a.address);
+      const freeEverywhere = async (pt) => { for (const a of mine) if (!(await portFreeOn(pt, a))) return false; return true; };
       for (let pt = wantPort; pt < wantPort + 10; pt++) {
+        // skip ports another program already holds on one of this PC's network addresses
+        if (!(await freeEverywhere(pt))) continue;
         try {
           await new Promise((resolve, reject) => {
             const s = http.createServer((req, res) => { try { handle(req, res); } catch { try { res.writeHead(500); res.end(); } catch { /* closed */ } } });
@@ -128,6 +156,7 @@ function createLanServer({ transfer, onRejected }) {
 }
 
 module.exports = {
+  portFreeOn, firstFreePort,
   createLanServer, networkAddresses, refreshProfile,
   _setProfileProbe(fn) { probe = fn || defaultProbe; profile.at = 0; }, // tests
 };

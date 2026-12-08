@@ -24,6 +24,7 @@ module.exports = async ({ app, win, store, transfer }) => {
     await shot('x1-idle.png');
     await js(`document.querySelector('#xferStart').click()`); await wait(1500);
     check('QR shown', await js(`!!document.querySelector('#xferSec img')`));
+    check('PC shows where it waits', /192\.168\.1\.50:87\d\d/.test(await js(`document.querySelector('.xfer-where')?.textContent || ''`)));
     check('QR carries the home address', /a=192\.168\.1\.50:\d+/.test(text || ''), text);
     check('no phone-mode section any more', await js(`!document.querySelector('#mobileSec')`));
     await js(`document.querySelector('#xferSec').scrollIntoView()`); await wait(300);

@@ -2286,6 +2286,7 @@ function renderTransferSection() {
   const body = st.phase === 'waiting'
     ? `<div class="mob-qr"><img src="${h(st.qr)}" alt="${h(t('xfer.qrAlt'))}">
         <div class="mob-info"><p>${h(t('xfer.scanHint'))}</p><p class="hint" id="xferLeft">${h(t('xfer.waiting', mmss(left())))}</p>
+        ${st.where?.length ? `<p class="hint xfer-where">${h(t('xfer.where', st.where.join(', ')))}</p>` : ''}
         <div class="row-btns" style="justify-content:flex-start"><button class="btn small" id="xferCancel">${h(t('xfer.cancel'))}</button></div></div></div>`
     : `${st.msg ? `<p class="${st.ok ? 'ok-txt' : 'warn-txt'}">${h(st.msg)}</p>` : ''}
       <div class="row-btns" style="justify-content:flex-start"><button class="btn ${st.ok ? '' : 'primary'}" id="xferStart" ${n ? '' : 'disabled'}>${h(t(st.phase === 'idle' ? 'xfer.show' : 'xfer.again'))}</button></div>`;
@@ -2294,7 +2295,7 @@ function renderTransferSection() {
     e.target.disabled = true;
     let r;
     try { r = await window.zzz.transferStart(); } catch (err) { r = { error: 'server', detail: cleanErr(err) }; }
-    xferState = r.error ? { phase: 'end', msg: xferError(r) } : { phase: 'waiting', qr: r.qr, expires: r.expires };
+    xferState = r.error ? { phase: 'end', msg: xferError(r) } : { phase: 'waiting', qr: r.qr, expires: r.expires, where: (r.addresses || []).map((a) => `${a.address}:${r.port}`) };
     renderTransferSection();
   });
   $('#xferCancel')?.addEventListener('click', () => window.zzz.transferCancel());

@@ -708,6 +708,7 @@ const I18N = {
   'xfer.scanHint': ['Escanéalo desde la app Proxy Desk del celular (no con la cámara). El celular debe estar en el mismo Wi-Fi que esta PC.', 'Scan it from the Proxy Desk app on your phone (not with the camera). The phone must be on the same Wi-Fi as this PC.'],
   'xfer.waiting': [(left) => `Esperando al celular… El código sirve una sola vez y vence en ${left}.`, (left) => `Waiting for the phone… The code works once and expires in ${left}.`],
   'xfer.cancel': ['Cancelar', 'Cancel'],
+  'xfer.where': [(w) => `La PC espera en ${w}`, (w) => `The PC is waiting at ${w}`],
   'xfer.done': [(n, d) => `Listo: ${n} builds enviadas${d ? ` a ${d}` : ''}.`, (n, d) => `Done: ${n} builds sent${d ? ` to ${d}` : ''}.`],
   'xfer.expired': ['El código venció sin usarse. Muestra uno nuevo.', 'The code expired unused. Show a new one.'],
   'xfer.cancelled': ['Envío cancelado.', 'Sending cancelled.'],

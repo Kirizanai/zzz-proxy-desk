@@ -1110,7 +1110,9 @@ async function transferStart() {
   const count = Object.keys(store.builds).length;
   if (!count && !store.signals?.snapshot) return { error: 'empty' };
   ensureLanServer();
-  try { if (!lan.running) await lan.start(8765); } catch (e) { return { error: 'server', detail: e.message }; }
+  // a fresh server for every code: it re-checks that no other program took the port on one of the PC's addresses
+  lan.stop();
+  try { await lan.start(8765); } catch (e) { return { error: 'server', detail: e.message }; }
   await refreshProfile(0);
   lan.refresh();
   const net = networkAddresses();
@@ -1120,7 +1122,7 @@ async function transferStart() {
   }
   const { text, expires } = transfer.start(net.allowed.map((a) => `${a.address}:${lan.port}`));
   const qr = await QRCode.toDataURL(text, { margin: 1, width: 260, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
-  return { qr, expires, count, addresses: net.allowed.map(({ address, iface, tailscale }) => ({ address, iface, tailscale })) };
+  return { qr, expires, count, port: lan.port, addresses: net.allowed.map(({ address, iface, tailscale }) => ({ address, iface, tailscale })) };
 }
 
 // ---------------------------------------------------------------- IPC
