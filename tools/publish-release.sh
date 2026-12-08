@@ -31,3 +31,28 @@ notes=$(mktemp)
 # gh uploads the files to a draft and publishes it only when every upload worked.
 gh release create "$tag" "$@" --title "$title" --notes-file "$notes" --target "$GITHUB_SHA" --latest="$latest"
 echo "Published $tag"
+
+# With PRUNE_OLDER=true, Releases keeps only the newest version of each app: once the new release is
+# published, releases of the same app (same tag prefix, e.g. pc-v) with a LOWER version are deleted.
+# Their git tags stay, so every version can still be rebuilt. A rerun of an older commit never deletes
+# a newer release. A failure here only warns: the new release is already out.
+prune_older() {
+  local prefix ver list id old v
+  prefix="${tag%%-v*}-v"; ver="${tag#"$prefix"}"
+  list=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | "\(.id) \(.tag_name)"') || return 1
+  while read -r id old; do
+    case "$old" in "$prefix"*) ;; *) continue ;; esac
+    v="${old#"$prefix"}"
+    [ "$v" != "$ver" ] || continue
+    [[ "$v" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "Skipping $old (not a plain version)."; continue; }
+    [ "$(printf '%s\n%s\n' "$v" "$ver" | sort -V | head -n1)" = "$v" ] || continue
+    if gh api -X DELETE "repos/$GH_REPO/releases/$id" >/dev/null; then
+      echo "Removed older release $old"
+    else
+      echo "::warning::Could not remove the older release $old"
+    fi
+  done <<< "$list"
+}
+if [ "${PRUNE_OLDER:-false}" = true ]; then
+  prune_older || echo "::warning::Could not list the releases to remove older versions."
+fi

@@ -44,7 +44,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             engine/package-lock.json
@@ -129,6 +129,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          # Public repo: Releases keeps only the newest version of each app (see tools/publish-release.sh).
+          PRUNE_OLDER: ${{ !github.event.repository.private }}
         run: |
           V=$(node -p "require('./app/package.json').version")
           tools/publish-release.sh "pc-v$V" "PC $V" true out/*.exe out/*.zip
