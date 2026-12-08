@@ -77,9 +77,14 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   Todo se puede corregir a mano.
 
 ### Funciones de la app de PC
+- **Inicio (desde 1.14.0):** la app abre en un panel con el canal exclusivo actual (arte del agente,
+  cuenta regresiva y tu pity), la batería, lo pendiente de hoy, tu última S y tus 4 mejores builds.
+  El logo PROXY DESK vuelve al Inicio.
 - **Score:** calidad de discos 75 %, eficiencia de stats 15 %, breakpoints 5 %, daño estimado 5 %.
   Desde 1.6.0 cada bono % de PV/ATQ/DEF/Tasa de Anomalía cuenta una vez, así que puede diferir un
-  poco de la web original.
+  poco de la web original. Cada rango (X, S+, S, A+, A, B, C, D, E, F) tiene su **medalla**.
+- **Imagen de la build:** arte del agente con el color de su elemento, nota con medalla, stats y los 6
+  discos con su rango, para guardar o copiar.
 - **Stats:** vista "como el menú del agente" o "en batalla", con un interruptor por bono (efecto del
   W-Engine, mindscape, pasivas, 4 piezas). Al sincronizar HoYoLAB se compara con los stats oficiales
   (columna "Juego", ✓/✗). La app calcula cada agente al máximo (nivel 60, habilidad central 7,
@@ -105,6 +110,10 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   garantizado) o como **lista**, ordenado por más nuevas, más viejas o pity, y filtrado por 50/50.
   Recursos (Policromías, Cintas, Boopones, Monocromías), **calculadora** de cuántas tiradas te faltan
   para la próxima S y para asegurar la UP del canal actual, próximos canales y cuenta regresiva.
+  **Gráfico de suerte:** el pity de cada S del canal en el tiempo, frente a tu promedio y al del juego.
+  **Tu año:** resumen por año en 5 imágenes (S y tiradas, la más rápida y la que más costó, tu 50/50,
+  mes a mes y tu colección), para guardar una por una o todas en una carpeta. Cuando sale una S nueva,
+  una **animación de pantalla completa** la muestra (se apaga en Ajustes).
   Botón **Compartir** (tarjeta en imagen, UID oculto o visible) y exportar a **CSV** o **JSON**. Guarda
   una copia de cada S en la PC, así nada se pierde si HoYoverse borra historial. Se actualiza cada hora
   (HoYoLAB va alrededor de una hora atrás). Avisos: S nueva (y si perdiste el 50/50), cerca de la S
@@ -163,6 +172,7 @@ node test/rename-unit.cjs                        # paso de datos del nombre ante
 node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
 # HoYoLAB: reintento de la ventana oculta, y cerrar/volver a abrir la app (con Electron, ver el
 # comentario de cada archivo): test/devhoyo-retry.cjs, test/devclose.cjs
+# Inicio, medallas, animación de S nueva, gráfico de suerte, Tu año e imagen de build: test/devshots-v12.cjs
 ```
 Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `ZZZ_DEVSCRIPT`).
 
@@ -293,9 +303,14 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   and fills its slot. Everything can be fixed by hand.
 
 ### PC app features
+- **Home (since 1.14.0):** the app opens on a panel with the current exclusive channel (agent art,
+  countdown and your pity), the battery, what is left today, your latest S-Rank and your 4 best builds.
+  The PROXY DESK logo goes back to Home.
 - **Score:** disc quality 75 %, stat efficiency 15 %, breakpoints 5 %, estimated damage 5 %.
   Since 1.6.0 each HP/ATK/DEF/Anomaly Mastery % bonus counts once, so it can differ slightly from the
-  original website.
+  original website. Every rank (X, S+, S, A+, A, B, C, D, E, F) has its own **medal**.
+- **Build picture:** agent art in their element's colour, score with medal, stats and the 6 discs with
+  their rank, to save or copy.
 - **Stats:** "as in the agent menu" or "in combat" view, with one switch per bonus (W-Engine effect,
   mindscape, passives, 4-piece). After a HoYoLAB sync it is checked against the official stats
   ("Game" column, ✓/✗). The app always calculates a maxed agent (level 60, core skill 7, W-Engine 60);
@@ -321,6 +336,10 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   as a **list**, sorted newest, oldest or by pity, and filtered by 50/50.
   Resources (Polychromes, Tapes, Boopons, Monochromes), a **calculator** of how many pulls you still need
   for the next S and to secure the current channel's featured one, upcoming channels and countdown.
+  **Luck chart:** the pity of every S-Rank in the channel over time, against your average and the game's.
+  **Your year:** a yearly recap in 5 pictures (S-Ranks and pulls, the fastest and the hardest one, your
+  50/50, month by month and your collection), to save one by one or all into a folder. When a new S-Rank
+  arrives, a **full-screen animation** shows it (it can be turned off in Settings).
   **Share** button (image card, UID hidden or shown) and **CSV** or **JSON** export. Every S-Rank is kept
   on the PC, so nothing is lost if HoYoverse trims its history. Updates every hour (HoYoLAB runs about an
   hour behind). Alerts: new S-Rank (and whether you lost the 50/50), close to the guaranteed S, and a
@@ -379,6 +398,7 @@ node test/rename-unit.cjs                           # data move from the former 
 node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
 # HoYoLAB hidden-window retry, and closing/reopening the app (run in Electron, see each file's
 # comment): test/devhoyo-retry.cjs, test/devclose.cjs
+# Home, medals, new S-Rank animation, luck chart, Your year and build picture: test/devshots-v12.cjs
 ```
 The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIPT` variable).
 

@@ -75,7 +75,7 @@ const defaults = {
     checkin: { auto: true, notify: true },
     codes: { auto: false, notify: true }, // redemption codes: redeem new codes from the community list
     // Signal Search (official HoYoLAB tool): alerts and view options
-    signals: { notifyNew: true, notifyPity: true, pityAt: 10, notifyEnd: true, endDays: 3, includeMono: false, showUid: false, histView: 'grid', histSort: 'new' },
+    signals: { notifyNew: true, notifyPity: true, pityAt: 10, notifyEnd: true, endDays: 3, includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true },
     weekly: { enabled: true, time: '21:00' },
     // Stats table: in-game agent screen by default; "battle" adds the checked combat bonuses
     statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
@@ -782,7 +782,7 @@ function fetchSignals({ reason = 'poll' } = {}) {
         if (!(k in sg.poolTotals)) sg.poolTotals[k] = snapshot.channels[p.ch]?.total ?? 0;
       }
       for (const k of Object.keys(sg.poolTotals)) if (!live.has(k)) delete sg.poolTotals[k];
-      if (!first && merged.added.length) notifyNewSignals(merged.added);
+      if (!first && merged.added.length) { notifyNewSignals(merged.added); sendNewSignals(merged.added); }
       return signalsPayload();
     } catch (e) {
       if (e.retcode === 10001 || e.retcode === -100) sg.lastError = { t: Date.now(), msg: t('hoyo.expired') };
@@ -809,6 +809,13 @@ const itemName = (r) => {
   if (r.kind === 'wengine') return engine?.wEngines?.find((w) => String(w.id) === String(r.id))?.name || r.name || r.id;
   return r.name || r.id;
 };
+/** The window plays a short animation for each new S-Rank (when the person has it on). */
+function sendNewSignals(added) {
+  if (store.settings.signals?.animateNew === false) return;
+  const view = G.analyze(store.signals);
+  const marks = Object.fromEntries((view?.channels || []).map((c) => [c.key, c.marks]));
+  send('signals:new', added.slice(-5).map((r) => ({ ch: r.ch, id: r.id, kind: r.kind, name: r.name, rarity: r.rarity, pity: r.pity, sort: r.sort, time: r.time, mark: marks[r.ch]?.[r.sort] || null })));
+}
 function notifyNewSignals(added) {
   if (!store.settings.signals?.notifyNew) return;
   const view = G.analyze(store.signals);
@@ -1157,6 +1164,7 @@ function registerIpc() {
         const sg = store.settings.signals;
         if (!['grid', 'list'].includes(sg.histView)) sg.histView = 'grid';
         if (!['new', 'old', 'pityLow', 'pityHigh'].includes(sg.histSort)) sg.histSort = 'new';
+        sg.animateNew = sg.animateNew !== false;
       }
       if ('startDelay' in p) store.settings.startDelay = clampInt(p.startDelay, 0, 240, 0);
       if (p.signals && 'includeMono' in p.signals) setTimeout(sendSignals, 50);
@@ -1250,6 +1258,19 @@ function registerIpc() {
     if (r.canceled || !r.filePath) return null;
     fs.writeFileSync(r.filePath, nativeImage.createFromDataURL(dataUrl).toPNG());
     return r.filePath;
+  });
+  // Several images at once (the year summary): one folder prompt, then a PNG per image.
+  ipcMain.handle('share:saveMany', async (_e, items) => {
+    if (!Array.isArray(items) || !items.length || items.length > 12) return null;
+    const r = await dialog.showOpenDialog(win, { title: t('share.pickFolder'), defaultPath: app.getPath('pictures'), properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths?.[0]) return null;
+    const dir = r.filePaths[0];
+    for (const it of items) {
+      if (typeof it?.dataUrl !== 'string' || !it.dataUrl.startsWith('data:image/png;base64,')) continue;
+      const name = String(it.name || 'imagen').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/^\.+/, '').slice(0, 60) || 'imagen';
+      fs.writeFileSync(path.join(dir, `${name}.png`), nativeImage.createFromDataURL(it.dataUrl).toPNG());
+    }
+    return dir;
   });
   ipcMain.handle('share:copy', async (_e, dataUrl) => {
     const img = nativeImage.createFromDataURL(dataUrl);

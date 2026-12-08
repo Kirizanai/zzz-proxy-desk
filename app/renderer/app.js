@@ -43,8 +43,16 @@ function gradeStyle(rating) {
   return { style: `--g:${c}`, cls: dark ? 'grade dark' : 'grade' };
 }
 const gradeLabel = (g) => (g === 'INCOMPLETE' ? t('grade.incomplete') : g);
+// Rank medals: one shape per tier family (hexagon X/S+/S, shield A+/A, plate B/C, tag D/E/F), colours in CSS.
+const MEDAL_CLS = { X: 'x', 'S+': 'sp', S: 's', 'A+': 'ap', A: 'a', B: 'b', C: 'c', D: 'd', E: 'e', F: 'f' };
+function medal(grade, size = 'sm') {
+  const k = MEDAL_CLS[grade];
+  if (!k) return '';
+  return `<span class="medal md-${k} ${h(size)}" role="img" aria-label="${h(t('grade.rank', grade))}"><i aria-hidden="true">${h(grade)}</i></span>`;
+}
 function chip(rating, short = true) {
   if (!rating) return '';
+  if (MEDAL_CLS[rating.grade]) return medal(rating.grade, short ? 'sm' : 'md');
   const { style, cls } = gradeStyle(rating);
   return `<span class="${cls}" style="${h(style)}">${h(short ? rating.grade === 'INCOMPLETE' ? '—' : rating.grade : gradeLabel(rating.grade))}</span>`;
 }
@@ -145,7 +153,7 @@ function discCard(slot, disc, ds, upgrade, { compact = false, compareFrom = null
   const wanted = new Set(upgrade?.wantedSubs || []);
   const dead = new Set(upgrade?.deadSubs || []);
   const g = gradeStyle(ds?.rating);
-  return `<div class="disc">
+  return `<div class="disc">${compact && ds?.rating ? `<span class="disc-medal">${chip(ds.rating)}</span>` : ''}
     <div class="disc-top">
       <div class="record" style="${h(g.style)}"><img src="${h(img(S.setIcons[disc.set]))}" alt=""><b>${slotN(slot)}</b></div>
       <div>${setLabelHTML(disc.set)}${compact ? '' : compareFrom && ds?.breakdown ? `<button type="button" class="ds why" data-why="${slot}" title="${h(t('dx.hint'))}">${chip(ds?.rating)} <span>${h(Math.round(ds?.score ?? 0))} pts</span>${disc.level < 15 ? `<span>+${h(disc.level)}</span>` : ''}<span class="q" aria-hidden="true">?</span></button>` : `<div class="ds">${chip(ds?.rating)} <span>${h(Math.round(ds?.score ?? 0))} pts</span>${disc.level < 15 ? `<span>+${h(disc.level)}</span>` : ''}</div>`}</div>
@@ -295,7 +303,7 @@ function hero(r, { share = false } = {}) {
   const isGrad = /gradient/.test(c.rating.color);
   return `<div class="stamp ${inc ? 'incomplete' : ''}" style="--gt:${h(isGrad ? '#fff' : c.rating.color)}">
     <div class="num">${inc ? h(t('hero.missing')) : h(c.score)}</div>
-    ${inc ? '' : `<div class="tier"><span class="${isGrad ? 'stamp-g' : ''}" style="${isGrad ? `--g:${h(c.rating.color)}` : ''}">${h(gradeLabel(c.rating.grade))}</span></div>`}
+    ${inc ? '' : MEDAL_CLS[c.rating.grade] ? `<div class="tier-medal">${medal(c.rating.grade, share ? 'lg' : 'xl')}</div>` : `<div class="tier"><span class="${isGrad ? 'stamp-g' : ''}" style="${isGrad ? `--g:${h(c.rating.color)}` : ''}">${h(gradeLabel(c.rating.grade))}</span></div>`}
   </div>`;
 }
 
@@ -504,6 +512,125 @@ async function hoyoSync() {
   renderHoyo();
 }
 
+/** Resolves once every picture in root has loaded or given up (after its fallback), or after ms. */
+function imgsReady(root, ms = 4000) {
+  const one = (i) => new Promise((res) => {
+    const done = () => (i.complete && (i.naturalWidth > 0 || !i.dataset.fallback || i.dataset.fellBack === '1'));
+    if (done()) return res();
+    const check = () => { if (done()) { i.removeEventListener('load', check); i.removeEventListener('error', later); res(); } };
+    const later = () => setTimeout(check, 0); // the fallback listener swaps the source first
+    i.addEventListener('load', check); i.addEventListener('error', later);
+  });
+  return Promise.race([Promise.all([...root.querySelectorAll('img')].map(one)), new Promise((r) => setTimeout(r, ms))]);
+}
+
+// ------------------------------------------------------------ Inicio (PC home)
+function homeHero(view) {
+  const ch = view?.channels.find((c) => c.key === 'CHARACTER_UP');
+  const live = ch ? ch.pools.filter((p) => p.state === 'live' && p.featured.length) : [];
+  const feat = live.flatMap((p) => p.featured.filter((f) => f.kind === 'agent').map((f) => ({ ...f, endsIn: p.endsIn }))).slice(0, 2);
+  if (!feat.length) return homeHeroBuild();
+  const arts = feat.map((f) => ({ ...bigArt(f), name: sgItem(f).name }));
+  const ends = Math.min(...feat.map((f) => f.endsIn ?? Infinity));
+  const w = view.channels.find((c) => c.key === 'WEAPON_UP');
+  const wLive = w ? w.pools.filter((p) => p.state === 'live' && p.featured.length) : [];
+  return `<section class="home-hero n${arts.length}" style="${arts[0].color ? `--el:${h(arts[0].color)}` : ''}">
+    <div class="hh-arts">${arts.map((a, i) => (a.src ? `<img class="hh-art a${i} ${a.full ? 'full' : ''}" src="${h(a.src)}" alt="">` : '')).join('')}</div>
+    <div class="hh-txt">
+      <p class="hh-kicker"><b>${h(sgCh('CHARACTER_UP'))}</b>${Number.isFinite(ends) ? `<span>${h(t('sg.endsIn', relIn(Date.now() + ends)))}</span>` : ''}</p>
+      <h2>${arts.map((a) => `<span>${h(a.name)}</span>`).join('')}</h2>
+      <div class="hh-pity"><div class="sg-pity"><b>${h(ch.pity)}</b><small>/${h(ch.hard)}</small></div>${sgNext(ch)}</div>
+      ${meterHTML(ch.pity, ch.hard, `pity ${pityTone(ch.pity, ch.hard)}`)}
+      ${wLive.length ? `<p class="hh-w hint">${h(sgCh('WEAPON_UP'))}: ${h(wLive.flatMap((p) => p.featured.map((f) => sgItem(f).name)).join(', '))} · ${h(t('home.pity', w.pity, w.hard))}</p>` : ''}
+      <div class="row-btns"><button class="btn primary" data-nav-to="signals">${h(t('home.toSignals'))}</button></div>
+    </div>
+  </section>`;
+}
+function homeHeroBuild() {
+  const best = homeTopBuilds(1)[0];
+  if (!best) {
+    return `<section class="home-hero welcome"><div class="hh-txt">
+      <p class="hh-kicker"><b>ZZZ - Proxy Desk</b></p><h2><span>${h(t('home.welcome'))}</span></h2>
+      <p class="hh-lead">${h(t('home.welcomeBody'))}</p>
+      <div class="row-btns"><button class="btn primary" data-go="hoyo">${h(t('empty.hoyo'))}</button><button class="btn" data-go="uid">${h(t('empty.uid'))}</button><button class="btn" data-go="capture">${h(t('empty.capture'))}</button></div>
+    </div></section>`;
+  }
+  const r = best.result, a = S.agentsById.get(r.agent.id) || r.agent;
+  return `<section class="home-hero n1" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
+    <div class="hh-arts">${r.agent.icon ? `<img class="hh-art a0 full" src="${h(img(r.agent.icon))}" alt="">` : ''}</div>
+    <div class="hh-txt">
+      <p class="hh-kicker"><b>${h(t('home.bestBuild'))}</b></p>
+      <h2><span>${h(r.agent.name)}</span></h2>
+      <div class="hh-score"><b>${h(r.composite.score)}</b>${medal(r.composite.rating.grade, 'lg')}</div>
+      <div class="row-btns"><button class="btn primary" data-open-agent="${h(r.agent.id)}">${h(t('home.openBuild'))}</button></div>
+    </div>
+  </section>`;
+}
+function homeTopBuilds(n) {
+  return [...S.builds.values()].filter((b) => b.result?.composite && b.result.composite.rating?.grade !== 'INCOMPLETE')
+    .sort((a, b) => b.result.composite.score - a.result.composite.score).slice(0, n);
+}
+function homeBattery() {
+  const P = S.notes || {}; const n = P.notes;
+  if (!P.connected) return `<section class="gcard home-card"><h4>${h(t('dl.battery'))}</h4><p class="hint">${h(t('home.connectHoyo'))}</p><div><button class="btn small" data-go="hoyo">${h(t('empty.hoyo'))}</button></div></section>`;
+  if (!n?.battery) return `<section class="gcard home-card"><h4>${h(t('dl.battery'))}</h4><p class="hint">${h(P.lastError?.msg || t('dl.refreshing'))}</p></section>`;
+  const b = n.battery, cur = batteryNow(n), full = cur >= b.max, fullAt = n.fetchedAt + b.restore * 1000;
+  return `<section class="gcard home-card dl-batt ${full ? 'full' : ''}" data-nav-to="dailies" role="link" tabindex="0">
+    <h4>${h(t('dl.battery'))}</h4>
+    <div class="batt-num">${h(cur)}<small>/${h(b.max)}</small></div>
+    ${meterHTML(cur, b.max, full ? 'full' : 'batt')}
+    <p class="${full ? 'warn-txt' : 'hint'}">${h(full ? t('dl.full') : t('dl.fullAt', clock(fullAt), relIn(fullAt)))}</p></section>`;
+}
+function homeToday() {
+  const P = S.notes || {}; const n = P.notes; const c = S.checkin || {};
+  if (!P.connected || !n) return '';
+  const rows = [];
+  const st = (ok, txt) => `<span class="state ${ok ? 'ok' : 'todo'}">${h(txt)}</span>`;
+  if (c.today) rows.push([t('ci.title'), st(c.day === c.today && c.signed, c.day === c.today && c.signed ? t('ci.claimed') : t('ci.pending'))]);
+  if (n.engagement) rows.push([t('dl.engagement'), `<b>${h(n.engagement.current)}/${h(n.engagement.max)}</b>`, n.engagement.current >= n.engagement.max]);
+  if (n.scratch != null) rows.push([t('dl.scratch'), st(n.scratch, n.scratch ? t('dl.done') : t('dl.pending'))]);
+  if (n.video) rows.push([t('dl.video'), st(n.video !== 'open', t(`dl.video.${['done', 'closed', 'open'].includes(n.video) ? n.video : 'unknown'}`))]);
+  const rd = n.weekly?.ridu; if (rd) rows.push([t('dl.ridu'), `<b>${h(rd.current)}/${h(rd.max)}</b>`, rd.current >= rd.max]);
+  if (!rows.length) return '';
+  return `<section class="gcard home-card home-today" data-nav-to="dailies" role="link" tabindex="0"><h4>${h(t('home.today'))}</h4>
+    <ul class="dl-rows">${rows.map(([k, v, done]) => `<li class="${done ? 'done' : ''}"><span>${h(k)}</span>${v}</li>`).join('')}</ul></section>`;
+}
+function homeLastS(view) {
+  if (!view) return '';
+  const all = view.channels.flatMap((c) => c.records.map((r) => ({ ...r, mark: c.limited ? c.marks[r.sort] : null, hard: c.hard }))).filter((r) => r.time);
+  const r = all.sort((a, b) => b.time - a.time)[0];
+  if (!r) return '';
+  const it = sgItem(r);
+  const m = r.mark;
+  return `<section class="gcard home-card home-last" data-nav-to="signals" role="link" tabindex="0"><h4>${h(t('home.lastS'))}</h4>
+    <div class="hl-row">${sgThumb(r, 'hl-face')}<div><b class="hl-name">${h(it.name)}</b><span class="hint">${h(sgCh(r.ch))} · ${h(ago(new Date(r.time).toISOString()))}</span>
+      <div class="hl-meta"><span class="hl-pity ${h(pityTone(r.pity, r.hard))}"><b>${h(r.pity ?? '?')}</b> ${h(t('home.pulls'))}</span>${m ? `<span class="sg-tag ${h(m)}">${h(m === 'won' ? `✓ ${t('nsx.won')}` : m === 'lost' ? `✕ ${t('nsx.lost')}` : `★ ${t('nsx.sure')}`)}</span>` : ''}</div></div></div></section>`;
+}
+function renderHome() {
+  const view = S.signals?.view || null;
+  const top = homeTopBuilds(4);
+  const builds = top.length ? `<h3 class="section-title">${h(t('home.builds'))}</h3><div class="home-builds">${top.map((b) => {
+    const r = b.result; const a = S.agentsById.get(r.agent.id) || r.agent;
+    return `<button type="button" class="hb-card" data-open-agent="${h(r.agent.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
+      ${r.agent.icon ? `<img src="${h(img(r.agent.icon))}" alt="">` : ''}
+      <span class="hb-name">${h(r.agent.name)}</span><span class="hb-score"><b>${h(r.composite.score)}</b>${medal(r.composite.rating.grade, 'md')}</span></button>`;
+  }).join('')}</div>` : '';
+  const soon = view ? sgUpcoming(view) : '';
+  $('#main').innerHTML = `<div class="home">
+    ${homeHero(view)}
+    <div class="home-row">${homeBattery()}${homeToday()}${homeLastS(view)}</div>
+    ${builds}
+    ${soon ? `<div class="home-soon">${soon}</div>` : ''}
+  </div>`;
+  const main = $('#main');
+  main.querySelectorAll('[data-nav-to]').forEach((x) => {
+    const go = () => { S.view = x.dataset.navTo; renderRoster(); render(); };
+    x.addEventListener('click', (e) => { if (e.target.closest('button') && e.target.closest('button') !== x) return; go(); });
+    if (x.getAttribute('role') === 'link') x.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  });
+  main.querySelectorAll('[data-open-agent]').forEach((b) => b.addEventListener('click', () => { S.selected = b.dataset.openAgent; S.view = 'build'; renderRoster(); render(); }));
+}
+
 // ------------------------------------------------------------ share image
 async function openShare(agentId) {
   const r = S.builds.get(agentId)?.result;
@@ -512,17 +639,26 @@ async function openShare(agentId) {
   const up = Object.fromEntries(r.upgrades.map((u) => [u.slot, u]));
   const statline = [[STAT.ATK, st.atk], [STAT.HP, st.hp], [STAT.DEF, st.def], [t('share.crit'), `${Math.round(st.critRate * 10) / 10}% / ${Math.round(st.critDmg * 10) / 10}%`], [t('share.ap'), st.anomalyProficiency], [STAT.PEN_Ratio, `${Math.round(st.penRatio * 10) / 10}%`]]
     .map(([k, v]) => `<span>${k}<b>${h(typeof v === 'number' ? Math.round(v) : v)}</b></span>`).join('');
-  $('#shareCard').innerHTML = `
-    <div class="left"><img class="art" src="${h(img(r.agent.icon))}" alt=""><div><h3>${h(r.agent.name)}</h3>
-      <p>${h(r.wEngine?.name || t('share.noW'))}${r.wEngine ? ` R${r.wEngineRefinement}` : ''}, M${h(r.mindscapeLevel)}</p></div></div>
-    <div class="right">
-      <div class="top"><div><div class="section-title" style="margin:0">${h(S.store.player?.name || t('share.myBuild'))}</div><div class="hint">${h(t('build.profile'))} ${h(r.buildType || '')}</div></div>${hero(r, { share: true })}</div>
+  const a = S.agentsById.get(String(r.agent.id)) || r.agent;
+  const card = $('#shareCard');
+  card.className = 'share-card v2';
+  card.style.setProperty('--el', ELEMENT_COLOR[a.element] || '#ffb800');
+  card.innerHTML = `<div class="sc-glow"></div><div class="sc-band"></div>
+    ${r.agent.icon ? `<img class="sc-art" src="${h(img(r.agent.icon))}" alt="">` : ''}
+    <div class="sc-id">
+      <p class="sc-kick"><b>${h(S.store.player?.name || t('share.myBuild'))}</b>${r.buildType ? `<span>${h(t('build.profile'))} ${h(r.buildType)}</span>` : ''}</p>
+      <h3>${h(r.agent.name)}</h3>
+      <p class="sc-sub">${a.elementIcon ? `<img src="${h(img(a.elementIcon))}" alt="">` : ''}${a.element ? `<span>${h(elementName(a.element))}${a.specialty ? `, ${h(roleName(a.specialty))}` : ''}</span>` : ''}</p>
+      <p class="sc-sub"><span>${h(r.wEngine?.name || t('share.noW'))}${r.wEngine ? ` <b>R${h(r.wEngineRefinement)}</b>` : ''}</span><span>Mindscape <b>M${h(r.mindscapeLevel)}</b></span></p>
+    </div>
+    <div class="sc-right">
+      <div class="sc-score">${hero(r, { share: true })}</div>
       <div class="statline">${statline}</div>
       <div class="mini">${SLOTS.map((s) => discCard(s, r.discs?.[s], r.discScores?.[s], up[s], { compact: true })).join('')}</div>
-      <div class="foot"><span>ZZZ - Proxy Desk</span><span>${new Date().toLocaleDateString(loc())}</span></div>
-    </div>`;
+    </div>
+    <div class="foot"><span>ZZZ - Proxy Desk</span><span>${new Date().toLocaleDateString(loc())}</span></div>`;
   $('#shareModal').hidden = false;
-  await Promise.all([...$('#shareCard').querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+  await imgsReady(card);
   await document.fonts.ready;
   await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   const rect = $('#shareCard').getBoundingClientRect();
@@ -1121,6 +1257,7 @@ function applyStatic() {
   document.documentElement.lang = window.__lang === 'en' ? 'en' : 'es';
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   for (const k of STAT_CODES) { STAT[k] = t(`stat.${k}`); STAT_SHORT[k] = I18N[`statShort.${k}`] ? t(`statShort.${k}`) : STAT[k]; }
 }
 function originLabel(o) {
@@ -1419,6 +1556,10 @@ function sgHistory(view) {
   }
   const chips = c.limited ? `<div class="sg-filter" role="group" aria-label="${h(t('sg.filterLabel'))}">${['all', 'won', 'lost', 'sure'].map((k) => `<button type="button" class="chip ${k === filter ? 'on' : ''} ${k}" aria-pressed="${k === filter}" data-sg-filter="${k}">${k === 'all' ? '' : `<i>${MARK_ICON[k]}</i>`}${h(t(`sg.f.${k}`))} <span class="cnt">${h(k === 'all' ? c.records.length : counts[k])}</span></button>`).join('')}</div>` : '';
   return `<div class="seg sg-tabs" role="tablist">${withRecs.map((x) => `<button type="button" role="tab" class="btn small ${x.key === tab ? 'primary' : ''}" aria-selected="${x.key === tab}" data-sg-tab="${h(x.key)}">${h(sgCh(x.key))} <span class="cnt">${h(x.records.length)}</span></button>`).join('')}</div>
+    ${c.records.filter((r) => r.pity).length >= 2 ? `<figure class="lc" id="sgLuck" data-ch="${h(c.key)}">
+      <figcaption><b>${h(t('lc.title'))}</b><span class="hint">${h(t('lc.sub'))}</span>
+        <span class="lc-key"><span class="k lo">${h(t('lc.lo'))}</span><span class="k mid">${h(t('lc.mid'))}</span><span class="k hi">${h(t('lc.hi'))}</span><span class="k line you">${h(t('lc.you'))}</span><span class="k line game">${h(t('lc.game'))}</span>${c.limited ? `<span class="k mk won">${h(t('sg.f.won'))}</span><span class="k mk lost">${h(t('sg.f.lost'))}</span><span class="k mk sure">${h(t('sg.f.sure'))}</span>` : ''}</span></figcaption>
+      <div class="lc-plot"></div><div class="lc-tip" hidden></div></figure>` : ''}
     <div class="sg-tools">
       <div class="seg" role="group" aria-label="${h(t('sg.viewLabel'))}">
         <button type="button" class="btn small ${grid ? 'primary' : ''}" aria-pressed="${grid}" data-sg-view="grid">${h(t('sg.viewGrid'))}</button>
@@ -1445,6 +1586,7 @@ function renderSignals() {
     <div class="row-btns">
       ${!apk && P.connected ? `<button class="btn" id="sgRefresh" ${P.busy ? 'disabled' : ''}>${h(P.busy ? t('dl.refreshing') : t('dl.refresh'))}</button>` : ''}
       ${view ? `<button class="btn primary" id="sgShare">${h(t('sg.share'))}</button>
+      ${yearRecapYears(view).length ? `<button class="btn" id="sgYear">${h(t('yr.button'))}</button>` : ''}
       <button class="btn" data-sg-export="csv">${h(t('sg.csv'))}</button><button class="btn" data-sg-export="json">${h(t('sg.json'))}</button>` : ''}
       ${!apk && P.connected ? `<button class="btn ghost" id="sgOpen">${h(t('sg.open'))}</button>` : ''}
     </div></section>`;
@@ -1476,6 +1618,7 @@ function renderSignals() {
   $('#sgRefresh')?.addEventListener('click', async () => { S.signals = { ...S.signals, busy: true }; renderSignals(); S.signals = await window.zzz.signalsFetch(); if (S.view === 'signals') renderSignals(); });
   $('#sgOpen')?.addEventListener('click', () => window.zzz.signalsOpen());
   $('#sgShare')?.addEventListener('click', () => openSignalShare());
+  $('#sgYear')?.addEventListener('click', () => openYearRecap());
   $('#main').querySelectorAll('[data-sg-export]').forEach((b) => b.addEventListener('click', async () => {
     try { const p = await window.zzz.signalsExport(b.dataset.sgExport); if (p) toast(t('sg.saved', p)); } catch (e) { toast(cleanErr(e), 'warn'); }
   }));
@@ -1487,8 +1630,56 @@ function renderSignals() {
   bindSignalHistory();
   $('#main').querySelectorAll('[data-nav-to]').forEach((x) => x.addEventListener('click', () => { S.view = x.dataset.navTo; renderRoster(); render(); }));
 }
+// Luck chart: the pity of every S in the channel, oldest to newest, against your average and the game's.
+function drawLuck() {
+  const fig = $('#sgLuck'); const plot = fig?.querySelector('.lc-plot');
+  const c = S.signals?.view?.channels.find((x) => x.key === fig?.dataset.ch);
+  if (!fig || !plot || !c) return;
+  const recs = c.records.filter((r) => r.pity).sort((a, b) => a.sort - b.sort);
+  const W = Math.max(320, plot.clientWidth), H = 190, padL = 34, padR = 112, padT = 10, padB = 18;
+  const n = recs.length, slot = (W - padL - padR) / n, bw = Math.max(2, Math.min(22, slot - 2)), r0 = Math.min(4, bw / 2);
+  const y = (p) => padT + (1 - Math.min(p, c.hard) / c.hard) * H;
+  const base = padT + H;
+  const step = c.hard >= 90 ? 30 : 20;
+  const ticks = []; for (let v = 0; v <= c.hard; v += step) ticks.push(v);
+  const markOf = (r) => (c.limited ? c.marks[r.sort] || null : null);
+  const bars = recs.map((r, i) => {
+    const x = padL + i * slot + (slot - bw) / 2, yt = y(r.pity);
+    const d = `M${x},${base}V${yt + r0}Q${x},${yt} ${x + r0},${yt}H${x + bw - r0}Q${x + bw},${yt} ${x + bw},${yt + r0}V${base}Z`;
+    const m = markOf(r); const ms = Math.min(bw, 6);
+    return `<path class="lc-bar ${pityTone(r.pity, c.hard)}" d="${d}"/>${m ? `<rect class="lc-mk ${m}" x="${x + (bw - ms) / 2}" y="${base + 5}" width="${ms}" height="${ms}" rx="1"/>` : ''}`;
+  }).join('');
+  const you = recs.reduce((a, r) => a + r.pity, 0) / n;
+  const game = c.luck?.perSExpected;
+  const lines = [['you', you, t('lc.youV', nf1(you))], game ? ['game', game, t('lc.gameV', nf1(game))] : null].filter(Boolean);
+  if (lines.length === 2 && Math.abs(y(lines[0][1]) - y(lines[1][1])) < 15) { const up = y(lines[0][1]) < y(lines[1][1]) ? 0 : 1; lines[up].dy = -8; lines[1 - up].dy = 8; }
+  const svg = `<svg width="${W}" height="${base + padB}" viewBox="0 0 ${W} ${base + padB}" role="img" aria-label="${h(t('lc.aria', n, nf1(you), game ? nf1(game) : '—'))}">
+    ${ticks.map((v) => `<line class="lc-grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text class="lc-ax" x="${padL - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+    ${bars}
+    ${lines.map(([k, v, lab, ]) => `<line class="lc-line ${k}" x1="${padL}" x2="${W - padR + 6}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
+    ${lines.map((l) => `<text class="lc-lab ${l[0]}" x="${W - padR + 12}" y="${y(l[1]) + 4 + (l.dy || 0)}">${h(l[2])}</text>`).join('')}
+    ${recs.map((r, i) => `<rect class="lc-hit" data-i="${i}" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${H + padB}"/>`).join('')}
+  </svg>`;
+  plot.innerHTML = svg;
+  const tip = fig.querySelector('.lc-tip');
+  const dateOf = (r) => (r.time ? new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  plot.onmousemove = (e) => {
+    const hit = e.target.closest('.lc-hit'); if (!hit) { tip.hidden = true; return; }
+    const r = recs[Number(hit.dataset.i)]; const m = markOf(r);
+    tip.innerHTML = `<b>${h(sgItem(r).name)}</b><span><b class="${pityTone(r.pity, c.hard)}">${h(r.pity)}</b> ${h(t('home.pulls'))}${m ? ` · ${h(t(`sg.tag.${m === 'lost' && c.kind === 'wengine' ? 'lostW' : m}`))}` : ''}</span><span class="hint">${h([dateOf(r), r.sort ? `#${r.sort}` : ''].filter(Boolean).join(' · '))}</span>`;
+    tip.hidden = false;
+    const fr = fig.getBoundingClientRect(), hr = hit.getBoundingClientRect();
+    const x = Math.min(fr.width - tip.offsetWidth - 4, Math.max(4, hr.left - fr.left + hr.width / 2 - tip.offsetWidth / 2));
+    tip.style.left = `${x}px`; tip.style.top = `${plot.offsetTop + y(r.pity) - tip.offsetHeight - 10}px`;
+    plot.querySelectorAll('.lc-hit.on').forEach((x2) => x2.classList.remove('on')); hit.classList.add('on');
+  };
+  plot.onmouseleave = () => { tip.hidden = true; plot.querySelectorAll('.lc-hit.on').forEach((x2) => x2.classList.remove('on')); };
+}
+let luckResize = null;
+window.addEventListener('resize', () => { clearTimeout(luckResize); luckResize = setTimeout(drawLuck, 120); });
 function bindSignalHistory() {
   const box = $('#sgHist'); if (!box) return;
+  drawLuck();
   const redraw = () => { box.innerHTML = sgHistory(S.signals.view); bindSignalHistory(); };
   box.querySelectorAll('[data-sg-tab]').forEach((b) => b.addEventListener('click', () => { S.sgTab = b.dataset.sgTab; S.sgShow = 0; S.sgFilter = 'all'; redraw(); }));
   box.querySelectorAll('[data-sg-view]').forEach((b) => b.addEventListener('click', () => { S.sgShow = 0; sgSetPref({ histView: b.dataset.sgView }); redraw(); }));
@@ -1503,6 +1694,116 @@ function bindSignalHistory() {
 }
 
 // share card: pulls, S-Ranks, luck and the latest S-Ranks of one channel or all of them
+// ------------------------------------------------------------ year summary ("your year in Signals")
+function yearRecs(view) {
+  return view.channels.flatMap((c) => c.records.filter((r) => r.time).map((r) => ({ ...r, mark: c.limited ? c.marks[r.sort] || null : null, hard: c.hard, wengine: c.kind === 'wengine' })));
+}
+function yearRecapYears(view) {
+  return [...new Set(yearRecs(view).map((r) => new Date(r.time).getFullYear()))].sort((a, b) => b - a);
+}
+function yearRecapData(view, year) {
+  const recs = yearRecs(view).filter((r) => new Date(r.time).getFullYear() === year).sort((a, b) => a.time - b.time);
+  const withPity = recs.filter((r) => r.pity);
+  const pulls = withPity.reduce((a, r) => a + r.pity, 0);
+  const fast = withPity.reduce((a, r) => (!a || r.pity < a.pity ? r : a), null);
+  const slow = withPity.reduce((a, r) => (!a || r.pity > a.pity ? r : a), null);
+  const marked = recs.filter((r) => r.mark);
+  const won = marked.filter((r) => r.mark === 'won').length, lost = marked.filter((r) => r.mark === 'lost').length;
+  const expected = marked.filter((r) => r.mark !== 'sure').reduce((a, r) => a + (r.wengine ? 0.75 : 0.5), 0);
+  const months = Array.from({ length: 12 }, (_, m) => recs.filter((r) => new Date(r.time).getMonth() === m).length);
+  const best = months.indexOf(Math.max(...months));
+  const byCh = {}; for (const r of withPity) byCh[r.ch] = (byCh[r.ch] || 0) + r.pity;
+  const favCh = Object.entries(byCh).sort((a, b) => b[1] - a[1])[0] || null;
+  return { year, recs, pulls, fast, slow, marked, won, lost, expected, months, best, favCh };
+}
+const yrFace = (r, cls = '') => { const f = sgFace(r); return f.face ? `<img class="${cls} ${r.kind}" src="${h(f.face)}" data-fallback="${h(f.fallback)}" alt="">` : `<span class="${cls} noimg"></span>`; };
+function yearSlides(d) {
+  const who = S.signals?.player?.nickname || S.store.player?.name || '';
+  const foot = `<div class="yr-foot"><span>ZZZ - Proxy Desk</span><span>${h(t('yr.footYear', d.year))}</span></div>`;
+  const monthName = (m, style = 'long') => new Date(d.year, m, 1).toLocaleDateString(loc(), { month: style });
+  const slides = [];
+  slides.push(`<div class="yr-slide yr-cover"><div class="yr-mosaic">${d.recs.slice(-24).map((r) => yrFace(r, 'yr-m')).join('')}</div>
+    <p class="yr-kick"><b>${h(t('yr.kicker'))}</b>${who ? `<span>${h(who)}</span>` : ''}</p>
+    <h3 class="yr-title"><small>${h(t('yr.your'))}</small><b>${h(d.year)}</b><small>${h(t('yr.inSignals'))}</small></h3>
+    <div class="yr-big"><div><b>${h(nf(d.recs.length))}</b><span>${h(t('yr.sCount'))}</span></div><div><b>${h(nf(d.pulls))}</b><span>${h(t('yr.pulls'))}</span></div></div>${foot}</div>`);
+  if (d.fast && d.slow && d.fast !== d.slow) {
+    const card = (r, k) => `<div class="yr-ext ${pityTone(r.pity, r.hard)}">${yrFace(r, 'yr-ext-face')}<div><p>${h(t(k))}</p><b class="yr-ext-name">${h(sgItem(r).name)}</b>
+      <span class="yr-ext-pity"><b>${h(r.pity)}</b> ${h(t('home.pulls'))}</span><span class="hint">${h(sgCh(r.ch))} · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }))}</span></div></div>`;
+    slides.push(`<div class="yr-slide yr-two"><p class="yr-kick"><b>${h(t('yr.extremes'))}</b></p>${card(d.fast, 'yr.fast')}${card(d.slow, 'yr.slow')}${foot}</div>`);
+  }
+  const fifty = d.won + d.lost;
+  if (fifty) {
+    const rate = Math.round((d.won / fifty) * 100);
+    const v = d.won > d.expected + 0.5 ? 'good' : d.won < d.expected - 0.5 ? 'bad' : 'avg';
+    slides.push(`<div class="yr-slide yr-fifty"><p class="yr-kick"><b>${h(t('yr.fifty'))}</b></p>
+      <div class="yr-rate ${v}"><b>${h(rate)}</b><span>%</span></div>
+      <p class="yr-line">${h(t('yr.wonOf', d.won, fifty))}</p>
+      <ol class="yr-strip">${d.marked.map((r) => `<li class="${h(r.mark)}" title="${h(sgItem(r).name)}">${r.mark === 'won' ? '✓' : r.mark === 'lost' ? '✕' : '★'}</li>`).join('')}</ol>
+      <p class="yr-verdict ${v}">${h(t(`yr.v.${v}`, nf1(d.expected)))}</p>${foot}</div>`);
+  }
+  const maxM = Math.max(1, ...d.months);
+  slides.push(`<div class="yr-slide yr-months"><p class="yr-kick"><b>${h(t('yr.months'))}</b></p>
+    <div class="yr-bars">${d.months.map((n, m) => `<div class="yr-bar ${m === d.best && n ? 'best' : ''}"><span class="n">${n || ''}</span><div class="col"><i style="height:${Math.max(n ? 4 : 1, Math.round((n / maxM) * 100))}%"></i></div><span class="m">${h(monthName(m, 'short').replace('.', ''))}</span></div>`).join('')}</div>
+    <p class="yr-line">${h(t('yr.bestMonth', monthName(d.best), d.months[d.best]))}</p>
+    ${d.favCh ? `<p class="yr-line">${h(t('yr.favCh', sgCh(d.favCh[0]), nf(d.favCh[1])))}</p>` : ''}${foot}</div>`);
+  const shown = d.recs.slice(-30).reverse();
+  slides.push(`<div class="yr-slide yr-coll"><p class="yr-kick"><b>${h(t('yr.collection', d.year))}</b></p>
+    <ol class="yr-faces">${shown.map((r) => `<li class="${pityTone(r.pity, r.hard)}">${yrFace(r, 'yr-f')}<b>${h(r.pity ?? '?')}</b></li>`).join('')}</ol>
+    ${d.recs.length > shown.length ? `<p class="yr-line">${h(t('yr.more', d.recs.length - shown.length))}</p>` : ''}${foot}</div>`);
+  return slides;
+}
+async function openYearRecap(opener = document.activeElement) {
+  const view = S.signals?.view; if (!view) return;
+  const years = yearRecapYears(view); if (!years.length) return;
+  const apk = !!window.__apk;
+  const st = { year: years[0], i: 0, slides: [] };
+  let modal = $('#yrModal');
+  if (!modal) { modal = document.createElement('div'); modal.id = 'yrModal'; modal.className = 'modal'; document.body.appendChild(modal); }
+  modal.hidden = false;
+  modal.innerHTML = `<div class="modal-inner yr-inner" role="dialog" aria-modal="true" aria-label="${h(t('yr.title'))}">
+    <div class="yr-opts">${years.length > 1 ? `<div class="seg" role="group" aria-label="${h(t('yr.year'))}">${years.map((y) => `<button type="button" class="btn small" data-yr="${y}">${y}</button>`).join('')}</div>` : ''}</div>
+    <div class="yr-stage"><button type="button" class="yr-nav prev" aria-label="${h(t('yr.prev'))}">‹</button><div id="yrSlide" aria-live="polite"></div><button type="button" class="yr-nav next" aria-label="${h(t('yr.next'))}">›</button></div>
+    <div class="yr-dots"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="yrSave">${h(apk ? t('sg.sh.send') : t('yr.save'))}</button>
+      ${apk ? '' : `<button class="btn" id="yrSaveAll">${h(t('yr.saveAll'))}</button><button class="btn" id="yrCopy">${h(t('share.copy'))}</button>`}
+      <button class="btn ghost" id="yrClose">${h(t('share.close'))}</button></div></div>`;
+  const settle = async () => {
+    await imgsReady($('#yrSlide'));
+    await document.fonts.ready;
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+  };
+  const show = async (i) => {
+    st.i = Math.max(0, Math.min(st.slides.length - 1, i));
+    $('#yrSlide').innerHTML = st.slides[st.i];
+    modal.querySelector('.yr-dots').innerHTML = st.slides.map((_, k) => `<button type="button" class="${k === st.i ? 'on' : ''}" data-yr-i="${k}" aria-label="${h(t('yr.slideN', k + 1, st.slides.length))}" aria-current="${k === st.i}"></button>`).join('');
+    modal.querySelector('.prev').disabled = st.i === 0; modal.querySelector('.next').disabled = st.i === st.slides.length - 1;
+    modal.querySelectorAll('[data-yr]').forEach((b) => { const on = Number(b.dataset.yr) === st.year; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    await settle();
+  };
+  const load = async (year) => { st.year = year; st.slides = yearSlides(yearRecapData(view, year)); await show(0); };
+  const capture = async () => { const r = $('#yrSlide').firstElementChild.getBoundingClientRect(); return window.zzz.shareCapture({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }); };
+  const name = (k) => `ZZZ-${t('yr.file')}-${st.year}-${k + 1}`;
+  await load(st.year);
+  modal.querySelector('.prev').addEventListener('click', () => show(st.i - 1));
+  modal.querySelector('.next').addEventListener('click', () => show(st.i + 1));
+  modal.querySelector('.yr-dots').addEventListener('click', (e) => { const b = e.target.closest('[data-yr-i]'); if (b) show(Number(b.dataset.yrI)); });
+  modal.querySelectorAll('[data-yr]').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.yr))));
+  $('#yrSave').addEventListener('click', async () => { try { const p = await window.zzz.shareSave(await capture(), name(st.i)); if (p && !apk) toast(t('share.saved', p)); } catch (e) { toast(cleanErr(e), 'warn'); } });
+  $('#yrCopy')?.addEventListener('click', async () => { await window.zzz.shareCopy(await capture()); toast(t('share.copied')); });
+  $('#yrSaveAll')?.addEventListener('click', async () => {
+    const keep = st.i; const items = [];
+    for (let k = 0; k < st.slides.length; k++) { await show(k); items.push({ dataUrl: await capture(), name: name(k) }); }
+    await show(keep);
+    try { const dir = await window.zzz.shareSaveMany(items); if (dir) toast(t('yr.savedAll', items.length, dir)); } catch (e) { toast(cleanErr(e), 'warn'); }
+  });
+  const close = () => { modal.hidden = true; document.removeEventListener('keydown', key); opener?.focus?.(); };
+  const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
+  document.addEventListener('keydown', key);
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+  $('#yrClose').addEventListener('click', close);
+  $('#yrSave').focus();
+}
 const maskUid = (uid) => (uid && uid.length > 6 ? `${uid.slice(0, 3)}${'•'.repeat(uid.length - 6)}${uid.slice(-3)}` : uid || '');
 function signalCardHTML(view, ch, showUid) {
   const P = S.signals || {};
@@ -1525,6 +1826,60 @@ function signalCardHTML(view, ch, showUid) {
     <div class="sgc-foot"><span>${h(t('sg.sh.from'))}</span><span>${h(new Date(view.at).toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>`;
 }
 const G_HARD = { CHARACTER_UP: 90, CHARACTER_RETURN: 90, PERMANENT: 90, WEAPON_UP: 80, WEAPON_RETURN: 80, BANGBOO: 80 };
+const ELEMENT_COLOR = { Physical: '#f5c53d', Fire: '#ff5a2b', Ice: '#7fe3f0', Electric: '#3aa8ff', Ether: '#ff4f8b', Frost: '#a9e4ff', Wind: '#47e0a1', Auric_Ink: '#ffcf5c', 'Auric Ink': '#ffcf5c', HonedEdge: '#e8d39a', Lumen: '#fff0a8' };
+/** Full-body art (agents), the W-Engine picture or the Bangboo, for big displays. */
+function bigArt(r) {
+  if (r.kind === 'agent') { const a = S.agentsById.get(String(r.id)); return { src: a?.icon ? img(a.icon) : /^\d{3,6}$/.test(String(r.id)) ? FACE_URL(r.id) : r.icon || '', full: !!a?.icon, color: ELEMENT_COLOR[a?.element] || '' }; }
+  if (r.kind === 'wengine') { const w = S.wById.get(String(r.id)); return { src: w?.icon ? img(w.icon) : r.icon || '', full: false, color: '' }; }
+  return { src: sgItem(r).src || '', full: false, color: '' };
+}
+
+// ------------------------------------------------------------ new S-Rank: full-screen moment
+// The main process sends each S-Rank a read found; the window plays them one by one when it is visible.
+const NSX = { queue: [], open: false, done: 0, total: 0 };
+function queueNewS(list) {
+  if (!Array.isArray(list) || !list.length || S.store.settings?.signals?.animateNew === false) return;
+  if (!NSX.open && !NSX.queue.length) { NSX.done = 0; NSX.total = 0; }
+  NSX.queue.push(...list); NSX.total += list.length;
+  maybePlayNewS();
+}
+function maybePlayNewS() { if (!NSX.open && NSX.queue.length && !document.hidden) playNewS(NSX.queue.shift()); }
+document.addEventListener('visibilitychange', maybePlayNewS);
+function playNewS(r) {
+  NSX.open = true; NSX.done++;
+  const it = sgItem(r); const art = bigArt(r);
+  const hard = G_HARD[r.ch] || 90; const tone = pityTone(r.pity, hard);
+  const stamp = r.mark === 'won' ? ['won', '✓', t('nsx.won')] : r.mark === 'lost' ? ['lost', '✕', t('nsx.lost')] : r.mark === 'sure' ? ['sure', '★', t('nsx.sure')] : null;
+  const opener = document.activeElement;
+  const el = document.createElement('div');
+  el.className = `nsx k-${h(r.kind || 'agent')}${art.full ? ' full' : ''}`;
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('sg.n.title', it.name));
+  if (art.color) el.style.setProperty('--el', art.color);
+  el.innerHTML = `<div class="nsx-burst"></div><div class="nsx-slash a"></div><div class="nsx-slash b"></div>
+    <div class="nsx-rar" aria-hidden="true">S</div>
+    ${art.src ? `<img class="nsx-art" src="${h(art.src)}" alt="">` : ''}
+    <div class="nsx-txt">
+      <p class="nsx-kicker"><b>${h(t('nsx.kicker'))}</b> <span>${h(sgCh(r.ch))}</span></p>
+      <h2 class="nsx-name">${h(it.name)}</h2>
+      <div class="nsx-meta"><span class="nsx-pity ${h(tone)}"><b>${h(r.pity ?? '?')}</b>${h(t('nsx.pulls'))}</span>
+        ${stamp ? `<span class="nsx-stamp ${stamp[0]}"><i aria-hidden="true">${stamp[1]}</i>${h(stamp[2])}</span>` : ''}</div>
+    </div>
+    <button type="button" class="nsx-close">${h(NSX.done < NSX.total ? t('nsx.next', NSX.total - NSX.done) : t('nsx.close'))}</button>`;
+  document.body.appendChild(el);
+  el.querySelector('.nsx-art')?.addEventListener('error', (e) => e.target.remove());
+  let timer = null;
+  const close = () => {
+    if (!el.isConnected) return;
+    clearTimeout(timer); document.removeEventListener('keydown', key);
+    el.classList.add('out');
+    setTimeout(() => { el.remove(); NSX.open = false; if (NSX.queue.length) maybePlayNewS(); else opener?.focus?.(); }, 220);
+  };
+  const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', key);
+  el.addEventListener('click', close);
+  el.querySelector('.nsx-close').focus({ preventScroll: true });
+  timer = setTimeout(close, 7000);
+}
 async function openSignalShare(opener = document.activeElement) {
   const view = S.signals?.view; if (!view) return;
   const chans = view.channels.filter((c) => c.total || c.records.length);
@@ -1546,7 +1901,7 @@ async function openSignalShare(opener = document.activeElement) {
     shot = null;
     $('#sgCard').innerHTML = signalCardHTML(view, S.sgShare.ch, S.sgShare.uid);
     // Faces come from HoYoLAB: wait for them, but never more than a few seconds.
-    await Promise.race([Promise.all([...$('#sgCard').querySelectorAll('img')].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]);
+    await imgsReady($('#sgCard'));
     await document.fonts.ready;
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
   };
@@ -1909,6 +2264,7 @@ function renderSettings() {
       <p class="hint">${h(t('set.showHint'))}</p></section>`;
   const sgCard = `<section class="gcard"><h4>${h(t('set.sg'))}</h4>
       <label class="check"><input type="checkbox" id="setSgNew" ${sg.notifyNew !== false ? 'checked' : ''}> ${h(t('set.sgNew'))}</label>
+      <label class="check"><input type="checkbox" id="setSgAnim" ${sg.animateNew !== false ? 'checked' : ''}> ${h(t('set.sgAnim'))}</label>
       <div class="set-row"><label class="check"><input type="checkbox" id="setSgPity" ${sg.notifyPity !== false ? 'checked' : ''}> ${h(t('set.sgPity'))}</label>
         <input type="number" id="setSgPityAt" min="1" max="89" value="${h(sg.pityAt ?? 10)}" aria-label="${h(t('set.sgPity'))}"> <span class="hint">${h(t('set.sgPityTail'))}</span></div>
       <div class="set-row"><label class="check"><input type="checkbox" id="setSgEnd" ${sg.notifyEnd !== false ? 'checked' : ''}> ${h(t('set.sgEnd'))}</label>
@@ -1937,6 +2293,7 @@ function renderSettings() {
   $('#setStartup')?.addEventListener('change', (e) => { save({ startWithWindows: e.target.checked }); const r = $('#setDelayRow'); if (r) r.hidden = !e.target.checked; });
   $('#setDelay')?.addEventListener('change', (e) => { const v = Math.max(0, Math.min(240, Math.round(Number(e.target.value) || 0))); e.target.value = v; save({ startDelay: v }); });
   $('#setSgNew').addEventListener('change', (e) => save({ signals: { notifyNew: e.target.checked } }));
+  $('#setSgAnim').addEventListener('change', (e) => save({ signals: { animateNew: e.target.checked } }));
   $('#setSgPity').addEventListener('change', (e) => save({ signals: { notifyPity: e.target.checked } }));
   $('#setSgPityAt').addEventListener('change', (e) => { const v = Math.max(1, Math.min(89, Math.round(Number(e.target.value) || 10))); e.target.value = v; save({ signals: { pityAt: v } }); });
   $('#setSgEnd').addEventListener('change', (e) => save({ signals: { notifyEnd: e.target.checked } }));
@@ -1957,6 +2314,7 @@ function renderSettings() {
 function render() {
   closeSetPicker();
   document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === S.view)));
+  if (S.view === 'home') return renderHome();
   if (S.view === 'capture') return renderCapture();
   if (S.view === 'compare') return renderCompare();
   if (S.view === 'farm') return renderFarm();
@@ -2058,6 +2416,8 @@ async function boot() {
   renderHoyo();
   renderDataStatus();
   if (S.builds.size) { S.selected = [...S.builds.values()].sort((a, b) => (b.result?.composite?.score ?? -1) - (a.result?.composite?.score ?? -1))[0].agentId; S.view = 'build'; }
+  // The PC app opens on Inicio; the phone keeps opening on the best build.
+  if (window.__web) { const bh = document.querySelector('.brand-home'); bh?.replaceWith(...bh.childNodes); } else S.view = 'home';
   renderRoster(); render();
 
   $('#uidForm').addEventListener('submit', (e) => { e.preventDefault(); doImport($('#uidInput').value.trim()); });
@@ -2158,6 +2518,7 @@ async function boot() {
   window.zzz.onNav((v) => { S.view = v; renderRoster(); render(); });
   window.zzz._ready?.(); // Android app: shared pictures can arrive now
   window.zzz.onCheckin((c) => { S.checkin = c; if (S.view === 'dailies') renderDailies(); });
+  window.zzz.onSignalsNew?.((list) => queueNewS(list));
   window.zzz.onSignals?.((g) => {
     S.signals = g;
     // keep the open share card and the history tab as they are; refresh the rest of the view

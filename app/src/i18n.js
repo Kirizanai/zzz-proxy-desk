@@ -25,6 +25,7 @@ const T = {
   'hoyo.replied': [(m) => `HoYoLAB respondió: ${m}`, (m) => `HoYoLAB answered: ${m}`],
   'hoyo.syncFirst': ['Sincroniza HoYoLAB primero para calcular materiales.', 'Sync HoYoLAB first to calculate materials.'],
   'hoyo.expired': ['La sesión de HoYoLAB expiró. Vuelve a conectar.', 'Your HoYoLAB session expired. Connect again.'],
+  'share.pickFolder': ['Elige la carpeta para guardar las imágenes', 'Choose the folder for the pictures'],
   'skill.0': ['Ataque normal', 'Basic Attack'],
   'skill.1': ['Técnica especial', 'Special Attack'],
   'skill.2': ['Evasión', 'Dodge'],
