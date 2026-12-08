@@ -8,6 +8,7 @@ import { createEngine } from '../../engine/src/api.ts';
 const P = require('../../app/src/ocr-parse.js');
 const { tr } = require('../../app/src/i18n.js');
 const G = require('../../app/src/gacha.js');
+const UPD = require('../../app/src/update-check.js');
 const { readDisc } = require('./disc-ocr.js');
 const { readHoyolab, buildNameMatcher } = require('./hoyolab-ocr.js');
 
@@ -26,6 +27,7 @@ const DEFAULT_SETTINGS = {
   lang: (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en',
   statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
   signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true }, builds: { size: 'm', sort: 'score' },
+  updates: { check: true, skip: '' }, // new version notice (GitHub releases)
 };
 function loadState() {
   let s = null;
@@ -35,7 +37,8 @@ function loadState() {
     uid: s.uid || '', lastFetch: s.lastFetch || null, ttl: s.ttl || 0, player: s.player || null,
     builds: s.builds || {}, history: s.history || {}, capturesDraft: s.capturesDraft || null,
     signals: s.signals && s.signals.snapshot ? s.signals : null, // Signal Search records brought from the PC
-    settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}), statsView: { ...DEFAULT_SETTINGS.statsView, ...(s.settings?.statsView || {}) }, signals: { ...DEFAULT_SETTINGS.signals, ...(s.settings?.signals || {}) }, builds: { ...DEFAULT_SETTINGS.builds, ...(s.settings?.builds || {}) } },
+    updates: s.updates && typeof s.updates === 'object' ? s.updates : {}, // { checkedAt, latest, error }
+    settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}), statsView: { ...DEFAULT_SETTINGS.statsView, ...(s.settings?.statsView || {}) }, signals: { ...DEFAULT_SETTINGS.signals, ...(s.settings?.signals || {}) }, builds: { ...DEFAULT_SETTINGS.builds, ...(s.settings?.builds || {}) }, updates: { ...DEFAULT_SETTINGS.updates, ...(s.settings?.updates || {}) } },
   };
 }
 const state = loadState();
@@ -364,6 +367,38 @@ const thumbsOverride = () => {
   return o;
 };
 
+// ------------------------------------------------------------------ new version notice
+// Asks GitHub's public Releases (through Android, a fixed address) for the newest android-v release: on start
+// and every 6 hours while the app is open or comes back. Only shows a notice in the app; nothing is downloaded.
+let updateBusy = null;
+const updateState = () => UPD.status({ current: info?.version || null, latest: state.updates.latest, skip: state.settings.updates?.skip, enabled: state.settings.updates?.check !== false, checkedAt: state.updates.checkedAt || null, error: state.updates.error || null });
+function updateCheck({ manual = false } = {}) {
+  if (!manual && state.settings.updates?.check === false) return Promise.resolve(updateState());
+  if (updateBusy) return updateBusy;
+  updateBusy = (async () => {
+    try {
+      await boot();
+      if (!NATIVE?.latestRelease) throw new Error('unavailable');
+      const r = await nativeCall('latestRelease');
+      if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
+      state.updates = { ...state.updates, checkedAt: Date.now(), latest: UPD.pickLatest(JSON.parse(r.body), 'android'), error: null };
+    } catch (e) {
+      state.updates = { ...state.updates, checkedAt: Date.now(), error: 'network' };
+    }
+    save();
+    const st = updateState();
+    emit('update:status', st);
+    return st;
+  })().finally(() => { updateBusy = null; });
+  return updateBusy;
+}
+function scheduleUpdates() {
+  setTimeout(() => updateCheck(), 6000);
+  const maybe = () => { if (UPD.due(state.updates.checkedAt)) updateCheck(); };
+  setInterval(maybe, 30 * 60_000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybe(); });
+}
+
 window.zzz = {
   init: async () => {
     await boot();
@@ -378,6 +413,7 @@ window.zzz = {
       notes: { connected: false }, checkin: {}, signals: signalsPayload(), platform: 'android',
       builds: allBuilds(), bangboo, assetOverrides: thumbsOverride(),
       dataStatus: { dataDate: info.dataDate || null }, version: info.version || null, web: true,
+      update: updateState(),
     };
   },
   fetchEnka,
@@ -405,8 +441,14 @@ window.zzz = {
     if (patch.capturesDraft !== undefined) state.capturesDraft = patch.capturesDraft;
     if (patch.settings) {
       const p = patch.settings;
-      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) }, builds: { ...state.settings.builds, ...(p.builds || {}) } };
+      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) }, builds: { ...state.settings.builds, ...(p.builds || {}) }, updates: { ...state.settings.updates, ...(p.updates || {}) } };
       if (p.lang) window.__lang = p.lang;
+      if (p.updates) {
+        const u = state.settings.updates;
+        u.check = u.check !== false;
+        if (!UPD.isVersion(u.skip)) u.skip = '';
+        if (p.updates.check) setTimeout(() => updateCheck(), 300);
+      }
     }
     save();
     return true;
@@ -421,6 +463,16 @@ window.zzz = {
   shareCapture, shareSave: shareCaptured, shareCopy: shareCaptured,
   signalsGet: async () => signalsPayload(), signalsFetch: async () => signalsPayload(), signalsOpen: notHere, signalsExport,
   onSignals: on('signals:update'),
+  updateGet: async () => updateState(),
+  updateCheck: () => updateCheck({ manual: true }),
+  updateSkip: async (version) => {
+    state.settings.updates = { ...state.settings.updates, skip: UPD.isVersion(version) ? version : '' };
+    save();
+    const st = updateState();
+    emit('update:status', st);
+    return st;
+  },
+  onUpdate: on('update:status'),
   openExternal: (url) => { if (/^https:\/\//.test(url)) { if (NATIVE?.openUrl) NATIVE.openUrl(url); else window.open(url, '_blank', 'noopener'); } return Promise.resolve(); },
   computeFarm: notHere,
   updateData: notHere,
@@ -437,3 +489,4 @@ window.zzz = {
   // Android side: the page is ready to receive shared pictures.
   _ready: () => { try { NATIVE?.ready(); } catch { /* browser preview */ } },
 };
+scheduleUpdates();

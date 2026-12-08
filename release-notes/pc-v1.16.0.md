@@ -1,0 +1,3 @@
+- Aviso de versión nueva: al abrir la app y cada 6 horas revisa GitHub; si hay una más nueva, sale arriba en Inicio y en una notificación de Windows, con sus novedades y el enlace para bajarla.
+- En Ajustes → Versión de la app puedes buscar a mano, volver a mostrar una versión omitida o apagar el aviso.
+- La app nunca baja ni instala nada sola: solo te avisa y te deja el enlace.

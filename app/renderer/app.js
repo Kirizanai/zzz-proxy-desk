@@ -121,11 +121,12 @@ function renderUidStatus() {
 
 // ------------------------------------------------------------ main: empty
 function renderEmpty() {
-  $('#main').innerHTML = `<section class="empty">
+  $('#main').innerHTML = `${window.__web ? `<div id="blUpd">${updCard()}</div>` : ''}<section class="empty">
     <h2>${h(t('empty.title'))}</h2>
     <p>${h(t(window.__apk ? 'empty.bodyApk' : 'empty.body'))}</p>
     <div class="actions">${window.__web ? '' : `<button class="btn primary" data-go="hoyo">${h(t('empty.hoyo'))}</button>`}<button class="btn ${window.__web ? 'primary' : ''}" data-go="uid">${h(t('empty.uid'))}</button><button class="btn" data-go="capture">${h(t('empty.capture'))}</button>${window.__apk ? `<button class="btn" data-go="xfer">${h(t('xfer.fromPc'))}</button>` : ''}</div>
   </section>`;
+  bindUpd($('#blUpd'));
 }
 
 // The UID box lives in the sidebar. On a phone the sidebar is a closed drawer, so open it first;
@@ -580,6 +581,7 @@ function renderBuilds() {
   const any = f.q || f.el.length || f.sp.length || f.rk.length || f.src.length;
   $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('bl.title'))}</h2><p class="cap-steps" id="blCount"></p></div>
       <div class="seg" role="group" aria-label="${h(t('bl.size'))}">${['s', 'm', 'l'].map((k) => `<button type="button" class="btn small ${p.size === k ? 'primary' : ''}" aria-pressed="${p.size === k}" data-bl-size="${k}">${h(t(`bl.size.${k}`))}</button>`).join('')}</div></section>
+    ${window.__web ? `<div id="blUpd">${updCard()}</div>` : ''}
     <div class="bl-tools">
       <div class="bl-row"><input type="search" id="blSearch" placeholder="${h(t('bl.search'))}" aria-label="${h(t('bl.search'))}" value="${h(f.q)}">
         <label class="sg-sort"><span>${h(t('sg.sortLabel'))}</span><select id="blSort">${['score', 'name', 'recent'].map((k) => `<option value="${k}" ${p.sort === k ? 'selected' : ''}>${h(t(`bl.sort.${k}`))}</option>`).join('')}</select></label>
@@ -614,6 +616,7 @@ function renderBuilds() {
     S.bl[k] = [...set]; renderBuilds();
     $(`[data-bl="${k}"][data-v="${CSS.escape(v)}"]`)?.focus();
   }));
+  bindUpd($('#blUpd'));
 }
 /** Previous / next build, in the Builds tab's order (its filters if the agent is in them). */
 function blNeighbours(id) {
@@ -720,6 +723,7 @@ function renderHome() {
   }).join('')}</div>` : '';
   const soon = view ? sgUpcoming(view) : '';
   $('#main').innerHTML = `<div class="home">
+    <div id="homeUpd">${updCard()}</div>
     ${homeHero(view)}
     <div class="home-row">${homeBattery()}${homeToday()}${homeLastS(view)}</div>
     ${builds}
@@ -732,6 +736,80 @@ function renderHome() {
     if (x.getAttribute('role') === 'link') x.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   });
   main.querySelectorAll('[data-open-agent]').forEach((b) => b.addEventListener('click', () => { S.selected = b.dataset.openAgent; S.view = 'build'; renderRoster(); render(); }));
+  bindUpd($('#homeUpd'));
+}
+
+// ------------------------------------------------------------ new version notice
+// Both apps ask GitHub's public Releases for a newer version (main process on the PC, apk-bridge on the phone):
+// on start and every 6 h. The notice only links to the release page; the app never downloads anything.
+// PC: card at the top of Inicio (plus one Windows notification per version). Phone: card at the top of Builds.
+const updShown = () => { const u = S.update; return !!(u && u.enabled && u.newer && !u.skipped && u.latest); };
+function updCard() {
+  if (!updShown()) return '';
+  const u = S.update, L = u.latest;
+  const notes = (L.notes || []).slice(0, 6);
+  return `<section class="gcard upd-card" id="updCard" role="status">
+    <div class="upd-head"><span class="upd-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div><h4>${h(t('upd.title', L.version))}</h4><p class="hint">${h(t('upd.have', u.current || '—'))}${L.publishedAt ? ` · ${h(t('upd.published', ago(L.publishedAt)))}` : ''}</p></div></div>
+    ${notes.length ? `<div class="upd-notes"><b>${h(t('upd.whatsNew'))}</b><ul>${notes.map((n) => `<li>${h(n)}</li>`).join('')}</ul></div>` : ''}
+    <div class="upd-actions"><button type="button" class="btn primary" data-upd-open>${h(t('upd.open'))}</button><button type="button" class="btn ghost" data-upd-skip>${h(t('upd.skip'))}</button></div>
+    <p class="hint upd-how">${h(t(window.__apk ? 'upd.howApk' : 'upd.howPc'))}</p>
+  </section>`;
+}
+function updStatusLine(u = S.update) {
+  if (!u) return t('upd.stNever');
+  if (u.newer && u.latest) return u.skipped ? t('upd.stSkipped', u.current || '—', u.latest.version) : t('upd.stNew', u.current || '—', u.latest.version);
+  if (u.error) return t('upd.stError');
+  if (!u.checkedAt) return t('upd.stNever');
+  return t('upd.stLatest', u.current || '—', ago(new Date(u.checkedAt).toISOString()));
+}
+function updSettingsCard() {
+  const u = S.update || {};
+  const on = (S.store.settings?.updates?.check ?? u.enabled) !== false;
+  return `<section class="gcard" id="updSec"><h4>${h(t('upd.card'))}</h4>
+    <label class="check"><input type="checkbox" id="updToggle" ${on ? 'checked' : ''}> ${h(t('upd.toggle'))}</label>
+    <p id="updLine" role="status">${h(updStatusLine(u))}</p>
+    <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn" id="updNow">${h(t('upd.checkNow'))}</button>${u.newer && u.latest ? `<button type="button" class="btn ${u.skipped ? '' : 'primary'}" data-upd-open>${h(t('upd.open'))}</button>` : ''}${u.skipped ? `<button type="button" class="btn ghost" id="updUnskip">${h(t('upd.unskip'))}</button>` : ''}</div>
+    <p class="hint">${h(t('upd.hint'))}</p></section>`;
+}
+function bindUpd(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-upd-open]').forEach((b) => b.addEventListener('click', () => { const url = S.update?.latest?.url; if (url) window.zzz.openExternal(url); }));
+  root.querySelectorAll('[data-upd-skip]').forEach((b) => b.addEventListener('click', async () => {
+    const v = S.update?.latest?.version; if (!v) return;
+    S.update = await window.zzz.updateSkip(v);
+    S.store.settings = { ...S.store.settings, updates: { ...S.store.settings?.updates, skip: v } };
+    toast(t('upd.skipped', v)); onUpdate();
+  }));
+  root.querySelector('#updUnskip')?.addEventListener('click', async () => {
+    S.update = await window.zzz.updateSkip('');
+    S.store.settings = { ...S.store.settings, updates: { ...S.store.settings?.updates, skip: '' } };
+    onUpdate();
+  });
+  root.querySelector('#updToggle')?.addEventListener('change', async (e) => {
+    S.store.settings = { ...S.store.settings, updates: { ...S.store.settings?.updates, check: e.target.checked } };
+    await window.zzz.setSettings({ settings: { updates: { check: e.target.checked } } });
+  });
+  root.querySelector('#updNow')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = t('upd.checking');
+    try { S.update = await window.zzz.updateCheck(); } finally { onUpdate(); }
+  });
+}
+/** New status from the app (start, every 6 h, "Buscar ahora", skip): refresh what shows it. */
+function onUpdate() {
+  document.querySelectorAll('.tools [data-nav="home"], .tools [data-nav="builds"]').forEach((b) => b.classList.toggle('has-upd', updShown() && b.dataset.nav === (window.__web ? 'builds' : 'home')));
+  if (S.view === 'settings') {
+    const sec = $('#updSec');
+    if (sec) { sec.outerHTML = updSettingsCard(); bindUpd($('#updSec')); }
+    return;
+  }
+  const want = updShown();
+  const card = $('#updCard');
+  if ((S.view === 'home' && !window.__web) || (['builds', 'empty'].includes(S.view) && window.__web)) {
+    if (card && !want) card.remove();
+    else if (!card && want) { const host = $(window.__web ? '#blUpd' : '#homeUpd'); if (host) { host.innerHTML = updCard(); bindUpd(host); } }
+    else if (card && want) { card.outerHTML = updCard(); bindUpd($('#updCard')?.parentElement); }
+  }
 }
 
 // ------------------------------------------------------------ share image (build card)
@@ -2404,10 +2482,12 @@ function renderSettingsApk() {
         <button type="button" class="btn ${c.lang === 'en' ? 'primary' : ''}" data-lang="en" aria-pressed="${c.lang === 'en'}">English</button>
       </div>
       <p class="hint">${h(t('apk.langHint'))}</p></section>
+    ${updSettingsCard()}
     <section class="gcard"><h4>${h(t('apk.about'))}</h4>
       <p>${h(t('apk.aboutText', S.version || '—', S.dataStatus?.dataDate || '—'))}</p>
       <p class="hint">${h(t('apk.aboutHint'))}</p></section>
   </div>`;
+  bindUpd($('#updSec')?.parentElement);
   $('#xferScan')?.addEventListener('click', (e) => scanFromPc(e.currentTarget));
   $('#main').querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', async () => {
     if (b.dataset.lang === (S.store.settings?.lang || 'es')) return;
@@ -2471,7 +2551,7 @@ function renderSettings() {
   const group = (key, title, cards) => `<div class="set-group g-${key}"><h3 class="section-title set-gh">${h(title)}</h3>${cards.filter(Boolean).join('')}</div>`;
   $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('set.title'))}</h2></div></section>
   <div class="set-wrap"><div class="set-list set-cols">
-    ${group('general', t('set.g.general'), [langCard, windowCard, notifCard, pc ? '<section class="gcard" id="xferSec"></section>' : ''])}
+    ${group('general', t('set.g.general'), [langCard, windowCard, notifCard, pc ? updSettingsCard() : '', pc ? '<section class="gcard" id="xferSec"></section>' : ''])}
     ${group('dailies', t('set.g.dailies'), [battCard, remCard, wkCard, ciCard, showCard])}
     ${group('hoyo', t('set.g.hoyo'), [sgCard, pc ? '<section class="gcard" id="codesSec"></section>' : ''])}
   </div></div>`;
@@ -2506,6 +2586,7 @@ function renderSettings() {
   $('#setWkOn').addEventListener('change', (e) => save({ weekly: { enabled: e.target.checked } }));
   $('#setWkTime').addEventListener('change', (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) save({ weekly: { time: e.target.value } }); });
   $('#setTest')?.addEventListener('click', async () => { await window.zzz.testNotification(); toast(t('set.testSent')); });
+  bindUpd($('#updSec')?.parentElement);
 }
 
 // ------------------------------------------------------------ routing
@@ -2576,6 +2657,7 @@ async function boot() {
   applyInit(d);
   S.store = d.store;
   S.notes = d.notes || {};
+  S.update = d.update || null;
   // narrow screens (phone): the sidebar is a drawer
   // While the drawer is open the page behind is pinned where it was (so swipes cannot move it) and
   // comes back to that spot on close; choosing another section starts that section at the top.
@@ -2720,6 +2802,8 @@ async function boot() {
   window.zzz._ready?.(); // Android app: shared pictures can arrive now
   window.zzz.onCheckin((c) => { S.checkin = c; if (S.view === 'dailies') renderDailies(); });
   window.zzz.onSignalsNew?.((list) => queueNewS(list));
+  window.zzz.onUpdate?.((st) => { S.update = st; onUpdate(); });
+  onUpdate();
   document.addEventListener('keydown', (e) => {
     if (S.view !== 'build' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest?.('input, select, textarea, [contenteditable]') || document.querySelector('.modal:not([hidden]), .nsx, #setPop')) return;

@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/www/renderer/index.html";
     private static final Pattern SHOWCASE = Pattern.compile("^https://enka\\.network/api/zzz/uid/\\d{6,12}$");
+    /** Public list of the app's releases on GitHub (new version notice). Fixed: the page cannot choose it. */
+    private static final String RELEASES = "https://api.github.com/repos/Kirizanai/zzz-proxy-desk/releases?per_page=10";
     private static final int REQ_PICK = 41;
     private static final int MAX_BODY = 8 * 1024 * 1024;
 
@@ -149,6 +151,12 @@ public class MainActivity extends Activity {
                 return;
             }
             net.execute(() -> done(id, fetch(url).toString()));
+        }
+
+        /** Newest releases of the app (GitHub's public API): answers { status, body }. */
+        @JavascriptInterface
+        public void latestRelease(String id) {
+            net.execute(() -> done(id, fetch(RELEASES).toString()));
         }
 
         @JavascriptInterface

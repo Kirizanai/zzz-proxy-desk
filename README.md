@@ -132,6 +132,10 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   cerrar o quedarse en la bandeja, iniciar con Windows (minimizada y, si quieres, unos minutos después
   de encender la PC), avisos.
 - **Re-escaneo automático** cada N minutos, con notificación si cambia una build.
+- **Aviso de versión nueva (desde 1.16.0):** al abrir y cada 6 horas revisa los Releases públicos de
+  este repo. Si hay una versión más nueva, sale arriba en Inicio (con sus novedades y el enlace a
+  GitHub) y en una notificación de Windows, una sola vez por versión. Puedes omitir esa versión,
+  buscar a mano o apagar el aviso en Ajustes. No baja ni instala nada.
 
 ### App de Android (discos, sin PC)
 La misma interfaz y el mismo motor, con lo de discos (agentes, capturas, comparar e idioma) y **Señales**,
@@ -140,6 +144,10 @@ Formas de meter discos: escaparate por UID, captura del juego, foto a la pantall
 ML Kit en el celular, sin internet), capturas de la app de HoYoLAB (página del agente: varios discos por
 captura, y una captura con desplazamiento trae el agente y los 6) o a mano. También se puede **compartir**
 una captura a la app.
+
+**Aviso de versión nueva (desde Android 1.6.0):** al abrir y cada 6 horas revisa los Releases
+públicos; si hay un APK más nuevo, sale arriba en Builds con sus novedades y el enlace para bajarlo
+(solo dentro de la app, sin notificaciones de Android). Se omite o se apaga en Ajustes.
 
 **Pasar tus builds de la PC al celular:** en la PC, Ajustes → **Pasar builds al celular** → "Mostrar
 código". En el celular, Ajustes → **Traer builds de la PC** → "Escanear código de la PC" (usa el lector
@@ -179,9 +187,11 @@ node test/gacha-unit.cjs                         # Señales: pity, 50/50, suerte
 node test/rename-unit.cjs                        # paso de datos del nombre anterior (ZZZ Score)
 node test/safe-input-unit.cjs                    # enlaces y rutas de capturas que acepta la app
 node test/lan-port-unit.cjs                      # Pasar builds: salta un puerto que otro programa tomó en la IP de la PC
+node test/update-unit.cjs                        # aviso de versión nueva: orden de versiones, Releases, novedades
 # HoYoLAB: reintento de la ventana oculta, y cerrar/volver a abrir la app (con Electron, ver el
 # comentario de cada archivo): test/devhoyo-retry.cjs, test/devclose.cjs
 # Inicio, Builds, medallas, animación de S nueva, gráfico de suerte, Tu año y Compartir: test/devshots-v12.cjs
+# Aviso de versión nueva: test/devshots-v13.cjs (PC) y mobile/test/apk-update.cjs (celular)
 ```
 Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `ZZZ_DEVSCRIPT`).
 
@@ -208,6 +218,9 @@ Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `Z
   rebinding"). El celular solo acepta direcciones de redes de casa y Tailscale.
 - La app de Android solo carga sus propios archivos, solo lee imágenes por `content://` y no se
   incluye en el respaldo de Google.
+- El aviso de versión nueva solo lee la lista pública de Releases de GitHub (`api.github.com`, sin
+  cuenta ni clave; GitHub solo ve tu IP). Muestra las novedades como texto, arma el enlace desde el
+  número de versión y nunca baja ni ejecuta nada.
 - Los flujos de GitHub fijan cada acción por su commit y solo leen el repo. Antes de empaquetar
   revisan que nada de lo que va dentro de la app (incluido Electron) tenga vulnerabilidades conocidas,
   y publican la huella SHA-256 de cada archivo y su constancia de origen. El APK se compila sin firmar y
@@ -366,6 +379,10 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   close or stay in the tray, start with Windows (minimized and, if you want, a few minutes after the PC
   starts), alerts.
 - **Automatic re-scan** every N minutes, with a notification when a build changes.
+- **New version notice (since 1.16.0):** on start and every 6 hours it checks this repo's public
+  Releases. If a newer version is out, it shows at the top of Home (with what's new and the GitHub
+  link) and in one Windows notification per version. You can skip that version, check by hand or turn
+  the notice off in Settings. It never downloads or installs anything.
 
 ### Android app (discs, no PC)
 Same interface and engine, with the disc tools (agents, screenshots, compare and language) and **Signals**,
@@ -373,6 +390,10 @@ which come from the PC together with the builds (they can be shared as an image 
 Ways to add discs: UID showcase, game screenshot, a photo of the screen (text is read on the phone by
 ML Kit, offline), screenshots of the HoYoLAB app (agent page: several discs per screenshot, and a
 scrolling screenshot brings the agent and all 6) or by hand. You can also **share** a screenshot to the app.
+
+**New version notice (since Android 1.6.0):** on start and every 6 hours it checks the public
+Releases; if a newer APK is out, it shows at the top of Builds with what's new and the link to get it
+(inside the app only, no Android notifications). Skip it or turn it off in Settings.
 
 **Moving your builds from the PC to the phone:** on the PC, Settings → **Send builds to your phone** →
 "Show code". On the phone, Settings → **Get builds from the PC** → "Scan the PC code" (Google Play's code
@@ -413,9 +434,11 @@ node test/gacha-unit.cjs                            # Signals: pity, 50/50, luck
 node test/rename-unit.cjs                           # data move from the former name (ZZZ Score)
 node test/safe-input-unit.cjs                       # links and screenshot paths the app accepts
 node test/lan-port-unit.cjs                         # Send builds: skips a port another program took on the PC's address
+node test/update-unit.cjs                           # new version notice: version order, Releases, notes
 # HoYoLAB hidden-window retry, and closing/reopening the app (run in Electron, see each file's
 # comment): test/devhoyo-retry.cjs, test/devclose.cjs
 # Home, Builds, medals, new S-Rank animation, luck chart, Your year and Share: test/devshots-v12.cjs
+# New version notice: test/devshots-v13.cjs (PC) and mobile/test/apk-update.cjs (phone)
 ```
 The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIPT` variable).
 
@@ -442,6 +465,9 @@ The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIP
   phone only accepts home-network and Tailscale addresses.
 - The Android app only loads its own files, only reads pictures through `content://`, and is left out
   of Google backups.
+- The new version notice only reads GitHub's public Releases list (`api.github.com`, no account or key;
+  GitHub only sees your IP). It shows the notes as text, builds the link from the version number and
+  never downloads or runs anything.
 - GitHub workflows pin every action to its commit and only read the repo. Before packaging they check
   that nothing shipped inside the app (Electron included) has known vulnerabilities, and they publish the
   SHA-256 fingerprint of each file and its provenance record. The APK is built unsigned and signed in a

@@ -29,6 +29,9 @@ const T = {
   'share.pickArt': ['Elige una imagen para la tarjeta', 'Choose a picture for the card'],
   'share.images': ['Imágenes', 'Pictures'],
   'share.artTooBig': ['La imagen es muy pesada (máximo 25 MB).', 'The picture is too large (25 MB at most).'],
+  // new version notice
+  'upd.notifyTitle': [(v) => `Hay una versión nueva: PC ${v}`, (v) => `A new version is out: PC ${v}`],
+  'upd.notifyBody': ['Abre Inicio para ver qué trae y el enlace para bajarla.', 'Open Home to see what it brings and the link to get it.'],
   'share.artBad': ['Ese archivo no es una imagen PNG, JPG o WebP válida.', 'That file is not a valid PNG, JPG or WebP picture.'],
   'skill.0': ['Ataque normal', 'Basic Attack'],
   'skill.1': ['Técnica especial', 'Special Attack'],

@@ -32,4 +32,10 @@ window.ZZZNative = {
   shareCaptured(id, name) { window.__nativeLog.push(['shareCaptured', name]); setTimeout(() => window.__native.done(id, 'null'), 50); },
   shareText(id, name, mime, text) { window.__nativeLog.push(['shareText', name, mime, text.length]); window.__sharedText = text; setTimeout(() => window.__native.done(id, 'null'), 50); },
   openUrl(u) { window.__nativeLog.push(['openUrl', u]); },
+  // new version notice: answers window.__fakeRelease ({ status, body }) or an empty release list
+  latestRelease(id) {
+    window.__nativeLog.push(['latestRelease']);
+    const r = window.__fakeRelease || { status: 200, body: '[]' };
+    setTimeout(() => window.__native.done(id, JSON.stringify(r)), 80);
+  },
 };

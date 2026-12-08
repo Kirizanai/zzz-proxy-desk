@@ -18,8 +18,18 @@ if [ "$state" = true ]; then
   gh release delete "$tag" --yes
 fi
 
+# Spanish "what's new" lines for this version, if written (release-notes/<tag>.md, a "- " list). Both apps show
+# them in their new version notice (app/src/update-check.js reads the "### Novedades" list).
+whatsnew="release-notes/$tag.md"
+[ -s "$whatsnew" ] || echo "::warning::No $whatsnew: the release will have no Novedades list."
+
 notes=$(mktemp)
 {
+  if [ -s "$whatsnew" ]; then
+    echo '### Novedades'
+    grep -m 6 -E '^[-*] ' "$whatsnew" || true
+    echo
+  fi
   git log -1 --format=%s "$GITHUB_SHA"
   echo
   echo '### SHA-256'

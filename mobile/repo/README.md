@@ -10,7 +10,7 @@ La app de discos para el celular, sin la PC: nota de cada disco, score del build
 Usa la misma interfaz, el mismo motor y el mismo intérprete de discos que la app de PC.
 
 Formas de meter discos:
-- **Escaparate por UID:** trae los discos equipados de tu escaparate (lo único que necesita internet).
+- **Escaparate por UID:** trae los discos equipados de tu escaparate (necesita internet, igual que el aviso de versión nueva).
 - **Captura del juego:** en Capturas, "Elegir captura o tomar foto". También puedes compartir la
   captura a Proxy Desk desde la galería o la notificación de captura.
 - **Foto a la pantalla:** el mismo botón ofrece la cámara. El texto lo lee ML Kit en el celular.
@@ -59,7 +59,7 @@ Descarga `ZZZ-Proxy-Desk-Android-x.y.z.apk` del release **Android x.y.z** (secci
 o el artefacto `ZZZ-Proxy-Desk-APK-N` de la ejecución en Actions, pasa el `.apk` al celular y ábrelo. Android pedirá permitir apps de esa fuente; Play Protect puede avisar que es desconocida.
 
 ### Permisos
-- Internet: solo para el escaparate por UID (enka.network).
+- Internet: solo para el escaparate por UID (enka.network) y para revisar si hay versión nueva (la lista pública de Releases en api.github.com; no baja nada).
 - Sin permiso de cámara: la foto la toma la app de cámara.
 - Las imágenes se leen en el celular y no se envían a ningún lado.
 - Compartir usa la carpeta temporal `share/` de la app (FileProvider): solo guarda el último archivo y lo
@@ -73,7 +73,7 @@ The discs app for your phone, no PC needed: each disc's grade, the build score a
 It uses the same interface, engine and disc parser as the PC app.
 
 Ways to add discs:
-- **UID showcase:** pulls the discs equipped in your showcase (the only part that needs internet).
+- **UID showcase:** pulls the discs equipped in your showcase (needs internet, like the new version notice).
 - **Game screenshot:** in Screenshots, "Pick a screenshot or take a photo". You can also share the
   screenshot to Proxy Desk from your gallery or the screenshot notification.
 - **Photo of the screen:** the same button offers the camera. ML Kit reads the text on the phone.
@@ -123,7 +123,7 @@ section) or the `ZZZ-Proxy-Desk-APK-N` artifact from the Actions run, copy the `
 open it. Android asks to allow apps from that source; Play Protect may warn that it is unknown.
 
 ### Permissions
-- Internet: only for the UID showcase (enka.network).
+- Internet: only for the UID showcase (enka.network) and to check for a new version (the public Releases list on api.github.com; nothing is downloaded).
 - No camera permission: the camera app takes the photo.
 - Pictures are read on the phone and never sent anywhere.
 - Sharing uses the app's temporary `share/` cache folder (FileProvider): it keeps only the latest file,

@@ -23,6 +23,7 @@ const { createLanServer, networkAddresses, refreshProfile } = require('./lan-ser
 const QRCode = require('qrcode');
 const { createTransfer } = require('./transfer');
 const CODES = require('./codes');
+const UPD = require('./update-check');
 const G = require('./gacha');
 const { migrateUserData } = require('./rename-migrate');
 const { rewriteCookies } = require('./cookie-crypt');
@@ -82,6 +83,8 @@ const defaults = {
     // Builds tab: card size and order. Share picture: what it shows (uid: hidden / partial / full).
     builds: { size: 'm', sort: 'score' },
     share: { nick: true, uid: 'hidden', profile: true, weapon: true, stats: true, discs: true, date: true },
+    // "New version" notice: check GitHub on start and every 6 h; skip = a version the person chose to ignore.
+    updates: { check: true, skip: '' },
   },
   shareArt: {},     // agentId -> { use, x, y, z }: own picture on the share card (file in userData/share-art)
   notes: null,      // last parsed real-time notes
@@ -90,6 +93,7 @@ const defaults = {
   codes: {},        // { device, tried: {CODE: {at, result}}, log: [], lastCheck, lastError, needsLogin, pausedUntil }
   challenges: {},   // { cur: {at, shiyu, assault, errors}, prev: … }
   signals: {},      // { uid, snapshot, records (every S-Rank ever seen, kept locally), histDone, poolTotals, alerts, fetchedAt, lastError }
+  updates: {},      // { checkedAt, latest: {version, tag, url, notes, publishedAt}, error, notified (version already announced) }
 };
 const L = () => store.settings?.lang || 'es';
 const t = (k, ...a) => tr(L(), k, ...a);
@@ -100,7 +104,8 @@ function loadStore() {
   store.capture = { ...defaults.capture, ...store.capture };
   store.history = store.history || {};
   const ds = defaults.settings, ss = store.settings || {};
-  store.settings = { ...ds, ...ss, battery: { ...ds.battery, ...ss.battery }, reminder: { ...ds.reminder, ...ss.reminder }, dailies: { ...ds.dailies, ...ss.dailies }, statsView: { ...ds.statsView, ...ss.statsView }, checkin: { ...ds.checkin, ...ss.checkin }, codes: { ...ds.codes, ...ss.codes }, weekly: { ...ds.weekly, ...ss.weekly }, signals: { ...ds.signals, ...ss.signals }, builds: { ...ds.builds, ...ss.builds }, share: { ...ds.share, ...ss.share } };
+  store.settings = { ...ds, ...ss, battery: { ...ds.battery, ...ss.battery }, reminder: { ...ds.reminder, ...ss.reminder }, dailies: { ...ds.dailies, ...ss.dailies }, statsView: { ...ds.statsView, ...ss.statsView }, checkin: { ...ds.checkin, ...ss.checkin }, codes: { ...ds.codes, ...ss.codes }, weekly: { ...ds.weekly, ...ss.weekly }, signals: { ...ds.signals, ...ss.signals }, builds: { ...ds.builds, ...ss.builds }, share: { ...ds.share, ...ss.share }, updates: { ...ds.updates, ...ss.updates } };
+  store.updates = store.updates && typeof store.updates === 'object' ? store.updates : {};
   store.shareArt = store.shareArt && typeof store.shareArt === 'object' ? store.shareArt : {};
   store.signals = { records: [], histDone: {}, poolTotals: {}, alerts: {}, ...(store.signals || {}) };
   store.notesState = store.notesState || {};
@@ -1039,6 +1044,47 @@ let tray = null;
 let quitting = false;
 const startHidden = process.argv.includes('--hidden');
 
+// ---------------------------------------------------------------- new version notice
+// Asks GitHub's public API for the releases of the public repository (no account, no token); nothing is
+// downloaded. A Windows notification goes out once per new version; Inicio keeps the notice until the person
+// updates or skips that version.
+let updateFetch = (url, opts) => net.fetch(url, opts);
+let updateBusy = null;
+const updateState = () => UPD.status({ current: app.getVersion(), latest: store.updates.latest, skip: store.settings.updates?.skip, enabled: store.settings.updates?.check !== false, checkedAt: store.updates.checkedAt || null, error: store.updates.error || null });
+function checkUpdates({ manual = false } = {}) {
+  if (!manual && store.settings.updates?.check === false) return Promise.resolve(updateState());
+  if (updateBusy) return updateBusy;
+  updateBusy = (async () => {
+    try {
+      const r = await updateFetch(UPD.RELEASES_URL, { headers: { 'User-Agent': `ZZZ-Proxy-Desk/${app.getVersion()}`, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const text = await r.text();
+      if (text.length > 4_000_000) throw new Error('answer too big');
+      const json = JSON.parse(text);
+      store.updates = { ...store.updates, checkedAt: Date.now(), latest: UPD.pickLatest(json, 'pc'), error: null };
+    } catch (e) {
+      store.updates = { ...store.updates, checkedAt: Date.now(), error: 'network' };
+      console.error('update check', e.message);
+    }
+    const st = updateState();
+    if (st.newer && !st.skipped && st.enabled && store.updates.notified !== st.latest.version) {
+      store.updates.notified = st.latest.version;
+      notify(t('upd.notifyTitle', st.latest.version), t('upd.notifyBody'), 'home');
+    }
+    saveStore();
+    send('update:status', st);
+    return st;
+  })().finally(() => { updateBusy = null; });
+  return updateBusy;
+}
+let updateTimer = null;
+function scheduleUpdates() {
+  clearInterval(updateTimer);
+  setTimeout(() => checkUpdates(), 20_000);
+  // Every 30 minutes, check if 6 hours passed (also catches up after the PC slept).
+  updateTimer = setInterval(() => { if (UPD.due(store.updates.checkedAt)) checkUpdates(); }, 30 * 60_000);
+}
+
 function showWindow() {
   if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
@@ -1135,7 +1181,17 @@ function registerIpc() {
     bangboo: bangbooData,
     assetOverrides, dataStatus: dataStatus(),
     version: app.getVersion(),
+    update: updateState(),
   }));
+  ipcMain.handle('update:get', async () => updateState());
+  ipcMain.handle('update:check', async () => checkUpdates({ manual: true }));
+  ipcMain.handle('update:skip', async (_e, version) => {
+    store.settings.updates = { ...store.settings.updates, skip: UPD.isVersion(version) ? version : '' };
+    saveStore();
+    const st = updateState();
+    send('update:status', st);
+    return st;
+  });
   ipcMain.handle('enka:fetch', async (_e, uid) => {
     const r = await fetchEnka(uid);
     scheduleRefresh();
@@ -1173,7 +1229,7 @@ function registerIpc() {
     }
     if (patch.settings) {
       const prev = store.settings, p = patch.settings;
-      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, signals: { ...prev.signals, ...p.signals }, builds: { ...prev.builds, ...p.builds }, share: { ...prev.share, ...p.share } };
+      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, signals: { ...prev.signals, ...p.signals }, builds: { ...prev.builds, ...p.builds }, share: { ...prev.share, ...p.share }, updates: { ...prev.updates, ...p.updates } };
       if (p.builds) { const b = store.settings.builds; if (!['s', 'm', 'l'].includes(b.size)) b.size = 'm'; if (!['score', 'name', 'recent'].includes(b.sort)) b.sort = 'score'; }
       if (p.share) { const sh = store.settings.share; if (!['hidden', 'partial', 'full'].includes(sh.uid)) sh.uid = 'hidden'; for (const k of ['nick', 'profile', 'weapon', 'stats', 'discs', 'date']) sh[k] = sh[k] !== false; }
       if (p.signals) { store.settings.signals.pityAt = clampInt(store.settings.signals.pityAt, 1, 89, 10); store.settings.signals.endDays = clampInt(store.settings.signals.endDays, 1, 14, 3); }
@@ -1184,6 +1240,13 @@ function registerIpc() {
         sg.animateNew = sg.animateNew !== false;
       }
       if ('startDelay' in p) store.settings.startDelay = clampInt(p.startDelay, 0, 240, 0);
+      if (p.updates) {
+        const u = store.settings.updates;
+        u.check = u.check !== false;
+        if (!UPD.isVersion(u.skip)) u.skip = '';
+        if (u.check && !prev.updates?.check) setTimeout(() => checkUpdates(), 500);
+        setTimeout(() => send('update:status', updateState()), 50);
+      }
       if (p.signals && 'includeMono' in p.signals) setTimeout(sendSignals, 50);
       if (p.codes?.auto && !prev.codes?.auto) { store.codes.pausedUntil = 0; setTimeout(() => runCodes({ auto: true }), 800); }
       if (p.weekly?.time && p.weekly.time !== prev.weekly?.time) store.notesState.weeklyKey = null;
@@ -1494,8 +1557,9 @@ app.whenReady().then(async () => {
   alertTimer = setInterval(() => { checkAlerts(); if (tray) updateTray(); }, 60_000);
   setTimeout(() => runDataUpdate(), 8000);
   setInterval(() => runDataUpdate(), 12 * 3600 * 1000);
+  scheduleUpdates();
   // Dev-only hook used for automated screenshots; inert unless the env var is set.
-  if (process.env.ZZZ_DEVSCRIPT) require(process.env.ZZZ_DEVSCRIPT)({ app, win, ipcMain, queueOcr, nativeImage, runDataUpdate, dataStatus, store, fetchNotes, checkAlerts, saveStore, send, runCheckin, getChallenges, pruneFailedShots, transfer, fetchSignals, checkSignalAlerts });
+  if (process.env.ZZZ_DEVSCRIPT) require(process.env.ZZZ_DEVSCRIPT)({ app, win, ipcMain, queueOcr, nativeImage, runDataUpdate, dataStatus, store, fetchNotes, checkAlerts, saveStore, send, runCheckin, getChallenges, pruneFailedShots, transfer, fetchSignals, checkSignalAlerts, checkUpdates, setUpdateFetch: (fn) => { updateFetch = fn; } });
 });
 app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch { /* noop */ } });
 let flushedOnQuit = false;

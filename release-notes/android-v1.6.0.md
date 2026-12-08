@@ -1,0 +1,3 @@
+- Aviso de versión nueva: al abrir la app y cada 6 horas revisa GitHub; si hay un APK más nuevo, sale arriba en Builds con sus novedades y el enlace para bajarlo.
+- En Ajustes → Versión de la app puedes buscar a mano, volver a mostrar una versión omitida o apagar el aviso.
+- La app nunca baja ni instala nada sola: solo te avisa y te deja el enlace.

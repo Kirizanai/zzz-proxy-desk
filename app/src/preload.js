@@ -26,6 +26,10 @@ contextBridge.exposeInMainWorld('zzz', {
   shareArtClear: (id) => ipcRenderer.invoke('share:artClear', id),
   shareCopy: (dataUrl) => ipcRenderer.invoke('share:copy', dataUrl),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
+  // new version notice (GitHub releases)
+  updateGet: () => ipcRenderer.invoke('update:get'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateSkip: (version) => ipcRenderer.invoke('update:skip', version),
   computeFarm: () => ipcRenderer.invoke('farm:compute'),
   updateData: () => ipcRenderer.invoke('data:update'),
   onDataStatus: on('data:status'),
@@ -72,6 +76,7 @@ contextBridge.exposeInMainWorld('zzz', {
   signalsExport: (format) => ipcRenderer.invoke('signals:export', format),
   onSignals: on('signals:update'),
   onSignalsNew: on('signals:new'),
+  onUpdate: on('update:status'),
   transferStart: () => ipcRenderer.invoke('transfer:start'),
   transferCancel: () => ipcRenderer.invoke('transfer:cancel'),
   onTransfer: on('transfer:status'),
