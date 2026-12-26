@@ -19,7 +19,7 @@
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/spa": "1.0.0",
-    "electron": "45.7.0",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0"
   },
   "overrides": {
