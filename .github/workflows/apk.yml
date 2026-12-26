@@ -1,0 +1,223 @@
+name: APK (Android)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'engine/**'
+      - 'app/renderer/**'
+      - 'app/src/ocr-parse.js'
+      - 'app/src/i18n.js'
+      - 'app/data/**'
+      - 'tools/audit-shipped.cjs'
+      - 'tools/publish-release.sh'
+      - '.github/workflows/apk.yml'
+  # Dependabot and other PRs are built (without the signing key) before merging.
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'engine/**'
+      - 'app/renderer/**'
+      - 'app/src/ocr-parse.js'
+      - 'app/src/i18n.js'
+      - 'app/data/**'
+      - 'tools/audit-shipped.cjs'
+      - 'tools/publish-release.sh'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned to full commit SHAs (a moved tag cannot change what runs here).
+permissions:
+  contents: read
+
+jobs:
+  # Builds the APK unsigned. This job runs npm, Gradle and their dependencies, so it never gets the signing key.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      # The app's web part (interface + engine + data) is built from the PC sources.
+      - name: Web part / Parte web
+        run: |
+          npm ci --prefix engine
+          node tools/audit-shipped.cjs engine --also=rxjs,tslib
+          node mobile/build.mjs
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Also checks that gradle-wrapper.jar is an official Gradle release.
+      # Open-source cache only (the default 'enhanced' one is a closed-source commercial service).
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      - name: Build / Compilar
+        working-directory: mobile/repo
+        env:
+          ZZZ_UNSIGNED: '1'
+        # Google's and Maven's servers sometimes fail a download ("Could not resolve", "Could not parse POM", 429).
+        # Gradle retries each download itself, and the whole build is tried again (up to 3 times, waiting a bit
+        # longer each time) only when the failure was a download; a real build error stops at once.
+        run: |
+          chmod +x gradlew
+          NET='-Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000'
+          for try in 1 2 3; do
+            set +e
+            ./gradlew --no-daemon $NET assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+            code=${PIPESTATUS[0]}
+            set -e
+            [ "$code" = 0 ] && break
+            if [ "$try" = 3 ] || ! grep -qE 'Could not (resolve|GET|HEAD|download|parse POM)|Received status code (429|5[0-9]{2})|Read timed out|Connection reset|Remote host terminated' "$RUNNER_TEMP/gradle.log"; then exit "$code"; fi
+            echo "::warning::A download from the Android/Maven servers failed; trying again ($try/3)"
+            sleep $((try * 45))
+          done
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$GITHUB_WORKSPACE/out/unsigned.apk"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-unsigned-${{ github.run_number }}
+          path: out/unsigned.apk
+          retention-days: 1
+
+  # Signs the APK. Runs nothing from the build: only the Android SDK's zipalign/apksigner and keytool.
+  # The repository key is used only outside pull requests; otherwise a temporary key (the APK still installs,
+  # but not over a release). The certificate must match mobile/signing-cert.sha256 before anything is published.
+  sign:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: mobile/signing-cert.sha256
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-unsigned-${{ github.run_number }}
+          path: in
+
+      - name: Sign / Firmar
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ github.event_name != 'pull_request' && secrets.ZZZ_KEYSTORE_BASE64 || '' }}
+          ZZZ_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ZZZ_KEYSTORE_PASSWORD || '' }}
+          OUT: ZZZ-Proxy-Desk-${{ github.run_number }}.apk
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          echo "build-tools: $BT"
+          # Gradle's unsigned output is already aligned; align only if it is not.
+          if "$BT/zipalign" -c -P 16 4 in/unsigned.apk > /dev/null 2>&1 || "$BT/zipalign" -c -p 4 in/unsigned.apk > /dev/null 2>&1; then
+            cp in/unsigned.apk aligned.apk
+          else
+            "$BT/zipalign" -P 16 -f 4 in/unsigned.apk aligned.apk
+          fi
+          mkdir -p out
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/zzz.p12"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/zzz.p12" --ks-type PKCS12 --ks-key-alias zzzscore \
+              --ks-pass env:ZZZ_KEYSTORE_PASSWORD --key-pass env:ZZZ_KEYSTORE_PASSWORD \
+              --v4-signing-enabled false --out "out/$OUT" aligned.apk
+            rm -f "$RUNNER_TEMP/zzz.p12"
+            # Every signer line (v2, v3…) must show the same certificate, the one in mobile/signing-cert.sha256.
+            "$BT/apksigner" verify --verbose --print-certs "out/$OUT" > verify.txt
+            GOT=$(grep -oE 'certificate SHA-256 digest: [0-9A-Fa-f]+' verify.txt | awk '{print tolower($4)}' | sort -u | tr '\n' ' ' | sed 's/ $//')
+            WANT=$(tr -d ' :\r\n' < mobile/signing-cert.sha256 | tr 'A-F' 'a-f')
+            grep -E '^Verified using|^Number of signers|certificate SHA-256' verify.txt || true
+            if [ -z "$GOT" ] || [ "$GOT" != "$WANT" ]; then
+              cat verify.txt
+              echo "::error::The APK was signed with a different key ($GOT) than mobile/signing-cert.sha256 ($WANT). Nothing is published."
+              exit 1
+            fi
+            echo "Signed with the repository key ($GOT)."
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            TMP=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$RUNNER_TEMP/tmp.p12" -storetype PKCS12 -alias tmp -keyalg RSA -keysize 2048 \
+              -validity 3650 -dname "CN=temporary build key" -storepass "$TMP" -keypass "$TMP" > /dev/null
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/tmp.p12" --ks-key-alias tmp --ks-pass "pass:$TMP" \
+              --v4-signing-enabled false --out "out/$OUT" aligned.apk
+            echo "::warning::Signed with a temporary key (pull request, or ZZZ_KEYSTORE_BASE64 is not set): installing it over a released version needs an uninstall first. / Firmado con una clave temporal: para instalarlo encima de una versión publicada hay que desinstalar la anterior."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Fingerprint to check the downloaded file is exactly what this run built.
+      - name: SHA-256
+        working-directory: out
+        run: |
+          for f in *.apk; do sha256sum "$f" | tee "$f.sha256"; done
+          { echo '### SHA-256'; echo '```'; cat *.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZZZ-Proxy-Desk-APK-${{ github.run_number }}
+          path: |
+            out/*.apk
+            out/*.sha256
+          retention-days: 3 # the release job uses it minutes later; published files live in Releases
+
+  # A new Android version (mobile/version.json) becomes a GitHub release with the .apk, only when it is
+  # signed with the repository key (a temporary key could not install over the previous version).
+  # Separate job so only this step, which runs no build code, gets write access. Pull requests never publish.
+  release:
+    needs: sign
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.sign.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write      # build provenance (attestation) below
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZZZ-Proxy-Desk-APK-${{ github.run_number }}
+          path: out
+
+      - name: Release / Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Public repo: Releases keeps only the newest version of each app (see tools/publish-release.sh).
+          PRUNE_OLDER: ${{ !github.event.repository.private }}
+        run: |
+          V=$(node -p "require('./mobile/version.json').version")
+          G=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" mobile/repo/app/build.gradle)
+          [ "$V" = "$G" ] || { echo "::error::mobile/version.json ($V) and build.gradle ($G) disagree"; exit 1; }
+          mkdir rel && cp out/*.apk "rel/ZZZ-Proxy-Desk-Android-$V.apk"
+          tools/publish-release.sh "android-v$V" "Android $V" false "rel/ZZZ-Proxy-Desk-Android-$V.apk"
+
+      # Signed record that this file was built here, from this commit (public repositories only).
+      # Check a download with: gh attestation verify <file> -R <owner>/<repo>
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: rel/*.apk

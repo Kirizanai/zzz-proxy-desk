@@ -1,0 +1,28 @@
+- Nuevo "Comparar guías" en cada build: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado (W-Engines, sets, stats principales, substats y metas), con los íconos de cada W-Engine y set.
+- Con las casillas eliges qué guías ver. La de Prydwen viene apagada y solo se lee cuando la activas; la primera vez cuenta los segundos que faltan.
+- Lo que recomiendan los dos queda resaltado, y la ✓ marca lo que ya tienes equipado.
+- La guía de Prydwen se muestra con su permiso, con enlace a la guía completa, y se lee como mucho una vez por semana por agente.
+- "Comparar guías" también en Agentes nuevos, para los agentes que todavía no tienes.
+- Al abrir un agente del escaparate de otro jugador ves tu build al lado de la suya: score, W-Engine, cada disco y las stats. Con "Probar su disco" pasas su disco a Comparar frente al tuyo.
+- El escaparate por UID dice cuándo se leyó y avisa que el juego solo lo actualiza cuando el jugador guarda su vitrina, por eso puede no coincidir con HoYoLAB.
+- Señales: la calculadora de tiradas dice cuántas Policromías ahorras por semana y para qué fecha llegas a la próxima S y a la UP asegurada.
+- Aviso antes de que se reinicien Defensa Shiyu y Asalto Mortal si ese periodo no lo hiciste o vas por debajo del anterior (Ajustes: días de anticipación y hora).
+- Supports y defensivos se califican con perfiles nuevos, "Apoyo" y "Defensa", según el plan de HoYoLAB de cada uno, si es un plan de apoyo o defensa; si el plan es de daño (o no hay plan), con un perfil general. En su score, el "daño estimado" se cambia por las metas de stats.
+- Cada build dice por qué usa su perfil (por su rol, por tus discos o elegido por ti), qué plan de HoYoLAB usó y qué score tendría con los otros perfiles; un toque lo cambia.
+- "Qué cambiar" dice claramente cuándo habla de stats secundarios y solo recomienda los que de verdad le sirven al agente (por ejemplo, ya no le pide crítico a una build de anomalía).
+- Los consejos del plan de HoYoLAB dicen de dónde sale cada stat (por ejemplo, la Recuperación de Energía solo viene del disco 6, del set Jazz oscilante o del W-Engine, nunca de un secundario).
+- Nueva sección "Privacidad y transparencia" en Ajustes: qué hace la app y qué no, cada conexión que hizo (sitio y para qué, nunca la dirección completa ni tus datos) y tus datos (dónde están, cuánto ocupan, exportarlos o borrarlo todo).
+- La barra lateral dice en vivo cuándo la app se está conectando y a dónde.
+- Comparar discos: "¿A quién le sirve más este disco?" lo prueba en todas tus builds y ordena por cuánto sube el score.
+- Escaparate de otro jugador: botón "Volver a leer". Los nombres de W-Engines salen en el idioma de la app.
+- Agentes nuevos abre al instante: el plan de HoYoLAB llega después y se guarda 3 días. La app no redibuja nada mientras está minimizada.
+- Textos de ayuda más grandes y con más contraste.
+- Botón "¿Cómo se calcula?" junto al perfil de cada build: explica cada perfil (Crítico, Anomalía, Apoyo, Defensa), cuánto pesa cada parte del score y qué stats busca ese agente en los discos 4, 5 y 6.
+- "Guía oficial" pasa a llamarse "Plan de HoYoLAB" en toda la app, porque muchas veces es el plan de otro jugador.
+- Los perfiles se llaman Crítico, Anomalía, Apoyo y Defensa en español, y CRIT, Anomaly, Support y Defense en inglés.
+- Nuevo recuadro "¿Qué hay de nuevo?": sale en Inicio la primera vez que abres una versión nueva y siempre está en Ajustes.
+- Agentes y W-Engines recién salidos (como Kafka): mientras los datos del juego no los traen, se califican con sus stats base públicos y un perfil provisional (el promedio de su especialidad), y sus íconos se bajan con los datos del juego. La línea del perfil dice "Provisional" y cambia sola cuando llegan sus datos.
+- "Entendido" en "¿Qué hay de nuevo?" se guarda con tus ajustes: no vuelve a salir hasta la próxima versión.
+- Las imágenes de los agentes vuelven a salir encuadradas en la cabeza en la app de PC: la protección de archivos de la versión empaquetada impedía medirlas; ahora la app usa una tabla medida al compilar y, para imágenes nuevas, una copia que le pasa el propio programa.
+- "Actividad de red" en Ajustes queda cerrada hasta que la abras; "Ver actividad" en la barra lateral la abre.
+- Al sincronizar con el celular, la PC también manda lo de "Hoy" (registro, actividad diaria, raspadito, videoclub y Ridu) para el Inicio del celular.

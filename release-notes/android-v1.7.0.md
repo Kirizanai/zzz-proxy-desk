@@ -1,0 +1,6 @@
+- Builds separa las de la PC, tus capturas y el escaparate por UID, con filtros, orden y tamaños.
+- Actualizar desde la PC: después de escanear el QR una vez, trae tus builds y Señales con un botón.
+- Compartir builds como imagen: elige qué mostrar, usa tu propia imagen y guarda o comparte el PNG.
+- Nuevos Qué farmear, Plan de materiales (sin internet) y Desafíos que llegan de la PC.
+- Botón Limpiar escaparate, y Remielle bien encuadrada en las tarjetas.
+- Al actualizar se conservan tus builds; las viejas del escaparate vuelven al consultar ese UID.

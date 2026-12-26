@@ -1,0 +1,4 @@
+- Las tarjetas de Builds se centran en la cabeza de cada agente, incluidos los que lleguen nuevos.
+- Las caras pequeñas (ficha de la build, Desafíos, Agentes nuevos, Señales) muestran la cabeza, no el cuerpo.
+- Remielle, Pyrois, Evelyn y otros agentes con mucho espacio vacío en su arte ya no se ven pequeños.
+- Herramientas de compilación de Android al día.

@@ -1,0 +1,10 @@
+- Comparar guías: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado en cada build y en Agentes nuevos (la de Prydwen, con su permiso, solo si activas su columna).
+- Perfiles nuevos: Apoyo y Defensa para supports y defensivos, y "Plan HoYoLAB" para los de daño. Cada build dice por qué usa su perfil y qué nota tendría con los otros; "¿Cómo se calcula?" lo explica.
+- Agentes recién salidos (como Kafka) se califican con un perfil provisional, con su imagen, hasta que lleguen sus datos.
+- Avisos antes del reinicio de Defensa Shiyu y Asalto Mortal, y en Señales cuántas Policromías ahorras por semana y para qué fecha llegas a la próxima S.
+- "Privacidad y transparencia" en Ajustes (cada conexión y tus datos) y "¿Qué hay de nuevo?" en Inicio y Ajustes.
+- La PC le pasa al celular lo de "Hoy" y si tiene HoYoLAB conectado (HoYoLAB no deja dos sesiones a la vez, así que el celular avisa antes de conectar el suyo).
+- Los agentes recién salidos (como Kafka) ya tienen su imagen mientras llegan sus datos: se guarda aunque el archivo original sea grande, achicada al tamaño de las imágenes de la app. Antes se quedaba en blanco.
+- Al pasar datos al celular, la PC le dice si tiene HoYoLAB conectado (solo sí o no, nada de la sesión). HoYoLAB no deja dos sesiones a la vez, así que el celular avisa antes de conectar el suyo, que cerraría el de la PC.
+- Si HoYoLAB cierra la sesión, el aviso explica que conectarla en otro dispositivo la cierra aquí.
+- Las imágenes de agentes nuevos que se pasan al celular van en tamaño de miniatura.

@@ -1,0 +1,60 @@
+name: "Fallo / Bug"
+description: "Algo no funciona como debería / Something does not work as it should"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. **Si es un problema de seguridad, no lo pongas aquí**: usa la pestaña Security → Report a vulnerability.
+        Thanks for reporting. **If it is a security problem, do not post it here**: use the Security tab → Report a vulnerability.
+  - type: dropdown
+    id: where
+    attributes:
+      label: "¿Dónde pasa? / Where does it happen?"
+      options:
+        - "PC (Windows), instalador / installer"
+        - "PC (Windows), carpeta portátil / portable folder"
+        - "Android"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Versión / Version"
+      description: "Android: Ajustes → Acerca de. PC: el nombre del archivo que bajaste, o clic derecho en el .exe → Propiedades → Detalles / Android: Settings → About. PC: the name of the file you downloaded, or right-click the .exe → Properties → Details"
+      placeholder: "1.13.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "¿Qué pasó? / What happened?"
+      description: "Incluye el mensaje de error si salió alguno / Include the error message if there was one"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "¿Cómo repetirlo? / How to reproduce it?"
+      placeholder: |
+        1. Abro… / I open…
+        2. Toco… / I tap…
+        3. Sale… / I see…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "¿Qué esperabas que pasara? / What did you expect?"
+  - type: textarea
+    id: shots
+    attributes:
+      label: "Capturas / Screenshots"
+      description: "Arrastra las imágenes aquí / Drag images here"
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Privacidad / Privacy"
+      options:
+        - label: "No puse contraseñas, cookies, códigos ni datos de inicio de sesión (tampoco en las capturas). / I did not include passwords, cookies, codes or sign-in data (not in screenshots either)."
+          required: true

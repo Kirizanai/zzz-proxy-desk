@@ -1,0 +1,3 @@
+- Batería y diarias vuelven a actualizarse después de que la sesión de HoYoLAB se cerró y volviste a conectar o sincronizar; antes se quedaban pidiendo "Conectar HoYoLAB" hasta reiniciar la app.
+- Lo mismo para Señales, el registro diario y los códigos: ya no dejan de leer HoYoLAB tras un momento sin sesión.
+- Si una sincronización automática encuentra la sesión cerrada, la barra izquierda lo muestra en vez de seguir enseñando la batería vieja.

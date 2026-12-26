@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Problema de seguridad / Security problem"
+    url: https://github.com/Kirizanai/zzz-proxy-desk/security/advisories/new
+    about: "Repórtalo en privado, nunca en un Issue público / Report it privately, never in a public issue."
+  - name: "Problemas con el juego o con HoYoLAB / Problems with the game or HoYoLAB"
+    url: https://www.hoyolab.com/
+    about: "Esta app no es oficial: lo del juego o tu cuenta va con HoYoverse / This app is unofficial: game or account issues go to HoYoverse."

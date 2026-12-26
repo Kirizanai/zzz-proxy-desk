@@ -1,0 +1,15 @@
+- HoYoLAB en el celular, sin PC (Ajustes): inicias sesión tú en la página oficial, en una ventana aparte que la app no puede leer. Solo lectura: builds, batería, lo de hoy, Señales y desafíos. Se cierra sola a los 30 días sin abrir la app.
+- Agentes nuevos sin PC: el celular los busca una vez por semana y los califica con un perfil provisional, con su imagen.
+- Nuevo Inicio: batería, canal actual y lo de "Hoy" (registro, actividad diaria, raspadito, videoclub y Ridu), leídos aquí o desde la PC.
+- Comparar guías (plan de HoYoLAB y Prydwen.gg), perfiles Apoyo, Defensa y Plan HoYoLAB, y puedes cambiar el perfil de las builds de la PC.
+- Recordatorios con notificaciones reales (batería llena, reinicio de Defensa Shiyu y Asalto Mortal) y sincronización automática con la PC en la misma Wi-Fi.
+- "Privacidad y transparencia" en Ajustes. HoYoLAB no deja dos sesiones a la vez: si tu PC lo tiene conectado, el celular te avisa antes de conectar el suyo.
+- **HoYoLAB en el celular, sin PC** (Ajustes → HoYoLAB en el celular): inicias sesión tú, en la página oficial de HoYoLAB, en una ventana aparte que no deja tomar capturas ni grabar la pantalla. La app no ve ni guarda tu contraseña, y la sesión queda solo en esa ventana, separada del resto de la app, que no puede leerla.
+- Solo lectura: tus builds, el plan de HoYoLAB, la batería, lo de hoy, si ya reclamaste el registro diario, Señales y desafíos. El celular no reclama recompensas, no canjea códigos y no cambia nada de tu cuenta.
+- La sesión no pasa a un teléfono nuevo ni a las copias de seguridad, se cierra sola a los 30 días sin abrir la app, y "Desconectar" o "Borrar mis datos" la borran al momento. Cada inicio de sesión empieza de cero.
+- Si entras a HoYoLAB con Google, puede que Google no lo permita dentro de la app: usa tu correo y contraseña de HoYoverse. Con PC, traer los datos de la PC sigue igual; si usas las dos, la batería y "Hoy" muestran la lectura más reciente y dicen de dónde vino.
+- HoYoLAB no deja dos sesiones a la vez: si tu PC tiene HoYoLAB conectado, el celular te avisa antes de conectar el suyo (que cerraría el de la PC). Con PC, lo recomendado es conectar HoYoLAB solo en la PC y traer los datos al celular.
+- **Agentes nuevos sin PC**: una vez por semana (o con "Buscar ahora" en Ajustes), el celular busca en los mismos datos públicos que usa la PC los agentes y W-Engines que la app todavía no trae, con sus íconos, y los califica con un perfil provisional. Las imágenes grandes se guardan achicadas.
+- Inicio, Señales y la pantalla de bienvenida ofrecen conectar HoYoLAB aquí o traer los datos de la PC.
+- El perfil que eliges en el celular para una build de la PC ahora se mantiene al reiniciar la app.
+- Más protección: la app ya no se puede inspeccionar desde una computadora por cable, solo confía en los certificados del propio teléfono y no copia nada a un teléfono nuevo.

@@ -1,0 +1,40 @@
+name: Pruebas
+
+# Unit tests on every change and pull request: engine, Signals math, Apoyo profile, codes, notes, challenges,
+# safe input, update check, data from the PC (test/run-all.sh --unit). The window tests need a screen
+# (xvfb) and real screenshots, so they run on the developer's machine (test/run-all.sh).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Dependencies / Dependencias
+        run: |
+          cd engine && npm ci --ignore-scripts
+          cd ../app && npm ci --ignore-scripts
+      - name: Syntax / Sintaxis
+        run: for f in app/src/*.js app/renderer/*.js mobile/src/*.js; do node --check "$f"; done
+      - name: Unit tests / Pruebas unitarias
+        run: test/run-all.sh --unit

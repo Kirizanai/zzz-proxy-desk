@@ -1,0 +1,5 @@
+- Antes de conectar HoYoLAB, un aviso explica qué lee la app, qué hace sola y desde dónde descargarla.
+- En instalaciones nuevas el registro diario automático viene apagado; si actualizas, se queda como lo tenías.
+- Nueva opción en Ajustes → HoYoLAB: cerrar la sesión cada vez que sales de la app.
+- Si cierras la app justo después de cambiar algo, ya no se pierde el cambio.
+- Electron 45.7.0 y herramientas de compilación al día.

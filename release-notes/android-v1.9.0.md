@@ -1,0 +1,5 @@
+- Nuevo perfil "Plan HoYoLAB" para los agentes de daño, con el plan que llega desde la PC: stats principales, secundarios en su orden y metas. Sale en "Con otros perfiles" y solo se usa si lo eliges.
+- Agentes recién salidos: si ya hay plan de HoYoLAB para ellos, su perfil provisional lo sigue.
+- Inicio más ordenado: cada recuadro a lo ancho, sin números cortados, y "¿Qué hay de nuevo?" corto con "Ver más".
+- En las builds que llegan de la PC ya puedes cambiar de perfil en el celular (queda guardado en el celular; la PC no cambia).
+- "¿Cómo se calcula?" tiene una pestaña "Plan HoYoLAB" que explica en qué se diferencia del perfil normal.

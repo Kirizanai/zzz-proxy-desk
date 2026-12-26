@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https only, and only the phone's built-in certificates: a certificate a person installs (as HTTP Toolkit, Charles
+     or a work profile ask for) is not trusted, so the app's traffic, the HoYoLAB session's included, cannot be read
+     by a proxy. The PC transfer is not affected (its own encrypted connection on the local network). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

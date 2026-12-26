@@ -1,0 +1,6 @@
+- El escaparate por UID va aparte de tus builds de HoYoLAB y de capturas: ya no se mezclan ni se reemplazan.
+- Nuevo botón Limpiar escaparate en Builds, y cada tarjeta del escaparate abre su propia ficha.
+- Empareja el celular una vez con el QR y después actualízalo con un botón, en la misma red.
+- La app corrige sola sus accesos directos viejos, así el ícono no queda en blanco al cambiar de carpeta.
+- Una sola copia abierta, y al iniciar en la bandeja usa menos memoria.
+- Remielle se ve completa en las tarjetas de Builds.

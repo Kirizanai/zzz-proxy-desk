@@ -1,0 +1,18 @@
+- "Comparar guías" en el celular: el plan de HoYoLAB (llega desde la PC con "Traer builds de la PC") y la de Prydwen.gg, en las builds y en el Plan de materiales.
+- La guía de Prydwen la lee el celular solo cuando activas su columna, como mucho una vez por semana por agente, y queda guardada en el teléfono.
+- Al abrir un agente del escaparate de otro jugador ves tu build al lado de la suya, disco por disco.
+- El escaparate por UID dice cuándo se leyó y por qué puede no coincidir con HoYoLAB.
+- Señales: Policromías ahorradas por semana y fecha estimada para la próxima S y la UP asegurada (con los datos que llegan de la PC).
+- Sincronización automática: si el celular está emparejado y la PC está encendida en la misma Wi-Fi, al abrir la app se trae solo lo nuevo (se puede apagar en Ajustes).
+- Recordatorios con notificaciones reales, aunque la app esté cerrada: batería llena y Defensa Shiyu / Asalto Mortal antes del reinicio. Se activan en Ajustes; Android pide permiso.
+- Supports y defensivos se califican con los perfiles "Apoyo" y "Defensa", usando el plan de HoYoLAB que llega desde la PC cuando es de apoyo o defensa; cada build dice por qué usa su perfil y su score con los otros.
+- "Privacidad y transparencia" en Ajustes: qué hace la app y qué no, cada conexión que hizo y tus datos (exportar o borrar todo).
+- Las tablas de Comparar guías y de tu build frente a la de otro jugador se ven en columnas, más compactas.
+- "Qué cambiar" dice claramente cuándo habla de stats secundarios y solo recomienda los que de verdad le sirven al agente.
+- Botón "¿Cómo se calcula?" junto al perfil de cada build, con la explicación de cada perfil.
+- "Guía oficial" pasa a llamarse "Plan de HoYoLAB", y las builds que llegan de la PC muestran su score con los otros perfiles.
+- Los perfiles se llaman Crítico, Anomalía, Apoyo y Defensa en español, y CRIT, Anomaly, Support y Defense en inglés.
+- Nuevo recuadro "¿Qué hay de nuevo?" en Inicio y en Ajustes.
+- Agentes recién salidos (como Kafka): se califican con un perfil provisional hasta que lleguen sus datos; los que salgan después llegan desde la PC con sus íconos.
+- "Actividad de red" en Ajustes queda cerrada hasta que la abras.
+- Nuevo Inicio, igual que en la PC, con lo que manda tu PC: canal actual, batería (calculada desde su última lectura), "Hoy" (registro, actividad diaria, raspadito, videoclub y Ridu; lo que un día nuevo reinicia se muestra reiniciado), tu última S, tus mejores builds y los próximos canales. La app abre en Inicio.

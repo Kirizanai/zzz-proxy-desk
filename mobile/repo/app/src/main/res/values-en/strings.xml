@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Read disc in Proxy Desk</string>
+    <string name="pick_title">Pick disc screenshots or take a photo</string>
+    <string name="no_browser">No browser found to open the link.</string>
+</resources>

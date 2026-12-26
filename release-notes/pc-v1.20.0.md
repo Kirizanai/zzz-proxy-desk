@@ -1,0 +1,5 @@
+- Nuevo perfil "Plan HoYoLAB" para los agentes de daño: los stats principales, los secundarios en el orden del plan y sus metas. Sale en "Con otros perfiles" para comparar y solo se usa si lo eliges; tu perfil y tu nota de siempre no cambian. Apoyos y defensivos ya seguían su plan.
+- Agentes recién salidos: si HoYoLAB ya tiene plan para ellos (por ejemplo, desde Agentes nuevos), su perfil provisional sigue ese plan en lugar del promedio de su especialidad; la línea del perfil lo dice.
+- "¿Cómo se calcula?" tiene una pestaña "Plan HoYoLAB" que explica en qué se diferencia del perfil normal: de dónde sale, quién lo arma, cuándo cambia y para qué se usa.
+- "¿Qué hay de nuevo?" en Inicio ahora es corto: lo principal, una línea si te saltaste una versión, y "Ver más" con la lista completa.
+- Los otros perfiles de cada build salen como botones ordenados, sin cortes raros.
