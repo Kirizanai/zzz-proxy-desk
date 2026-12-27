@@ -88,7 +88,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     // "¿Qué hay de nuevo?": on Inicio until "Entendido", always in Ajustes, "Ver todo" lists the whole version.
     await js(`localStorage.removeItem('zzzProxy.newsSeen'); S.view = 'home'; renderRoster(); render()`); await wait(1200);
     const nh = await js(`(() => { const c = document.querySelector('#homeNews .news-card'); return c ? { items: c.querySelectorAll('.news-list li').length, title: c.querySelector('h4').innerText, ver: c.querySelector('.news-head .hint').innerText } : null; })()`);
-    check(nh && nh.items >= 2 && /Qué hay de nuevo/.test(nh.title) && /1\.21\.0/.test(nh.ver), `Inicio shows what is new once (${JSON.stringify(nh)})`);
+    check(nh && nh.items >= 2 && /Qué hay de nuevo/.test(nh.title) && /1\.22\.0/.test(nh.ver), `Inicio shows what is new once (${JSON.stringify(nh)})`);
     check(await js(`/1\\.19\\.0/.test(document.querySelector('#homeNews .news-skipped')?.innerText || '')`), 'a version you skipped is mentioned too');
     check(await js(`document.querySelectorAll('#homeNews li').length <= 2 && document.querySelector('#homeNews').offsetHeight < 330`), 'the card on Inicio is short (two points and "Ver más")');
     await shot('t6-news-home.png', '#homeNews');
@@ -101,7 +101,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     await js(`render()`); await wait(800);
     check(await js(`!document.querySelector('#homeNews .news-card') && S.store.settings.newsSeen === NEWS.pc.version`), '"Entendido" hides it on Inicio for this version');
     await wait(500);
-    check(store.settings.newsSeen === '1.21.0', '"Entendido" is saved in the settings file');
+    check(store.settings.newsSeen === '1.22.0', '"Entendido" is saved in the settings file');
     // It stays hidden after going to another view and back, and after reopening, even without the page's storage.
     await js(`localStorage.removeItem('zzzProxy.newsSeen'); S.view = 'builds'; renderRoster(); render()`); await wait(600);
     await js(`S.view = 'home'; renderRoster(); render()`); await wait(600);
@@ -111,7 +111,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     await js(`S.view = 'settings'; renderRoster(); render()`); await wait(1200);
     check(await js(`!!document.querySelector('.g-general .news-card [data-news-all]') && !document.querySelector('.g-general .news-card [data-news-ok]')`), 'Ajustes always has it');
     await js(`window.__lang = 'en'; render()`); await wait(800);
-    check(/What's new/.test(await js(`document.querySelector('.g-general .news-card h4').innerText`)) && /Brand-new agents/.test(await js(`document.querySelector('.g-general .news-card').innerText`)), 'English shows the English notes');
+    check(/What's new/.test(await js(`document.querySelector('.g-general .news-card h4').innerText`)) && /This is my account/.test(await js(`document.querySelector('.g-general .news-card').innerText`)), 'English shows the English notes');
     await js(`window.__lang = 'es'; render()`); await wait(500);
     // A brand-new agent (Kafka) that the game data does not have yet: provisional entry, real score, said so.
     const any6 = Object.values(store.builds).find((b) => Object.keys(b.input?.discs || {}).length === 6);

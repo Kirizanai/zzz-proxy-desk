@@ -119,7 +119,7 @@ function blItems() {
     const r = b.result; const a = S.agentsById.get(String(b.agentId)) || r?.agent || { name: b.agentId };
     const grade = r?.composite?.rating?.grade || 'INCOMPLETE';
     return { b, id: b.agentId, a, name: r?.agent?.name || a.name || b.agentId, grade, score: grade === 'INCOMPLETE' ? -1 : r.composite.score,
-      src: ['enka', 'hoyolab'].includes(b.source) ? b.source : 'ocr', origin: window.__apk ? 'local' : null, time: Date.parse(b.updatedAt) || 0 };
+      src: ['enka', 'hoyolab', 'uid'].includes(b.source) ? b.source : 'ocr', origin: window.__apk ? 'local' : null, time: Date.parse(b.updatedAt) || 0 };
   });
 }
 /** Builds in the order and with the filters of the Builds tab (filtered = false: every build, same order). */
@@ -142,8 +142,9 @@ function blCard(x, { source = 'local' } = {}) {
     ${(r?.agent?.icon || a.icon) ? `<img class="hb-art" src="${h(img(r?.agent?.icon || a.icon))}" alt="">` : ''}
     ${a.elementIcon ? `<img class="bl-el" src="${h(img(a.elementIcon))}" alt="">` : ''}
     <span class="hb-name">${h(x.name)}</span>
-    <span class="hb-score">${inc ? `<span class="bl-inc">${h(t('grade.incomplete'))}</span>` : `<b>${h(x.score)}</b>${medal(x.grade, 'md')}`}</span>
-    <span class="bl-src">${h(t(`src.${x.src}`))} · ${h(ago(x.b.updatedAt))}</span>
+    <span class="bl-foot"><span class="hb-score">${inc ? `<span class="bl-inc">${h(t('grade.incomplete'))}</span>` : `<b>${h(x.score)}</b>${medal(x.grade, 'md')}`}</span>
+    <span class="bl-src">${h(t(`src.${x.src}`))} · ${h(ago(x.b.updatedAt))}</span></span>
+    ${x.b.inShowcase === false ? `<span class="bl-tag">${h(t('sc.outShort'))}</span>` : ''}
   </button>`;
 }
 function emptyBuildResults() {
@@ -155,16 +156,30 @@ function buildCardGrid(items, source = 'local') {
 function clearShowcaseButton() {
   return `<button type="button" class="btn small ghost" data-showcase-clear>${h(t('uid.clearShowcase'))}</button>`;
 }
+function mineButton(showcase = S.showcase) {
+  if (!showcase) return '';
+  return showcase.mine
+    ? `<button type="button" class="btn small ghost" data-showcase-mine="0">${h(t('uid.notMine'))}</button>`
+    : `<button type="button" class="btn small" data-showcase-mine="1">${h(t('uid.mine'))}</button>`;
+}
 
 function showcaseHTML() {
   const showcase = S.showcase;
   if (!showcase) return '';
   const owner = [showcase.player?.name, `UID ${showcase.uid}`].filter(Boolean).join(' · ');
+  // Your own account: its agents are already in your builds, so the showcase only says so.
+  if (showcase.mine) {
+    return `<section class="bl-showcase mine" aria-labelledby="showcaseTitle">
+    <div class="bl-showcase-heading"><h2 id="showcaseTitle">${h(t('uid.showcaseMine'))}</h2>${mineButton(showcase)}${clearShowcaseButton()}</div>
+    <p class="cap-steps">${h(owner)} · ${h(t('sc.read', ago(showcase.fetchedAt)))}</p>
+    <p class="hint">${h(t(showcase.builds.length ? 'uid.mineNote' : 'uid.emptyShowcase', showcase.builds.length))}</p>
+  </section>`;
+  }
   const cards = readOnlyBuildItems(showcase.builds, 'enka', showcase.fetchedAt);
   return `<section class="bl-showcase" aria-labelledby="showcaseTitle">
-    <div class="bl-showcase-heading"><h2 id="showcaseTitle">${h(t('uid.showcase'))}</h2>${clearShowcaseButton()}</div>
+    <div class="bl-showcase-heading"><h2 id="showcaseTitle">${h(t('uid.showcase'))}</h2>${mineButton(showcase)}${clearShowcaseButton()}</div>
     <p class="cap-steps">${h(owner)}</p>
-    ${cards.length ? buildCardGrid(cards, 'enka') : `<p class="notice">${h(t('uid.emptyShowcase'))}</p>`}
+    ${cards.length ? `<p class="hint">${h(t('uid.mineHint'))}</p>${buildCardGrid(cards, 'enka')}` : `<p class="notice">${h(t('uid.emptyShowcase'))}</p>`}
   </section>`;
 }
 
@@ -194,14 +209,14 @@ function androidBuildGroups() {
     { source: 'local', title: t('xfer.localBuilds'), items: blItems() },
     { source: 'enka', title: t('uid.showcase'),
       note: showcase ? [showcase.player?.name, `UID ${showcase.uid}`].filter(Boolean).join(' · ') : '',
-      items: showcase ? readOnlyBuildItems(showcase.builds, 'enka', showcase.fetchedAt) : [] },
+      items: showcase && !showcase.mine ? readOnlyBuildItems(showcase.builds, 'enka', showcase.fetchedAt) : [] },
   ].filter((group) => group.items.length);
 }
 
 function androidBuildGrid(groups) {
   return groups.map(({ group, list }) => !list.length ? '' :
     `<section class="bl-mobile-section" aria-labelledby="buildGroup-${group.source}">
-      <header><h3 id="buildGroup-${group.source}">${h(group.title)}</h3>${group.source === 'enka' ? clearShowcaseButton() : ''}<span class="hint">${h(t('bl.mobileCount', list.length))}</span></header>
+      <header><h3 id="buildGroup-${group.source}">${h(group.title)}</h3>${group.source === 'enka' ? mineButton() + clearShowcaseButton() : ''}<span class="hint">${h(t('bl.mobileCount', list.length))}</span></header>
       ${group.note ? `<p class="hint">${h(group.note)}</p>` : ''}
       ${buildCardGrid(list, group.source)}
     </section>`).join('');
@@ -250,6 +265,35 @@ async function clearShowcase(button) {
   }
 }
 
+// "Es mi cuenta" / "No es mi cuenta". Taking it back removes the builds that came only from that showcase,
+// so it asks once more on the button itself.
+let mineConfirm = null;
+async function setMine(button) {
+  const sc = S.showcase; if (!sc) return;
+  const on = button.dataset.showcaseMine === '1';
+  if (!on) {
+    const n = [...S.builds.values()].filter((b) => b.source === 'uid').length;
+    if (n && mineConfirm !== button) {
+      mineConfirm = button; button.textContent = t('uid.notMineConfirm', n); button.classList.add('danger');
+      setTimeout(() => { if (mineConfirm === button && button.isConnected) { mineConfirm = null; button.textContent = t('uid.notMine'); button.classList.remove('danger'); } }, 6000);
+      return;
+    }
+  }
+  mineConfirm = null;
+  button.disabled = true;
+  try {
+    const r = await window.zzz.showcaseMine(sc.uid, on);
+    if (r?.showcase) S.showcase = r.showcase;
+    await reloadBuilds();
+    toast(on ? t('uid.mineDone', r?.moved || 0) : t('uid.notMineDone', r?.removed || 0));
+    render();
+  } catch (error) {
+    toast(cleanErr(error), 'err');
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
+}
+
 function renderBuilds() {
   const mobileGroups = window.__apk ? androidBuildGroups() : null;
   const items = mobileGroups ? mobileGroups.flatMap((group) => group.items) : blItems();
@@ -261,6 +305,7 @@ function renderBuilds() {
   }
   S.bl = { q: '', el: [], sp: [], rk: [], src: [], ...(S.bl || {}) };
   const f = S.bl; const p = blPrefs();
+  const nHoyo = [...S.builds.values()].filter((b) => b.source === 'hoyolab').length; // your own, never the PC's on the phone
   const uniq = (fn) => [...new Set(items.map(fn).filter(Boolean))];
   const chipBtn = (grp, v, label, on) => `<button type="button" class="chip bl-chip ${on ? 'on' : ''}" aria-pressed="${on}" data-bl="${grp}" data-v="${h(v)}">${label}</button>`;
   const els = uniq((x) => x.a.element).sort((a2, b2) => elementName(a2).localeCompare(elementName(b2), loc()));
@@ -268,7 +313,7 @@ function renderBuilds() {
   const sps = uniq((x) => x.a.specialty).sort((a2, b2) => roleName(a2).localeCompare(roleName(b2), loc()));
   const rks = RANK_ORDER.filter((g) => items.some((x) => x.grade === g));
   const srcs = mobileGroups ? mobileGroups.map((group) => [group.source, group.title])
-    : ['hoyolab', 'enka', 'ocr'].filter((v) => items.some((x) => x.src === v)).map((v) => [v, t(`src.${v}`)]);
+    : ['hoyolab', 'uid', 'enka', 'ocr'].filter((v) => items.some((x) => x.src === v)).map((v) => [v, t(`src.${v}`)]);
   const group = (label, chips) => `<div class="bl-group" role="group" aria-label="${h(label)}">${mobileGroups ? `<span class="bl-group-label">${h(label)}</span>` : ''}${chips}</div>`;
   const any = f.q || f.el.length || f.sp.length || f.rk.length || f.src.length;
   $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('bl.title'))}</h2><p class="cap-steps" id="blCount"></p></div>
@@ -277,7 +322,8 @@ function renderBuilds() {
     <div class="bl-tools">
       <div class="bl-row"><input type="search" id="blSearch" placeholder="${h(t('bl.search'))}" aria-label="${h(t('bl.search'))}" value="${h(f.q)}">
         <label class="sg-sort"><span>${h(t('sg.sortLabel'))}</span><select id="blSort">${['score', 'name', 'recent'].map((k) => `<option value="${k}" ${p.sort === k ? 'selected' : ''}>${h(t(`bl.sort.${k}`))}</option>`).join('')}</select></label>
-        <button type="button" class="btn small ghost" id="blClear" data-bl-clear ${any ? '' : 'hidden'}>${h(t('bl.clear'))}</button></div>
+        <button type="button" class="btn small ghost" id="blClear" data-bl-clear ${any ? '' : 'hidden'}>${h(t('bl.clear'))}</button>
+        ${nHoyo ? `<button type="button" class="btn small ghost" id="blDelHoyo">${h(t(window.__apk ? 'bl.delHoyoApk' : 'bl.delHoyo', nHoyo))}</button>` : ''}</div>
       <details class="bl-filters" ${(S.blOpen ?? !window.matchMedia('(max-width: 820px)').matches) ? 'open' : ''}><summary>${h(t('bl.filters'))}${any ? ` <span class="cnt">${h(f.el.length + f.sp.length + f.rk.length + f.src.length + (f.q ? 1 : 0))}</span>` : ''}</summary>
       <div class="bl-groups">
         ${els.length > 1 ? group(t('bl.element'), els.map((e) => chipBtn('el', e, `${elIcon(e) ? `<img src="${h(img(elIcon(e)))}" alt="">` : ''}${h(elementName(e))}`, f.el.includes(e))).join('')) : ''}
@@ -286,7 +332,7 @@ function renderBuilds() {
         ${srcs.length > 1 ? group(t('bl.origin'), srcs.map(([v, title]) => chipBtn('src', v, h(title), f.src.includes(v))).join('')) : ''}
       </div></details>
     </div>
-    <div id="blGrid"></div>${!mobileGroups || S.showcase?.builds.length === 0 ? showcaseHTML() : ''}`;
+    <div id="blGrid"></div>${!mobileGroups || S.showcase?.builds.length === 0 || S.showcase?.mine ? showcaseHTML() : ''}`;
   if (!mobileGroups) bindReadOnlyBuilds();
   const grid = () => {
     const target = $('#blGrid');
@@ -315,6 +361,22 @@ function renderBuilds() {
     S.bl[k] = [...set]; renderBuilds();
     $(`[data-bl="${k}"][data-v="${CSS.escape(v)}"]`)?.focus();
   }));
+  // Delete every HoYoLAB build: asks once more on the button itself; Sincronizar brings them back.
+  $('#blDelHoyo')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.sure !== '1') {
+      b.dataset.sure = '1'; b.textContent = t('bl.delHoyoSure', nHoyo); b.classList.add('danger');
+      setTimeout(() => { if (b.isConnected && b.dataset.sure === '1') { b.dataset.sure = ''; b.textContent = t(window.__apk ? 'bl.delHoyoApk' : 'bl.delHoyo', nHoyo); b.classList.remove('danger'); } }, 6000);
+      return;
+    }
+    b.disabled = true;
+    try {
+      const n = await window.zzz.deleteHoyolabBuilds();
+      await reloadBuilds();
+      toast(t('bl.delHoyoDone', n));
+      if (S.builds.size || S.showcase || (window.__apk && S.pcBuilds?.length)) renderBuilds(); else render();
+    } catch (error) { toast(cleanErr(error), 'err'); b.disabled = false; }
+  });
   bindUpd($('#blUpd'));
 }
 /** Previous / next build, in the Builds tab's order (its filters if the agent is in them). */
@@ -459,7 +521,7 @@ const updShown = () => { const u = S.update; return !!(u && u.enabled && u.newer
 function updCard() {
   if (!updShown()) return '';
   const u = S.update, L = u.latest;
-  const notes = (L.notes || []).slice(0, 6);
+  const notes = ((window.__lang === 'en' && L.notesEn?.length ? L.notesEn : L.notes) || []).slice(0, 6);
   return `<section class="gcard upd-card" id="updCard" role="status">
     <div class="upd-head"><span class="upd-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <div><h4>${h(t('upd.title', L.version))}</h4><p class="hint">${h(t('upd.have', u.current || '—'))}${L.publishedAt ? ` · ${h(t('upd.published', ago(L.publishedAt)))}` : ''}</p></div></div>
@@ -505,6 +567,11 @@ function bindUpd(root) {
   root.querySelector('#updNow')?.addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = t('upd.checking');
     try { S.update = await window.zzz.updateCheck(); } finally { onUpdate(); }
+    // A manual check always answers, so "Buscar ahora" never looks like it did nothing.
+    const u = S.update || {};
+    if (u.error) toast(t('upd.stError'), 'err');
+    else if (u.newer && u.latest) toast(t('upd.title', u.latest.version));
+    else toast(t('upd.toastLatest', u.current || '—'));
   });
 }
 /** New status from the app (start, every 6 h, "Buscar ahora", skip): refresh what shows it. */

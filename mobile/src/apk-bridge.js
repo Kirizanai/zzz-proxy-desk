@@ -11,6 +11,7 @@ const G = require('../../app/src/gacha.js');
 const Planner = require('../../app/src/planner.js');
 const agentMaterials = require('./agent-materials.json');
 const UPD = require('../../app/src/update-check.js');
+const WHY = require('../../app/src/why.js');
 const PRY = require('../../app/src/prydwen.js');
 const N = require('../../app/src/notes.js');
 const HP = require('../../app/src/hoyolab-parse.js');
@@ -60,6 +61,7 @@ function loadState() {
   }
   return {
     uid: s.uid || '', showcaseUid: s.showcaseUid || '', showcases: s.showcases || {}, legacyShowcase,
+    myUid: typeof s.myUid === 'string' ? s.myUid : '', // "Es mi cuenta": this UID's showcase builds go into your builds
     builds, pcBuilds, pcPlayer: s.pcPlayer || null, sync: s.sync || null, challenges: s.challenges || {},
     history: s.history || {}, capturesDraft: s.capturesDraft || null,
     shareArt: { ...s.shareArt },
@@ -195,7 +197,7 @@ function summarize(agentId, b = state.builds[agentId], personal = true) {
     const r = engine.evaluate(b.input);
     let battle = null;
     try { battle = { parts: engine.battleParts(b.input), all: engine.statsWith(b.input, { wengine: true, mindscape: true, passives: true, fourPiece: true }) }; } catch { battle = null; }
-    return { agentId, source: b.source, updatedAt: b.updatedAt, result: r, battle, official: null, guide: null, pcGuide: personal ? guideFor(agentId, b.input) : null, history: personal ? (state.history[agentId] || []).filter((row) => row.src !== 'enka' && row.src !== 'hoyolab') : [] };
+    return { agentId, source: b.source, updatedAt: b.updatedAt, inShowcase: b.source === 'uid' ? b.inShowcase !== false : undefined, result: r, battle, official: null, guide: null, pcGuide: personal ? guideFor(agentId, b.input) : null, history: personal ? (state.history[agentId] || []).filter((row) => row.src !== 'enka' && row.src !== 'hoyolab') : [] };
   } catch (e) {
     return { agentId, source: b.source, updatedAt: b.updatedAt, error: String(e.message || e) };
   }
@@ -225,7 +227,7 @@ function buildCards(builds) {
 function showcaseView() {
   const snapshot = state.showcases[state.showcaseUid];
   return snapshot ? {
-    uid: state.showcaseUid, player: snapshot.player, fetchedAt: snapshot.fetchedAt,
+    uid: state.showcaseUid, player: snapshot.player, fetchedAt: snapshot.fetchedAt, mine: !!state.showcaseUid && state.showcaseUid === state.myUid,
     ttl: snapshot.ttl, builds: buildCards(snapshot.builds),
   } : null;
 }
@@ -367,6 +369,27 @@ async function httpGetJSON(url) {
 }
 
 // ------------------------------------------------------------------ UID showcase
+// "Es mi cuenta": same rules as the PC (app/src/main.js mergeMine). One build per agent; a newer change
+// replaces it, a HoYoLAB build read on this phone stays while it is connected, agents that left stay marked.
+function mergeMine(uid) {
+  const snap = state.showcases[uid];
+  if (!snap || !uid || uid !== state.myUid) return 0;
+  let moved = 0;
+  for (const [id, sc] of Object.entries(snap.builds)) {
+    const prev = state.builds[id];
+    if (prev && discKey(prev.input) === discKey(sc.input)) { if (prev.source === 'uid') prev.inShowcase = true; continue; }
+    if (prev?.source === 'hoyolab' && state.hoyo?.connected) continue;
+    const fromHere = prev?.source === 'uid' && prev.uid === uid;
+    if (prev && !fromHere && (Date.parse(prev.updatedAt) || 0) > (Date.parse(sc.updatedAt) || 0)) continue;
+    const input = { ...sc.input };
+    if (prev?.input?.preferredBuildType) input.preferredBuildType = prev.input.preferredBuildType;
+    state.builds[id] = { source: 'uid', uid, input, updatedAt: sc.updatedAt, lastScore: sc.lastScore, lastGrade: sc.lastGrade, inShowcase: true };
+    recordHistory(id, sc.lastScore, sc.lastGrade, 'uid', sc.updatedAt);
+    moved++;
+  }
+  for (const [id, b] of Object.entries(state.builds)) if (b.source === 'uid' && b.uid === uid) b.inShowcase = !!snap.builds[id];
+  return moved;
+}
 let enkaRequest = 0;
 const enkaError = (status) => ([400, 404, 424, 429, 500, 503].includes(status) ? t(`enka.${status}`) : t('enka.status', status));
 async function fetchEnka(uid) {
@@ -403,6 +426,7 @@ async function fetchEnka(uid) {
   state.uid = uid;
   state.showcaseUid = uid;
   state.showcases[uid] = { player: { name: parsed.playerName, level: parsed.playerLevel }, fetchedAt: now, ttl: Number(json.ttl) || 0, builds };
+  mergeMine(uid);
   save();
   return { showcase: showcaseView(), showcaseCount: parsed.showcaseCount, unknownAgentIds: parsed.unknownAgentIds, changes };
 }
@@ -514,7 +538,7 @@ function acceptPcSnapshot(payload) {
     if (!input || !known.has(input.agentId) || next[input.agentId] || item.source === 'enka') continue;
     let result;
     try { result = engine.evaluate(pcInput(input)); } catch { continue; }
-    const source = item.source === 'hoyolab' ? 'hoyolab' : 'ocr';
+    const source = item.source === 'hoyolab' || item.source === 'uid' ? item.source : 'ocr';
     const at = typeof item.updatedAt === 'string' && !Number.isNaN(Date.parse(item.updatedAt)) ? item.updatedAt : now;
     next[input.agentId] = { source, input, updatedAt: at, lastScore: result.composite.score, lastGrade: result.composite.rating.grade };
   }
@@ -1194,6 +1218,19 @@ window.zzz = {
     state.showcaseUid = '';
     save();
   },
+  showcaseMine: async (uid, on) => {
+    await boot();
+    uid = String(uid || '').trim();
+    if (!/^\d{6,12}$/.test(uid)) throw new Error(enkaError(400));
+    let moved = 0, removed = 0;
+    if (on) { state.myUid = uid; moved = mergeMine(uid); }
+    else if (state.myUid === uid) {
+      state.myUid = '';
+      for (const [id, b] of Object.entries(state.builds)) if (b.source === 'uid' && b.uid === uid) { delete state.builds[id]; removed++; }
+    }
+    save();
+    return { showcase: showcaseView(), moved, removed };
+  },
   transferScan: () => transferFromPc(true),
   transferSync: () => transferFromPc(false),
   transferPairing: () => NATIVE?.pcPairing ? nativeCall('pcPairing') : Promise.resolve({ paired: false }),
@@ -1241,6 +1278,22 @@ window.zzz = {
     return summarize(agentId);
   },
   deleteBuild: async (agentId) => { delete state.builds[agentId]; save(); return true; },
+  whyInfo: async (kind, id) => { await boot(); return ['w', 's'].includes(kind) ? WHY.info(loadJSON, kind, id) : null; },
+  whyScore: async (agentId, wEngineId) => {
+    await boot();
+    const own = state.builds[String(agentId)], pc = state.pcBuilds[String(agentId)];
+    const input = own ? own.input : pc ? pcInput(pc.input) : null;
+    if (!input || !/^\d{4,7}$/.test(String(wEngineId)) || !engine.wEngines.some((w) => String(w.id) === String(wEngineId))) return null;
+    try { const r = engine.evaluate({ ...input, wEngineId: String(wEngineId), wEngineRefinement: String(input.wEngineId) === String(wEngineId) ? input.wEngineRefinement : 1 }); return { score: r.composite.score, grade: r.composite.rating.grade }; } catch { return null; }
+  },
+  // The builds this phone read from HoYoLAB itself (the PC's come back with the next sync from the PC).
+  deleteHoyolabBuilds: async () => {
+    await boot();
+    let n = 0;
+    for (const [id, b] of Object.entries(state.builds)) if (b.source === 'hoyolab') { delete state.builds[id]; n++; }
+    save();
+    return n;
+  },
   remindState: async () => (NATIVE?.notifyState ? nativeCall('notifyState') : { enabled: false, canAsk: false }),
   remindAsk: async () => (NATIVE?.notifyAsk ? nativeCall('notifyAsk') : { enabled: false }),
   remindPreview: async () => reminderList(Date.now(), { preview: true }).map((x) => ({ at: x.at, title: x.title })),

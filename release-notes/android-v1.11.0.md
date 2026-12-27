@@ -1,0 +1,6 @@
+- "Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds del celular, uno por agente, y se quedan aunque después los quites del escaparate. Cada build dice cuándo cambió por última vez.
+- "Por qué se recomienda" en Comparar guías: toca un W-Engine o set para ver qué hace y por qué le sirve a ese agente, con la nota que tendría tu build.
+- "Borrar las de HoYoLAB" en Builds limpia las builds de HoYoLAB leídas en el celular; Sincronizar las trae de nuevo.
+- Señales: cada S tiene un borde grueso del color de su pity (verde, amarillo o rojo), sin la línea naranja que lo confundía.
+- "Buscar ahora" siempre responde con un aviso, y el aviso de versión nueva también sale en inglés.
+- Las builds de la PC que vienen de tu escaparate dicen "Tu escaparate" también en el celular. La columna de Prydwen dice que sus datos vienen de su guía pública.

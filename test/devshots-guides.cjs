@@ -66,10 +66,34 @@ module.exports = async ({ app, win, store, saveStore, setPrydwenFetch }) => {
     check(!s.both.some((n) => /Steel Cushion/.test(n)), 'what only one guide lists is not tagged');
     check(await js(`document.querySelectorAll('#gcBox .gc-chips .gc-op').length > 0`), 'stat priorities are chips with operators');
     check(!(await js('window.__ran')), 'nothing from the page runs');
-    check(/Prydwen\.gg/.test(s.foot) && /permiso/.test(s.foot) && /semana/.test(s.foot), 'credit, permission and weekly read are stated');
+    check(/Prydwen\.gg/.test(s.foot) && /pública/.test(s.foot) && !/permiso/.test(s.foot) && /semana/.test(s.foot), 'credit, public source and weekly read are stated, with no permission claim');
     const marks = await js(`[...document.querySelectorAll('#gcBox tbody tr')].map((tr) => tr.children[2]?.querySelectorAll('.ic.ok').length || 0)`);
     check(marks[0] >= 1 && marks[1] >= 1, `equipped W-Engine and 4-piece set are ticked (${marks.join(',')})`);
     await shot('g2-both.png');
+
+    // 2b. "Por qué se recomienda": the picture opens the reasons below it, like a spoiler.
+    const whyText = () => js(`document.querySelector('#gcBox .gc-why')?.innerText || ''`);
+    check(/Toca un W-Engine o un set/.test(await js(`document.querySelector('#gcBox .gc-whyhint')?.innerText || ''`)), 'a line says the items can be tapped');
+    await js(`document.querySelector('#gcBox tbody tr:nth-child(1) td:nth-child(2) [data-gc-why]').click()`); await wait(900);
+    let wt = await whyText();
+    check(/Por qué se recomienda/.test(wt) && /Efecto:/.test(wt) && !/Disponible en español/.test(wt), `W-Engine reasons open with its effect in Spanish (${wt.replace(/\n/g, ' / ').slice(0, 260)})`);
+    check(/Lo recomiendan HoYoLAB y Prydwen/.test(wt), 'says both guides recommend it');
+    check(/Ya lo tienes equipado|Con tu build tendrías/.test(wt), 'says what your build gets with it');
+    check(/W-Engine de|solo se activa en agentes de/.test(wt), 'says whether its type suits the agent');
+    check(await js(`document.querySelector('#gcBox [data-gc-why][aria-expanded="true"]') !== null`), 'the button says it is open');
+    await shot('g2b-why-w.png');
+    await js(`document.querySelector('#gcBox [data-gc-why][aria-expanded="true"]').click()`); await wait(300);
+    check(!(await js(`!!document.querySelector('#gcBox .gc-why')`)), 'a second tap closes it');
+    await js(`document.querySelector('#gcBox tbody tr:nth-child(2) td:nth-child(2) [data-gc-why]').click()`); await wait(900);
+    wt = await whyText();
+    check(/2 piezas:/.test(wt) && /4 piezas:/.test(wt), `set reasons show both bonuses (${wt.replace(/\n/g, ' / ').slice(0, 260)})`);
+    await shot('g2c-why-s.png');
+    await js(`document.querySelector('#gcBox [data-gc-why][aria-expanded="true"]').click()`); await wait(200);
+    await js(`window.__lang = 'en'; render()`); await wait(1200);
+    await js(`document.querySelector('#gcBox tbody tr:nth-child(1) td:nth-child(2) [data-gc-why]').click()`); await wait(900);
+    wt = await whyText();
+    check(/Why it's recommended/.test(wt) && /Effect:/.test(wt) && /CRIT Rate/.test(wt), `English shows the game's text (${wt.replace(/\n/g, ' / ').slice(0, 200)})`);
+    await js(`window.__lang = 'es'; render()`); await wait(1200);
 
     // 3. Opening the agent again reads nothing (kept for a week).
     await open('1601');

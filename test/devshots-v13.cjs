@@ -89,10 +89,12 @@ module.exports = async ({ app, win, ipcMain, store, checkUpdates, setUpdateFetch
     await js(`document.querySelector('#updNow').click()`); await wait(800);
     check('failed check: says so, keeps the last answer', /No se pudo revisar/.test(await js(`document.querySelector('#updLine').textContent`)) || /ya salió la/.test(await js(`document.querySelector('#updLine').textContent`)));
     check('failed check: error recorded', store.updates.error === 'network');
+    check('failed check: a toast says so', /No se pudo revisar/.test(await js(`[...document.querySelectorAll('#toasts .toast')].map((x) => x.textContent).join(' | ')`)));
 
     mode = 'same';
     await js(`document.querySelector('#updNow').click()`); await wait(800);
     check('up to date: "Tienes la última versión"', /Tienes la última versión/.test(await js(`document.querySelector('#updLine').textContent`)), await js(`document.querySelector('#updLine').textContent`));
+    check('up to date: a toast says so', /Ya tienes la última versión/.test(await js(`[...document.querySelectorAll('#toasts .toast')].map((x) => x.textContent).join(' | ')`)), await js(`[...document.querySelectorAll('#toasts .toast')].map((x) => x.textContent).join(' | ')`));
     await shot('u3-settings-latest.png');
     await js(`S.view = 'home'; render()`); await wait(400);
     check('up to date: no card', await js(`!document.querySelector('#updCard')`));

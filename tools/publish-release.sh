@@ -22,12 +22,19 @@ fi
 # them in their new version notice (app/src/update-check.js reads the "### Novedades" list).
 whatsnew="release-notes/$tag.md"
 [ -s "$whatsnew" ] || echo "::warning::No $whatsnew: the release will have no Novedades list."
+# The same in English (release-notes/<tag>.en.md): the apps show it when they are in English.
+whatsnew_en="release-notes/$tag.en.md"
 
 notes=$(mktemp)
 {
   if [ -s "$whatsnew" ]; then
     echo '### Novedades'
     grep -m 6 -E '^[-*] ' "$whatsnew" || true
+    echo
+  fi
+  if [ -s "$whatsnew_en" ]; then
+    echo "### What's new"
+    grep -m 6 -E '^[-*] ' "$whatsnew_en" || true
     echo
   fi
   git log -1 --format=%s "$GITHUB_SHA"

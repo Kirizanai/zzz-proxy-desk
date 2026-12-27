@@ -1,7 +1,7 @@
 'use strict';
 /**
- * Prydwen.gg build guides, shown next to the official HoYoLAB guide in "Comparar guías" (with Prydwen's
- * permission, December 2026). What the app reads, and how often, is what was agreed with them:
+ * Prydwen.gg build guides, shown next to the official HoYoLAB guide in "Comparar guías", with credit and a
+ * link. What the app reads, and how often, is what was proposed to Prydwen in December 2026:
  *   - only two public pages: the agents list (to find each agent's page) and one agent's page;
  *   - an agent's page only when the person has the Prydwen column on and opens that agent;
  *   - each page at most once a week, never their API, 10 s between requests (their robots.txt);

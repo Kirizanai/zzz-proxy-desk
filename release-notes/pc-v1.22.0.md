@@ -1,0 +1,6 @@
+- "Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds, uno por agente, y se quedan aunque después los quites del escaparate. Cada build dice cuándo cambió por última vez.
+- "Por qué se recomienda" en Comparar guías: toca un W-Engine o set para ver qué hace y por qué le sirve a ese agente, con la nota que tendría tu build.
+- "Borrar las de HoYoLAB" en Builds limpia todas las builds de HoYoLAB de una vez; Sincronizar las trae de nuevo.
+- Señales: cada S tiene un borde grueso del color de su pity (verde, amarillo o rojo), sin la línea naranja que lo confundía.
+- "Buscar ahora" siempre responde con un aviso, y el aviso de versión nueva también sale en inglés.
+- Electron actualizado a 45.8.2, con arreglos de seguridad. La columna de Prydwen dice que sus datos vienen de su guía pública.

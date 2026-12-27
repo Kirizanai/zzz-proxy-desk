@@ -58,6 +58,11 @@ app.whenReady().then(async () => {
     check('equipped W-Engine and 4-piece set ticked for this build', await js(`[...document.querySelectorAll('#gcBox tbody tr:nth-child(1) li, #gcBox tbody tr:nth-child(2) li')].map((li) => !!li.querySelector('.ic.ok')).join()`) === 'true,false,true', await js(`[...document.querySelectorAll('#gcBox tbody tr:nth-child(1) li, #gcBox tbody tr:nth-child(2) li')].map((li) => !!li.querySelector('.ic.ok')).join()`));
     check('guide text is shown as text', !(await js(`!!document.querySelector('#gcBox img[src="x"]')`)) && !(await js(`!!window.__pwned`)));
     check('nothing read from Prydwen yet', (await reads()).length === 0);
+    await js(`document.querySelector('#gcBox [data-gc-why]').click()`); await wait(1200);
+    const why = await js(`document.querySelector('#gcBox .gc-why')?.innerText || ''`);
+    check('phone: tapping a W-Engine shows why it is recommended', /Por qué se recomienda/.test(why) && /Efecto:/.test(why) && /W-Engine de|solo se activa/.test(why), why.replace(/\n/g, ' / ').slice(0, 220));
+    await shot('g-why-phone.png');
+    await js(`document.querySelector('#gcBox [data-gc-why][aria-expanded="true"]').click()`); await wait(200);
     await shot('g1-official.png');
 
     // 3) Ticking Prydwen reads the list, then the agent's page, 10 s apart, and shows both columns.

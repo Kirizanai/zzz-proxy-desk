@@ -24,11 +24,16 @@ eq(U.parseNotes('PC 1.16.0\n\n### SHA-256\n```\nabc  f.zip\n```'), [], 'no Noved
 eq(U.parseNotes(`### What's new\n${Array.from({ length: 9 }, (_, i) => `- line ${i}`).join('\n')}`).length, 6, 'English heading works, at most 6 lines');
 eq(U.parseNotes(`### Novedades\n- ${'x'.repeat(400)}`)[0].length, 160, 'long line cut');
 eq(U.parseNotes(null), [], 'no body');
+const both = '### Novedades\n- Hola\n- Otra\n\n### What\'s new\n- Hello\n- Another\n\nPC 1.22.0';
+eq(U.parseNotes(both), ['Hola', 'Otra'], 'Spanish list when both are there');
+eq(U.parseNotes(both, 'en'), ['Hello', 'Another'], 'English list when asked for');
+eq(U.parseNotes('### Novedades\n- Hola', 'en'), [], 'no English list -> none (the app falls back to Spanish)');
+eq(U.pickLatest([{ tag_name: 'pc-v9.0.0', body: both }], 'pc').notesEn, ['Hello', 'Another'], 'pickLatest keeps both lists');
 
 const rel = (tag, extra = {}) => ({ tag_name: tag, draft: false, prerelease: false, body: `### Novedades\n- ${tag}`, published_at: '2026-12-08T22:36:49Z', html_url: 'https://evil.example/', ...extra });
 const list = [rel('android-v1.5.1'), rel('pc-v1.15.2'), rel('pc-v1.16.0'), rel('pc-v1.17.0', { draft: true }), rel('pc-v1.18.0', { prerelease: true }), rel('pc-v9.9.9-rc1'), rel('pc-v1.9.0'), { tag_name: 5 }, null];
 const pc = U.pickLatest(list, 'pc');
-eq(pc, { version: '1.16.0', tag: 'pc-v1.16.0', url: `https://github.com/${U.REPO}/releases/tag/pc-v1.16.0`, notes: ['pc-v1.16.0'], publishedAt: '2026-12-08T22:36:49Z' }, 'pc: newest published, link built from the tag');
+eq(pc, { version: '1.16.0', tag: 'pc-v1.16.0', url: `https://github.com/${U.REPO}/releases/tag/pc-v1.16.0`, notes: ['pc-v1.16.0'], notesEn: [], publishedAt: '2026-12-08T22:36:49Z' }, 'pc: newest published, link built from the tag');
 eq(U.pickLatest(list, 'android').version, '1.5.1', 'android picks its own kind');
 eq(U.pickLatest([rel('pc-v1.0.0')], 'android'), null, 'none of that kind');
 eq(U.pickLatest({ message: 'API rate limit exceeded' }, 'pc'), null, 'error answer from GitHub');

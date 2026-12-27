@@ -732,9 +732,10 @@ input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
   .drop-hint { display: none !important; }
   .cap-head { flex-direction: column; align-items: stretch; gap: 12px; }
   .cap-head h2 { font-size: 30px; }
-  .cols, .guide-grid, .dl-grid, .cap-grid, .cmp-grid, .ch-grid, .plan-wrap { grid-template-columns: 1fr; }
+  .cols, .guide-grid, .dl-grid, .cap-grid, .cmp-grid, .ch-grid, .plan-wrap { grid-template-columns: minmax(0, 1fr); }
+  .cols > * { min-width: 0; }
   .cap-config { grid-template-columns: 1fr 1fr; }
-  .disc-grid, .discs { grid-template-columns: 1fr 1fr; }
+  .disc-grid, .discs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dl-batt { grid-row: auto; }
   .batt-num { font-size: 84px; }
   .plan-list { max-height: 240px; }
@@ -830,11 +831,10 @@ input[type=radio] { accent-color: var(--neon); width: 16px; height: 16px; }
 .sgt.lo { --tone: var(--ok); }
 .sgt.mid { --tone: var(--gold); }
 .sgt.hi { --tone: var(--bad); }
-.sgt-in { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #101014; cursor: default; overflow: hidden; box-shadow: inset 0 0 0 2px var(--tone); }
+.sgt-in { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #101014; cursor: default; overflow: hidden; box-shadow: inset 0 0 0 4px var(--tone); }
 button.sgt-in { cursor: pointer; }
 button.sgt-in:hover, button.sgt-in:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
-.sgt-in::after { content: ''; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--gold); }
-.sgt-face { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: cover; object-position: 50% 20%; }
+.sgt-face { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; object-position: 50% 20%; }
 .sgt-face.fallback { object-position: 50% 6%; transform: scale(1.35); transform-origin: 50% 0; }
 .sgt-face.wengine, .sgt-face.bangboo { object-fit: contain; padding: 6px; }
 .sgt-pity { position: absolute; left: 0; top: 0; min-width: 26px; padding: 1px 5px 2px; font: 800 15px/1.1 var(--display); text-align: center; color: var(--neon-ink); background: var(--tone); }
@@ -1400,3 +1400,19 @@ button.prof-pill:disabled { opacity: .6; }
   .hl-name { overflow-wrap: normal; word-break: keep-all; font-size: 30px; }
   .hb-name { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 2px; }
 }
+
+/* "Por qué se recomienda": each W-Engine and set in Comparar guías opens its reasons below, like a spoiler. */
+.gc-whybtn { grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; align-items: center; gap: inherit; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.gc-whybtn:hover .gc-name, .gc-whybtn[aria-expanded="true"] .gc-name { text-decoration: underline; text-decoration-color: var(--neon); text-underline-offset: 3px; }
+.gc-whybtn:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.gc-why { grid-column: 1 / -1; margin: 4px 0 6px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .04); border-left: 3px solid var(--neon); font-size: 13px; line-height: 1.45; }
+.gc-why .why-title { display: block; margin-bottom: 4px; font: 700 13px/1.2 var(--display); }
+.why-list { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+.gc-whyhint { margin: 0 0 6px; }
+
+/* Builds cards: the score and the origin share the bottom row, so a long origin wraps instead of covering the score. */
+.bl-foot { position: absolute; z-index: 1; left: 16px; right: 12px; bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.bl-foot .hb-score { position: static; flex: none; }
+.bl-foot .bl-src { position: static; min-width: 0; padding-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* "fuera del escaparate": a tag at the top right of the card, away from the name and the score. */
+.bl-tag { position: absolute; z-index: 1; top: 12px; right: 12px; max-width: calc(100% - 60px); padding: 3px 8px; font: 700 11px/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; color: #fff; background: rgba(0, 0, 0, .72); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

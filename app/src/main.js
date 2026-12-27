@@ -11,6 +11,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { createEngine } = require('./engine.cjs');
+const WHY = require('./why.js');
 const ocr = require('./ocr');
 const P = require('./ocr-parse');
 const hoyo = require('./hoyolab');
@@ -70,6 +71,7 @@ const defaults = {
   builds: {}, // Personal builds by agent ID.
   showcases: {}, // Enka snapshots by UID.
   showcaseUid: '',
+  myUid: '', // "Es mi cuenta": this UID's showcase builds go into your builds.
   legacyShowcase: null, // Older Enka builds have no reliable UID.
   capture: { clipboard: true, folder: true, folderPath: '', hotkey: 'Ctrl+Alt+Z', hotkeyEnabled: true },
   history: {}, // agentId -> [{ t, score, grade, src }]
@@ -214,10 +216,12 @@ function applySupportGuides(ids) {
     try { const plan = supportGuideOf(g); engine.setRoleGuide(id, plan); engine.setPlan?.(id, plan); } catch (e) { console.error('plan', id, e.message); }
   }
 }
+let dataLoad = null; // reads game data (updated or bundled), for "Por qué se recomienda"
 let engineGen = 0; // bumps when game data reloads (invalidates the agent plans)
 async function initEngine() {
   const dirs = [cacheDir(), DATA];
   const loader = updater.makeLoader(dirs);
+  dataLoad = loader;
   engine = await createEngine(loader, { extraEquipmentIds: updater.equipmentIds(dirs) });
   engineGen++;
   applySupportGuides();
@@ -252,7 +256,7 @@ function summarize(agentId, b = store.builds[agentId], personal = true) {
       const wLevel = Number(hm.weapon?.level) || null; // no W-Engine, or HoYoLAB did not say its level
       official = { stats: hm.panel, at: hm.panelAt || store.hoyolab?.lastSync || null, level, core, wLevel, full: level >= 60 && core >= 7 && (wLevel == null || wLevel >= 60) };
     }
-    return { agentId, source: b.source, updatedAt: b.updatedAt, result: r, battle, official, guide: personal ? store.guides?.[agentId] || null : null, history: personal ? store.history?.[agentId] || [] : [] };
+    return { agentId, source: b.source, updatedAt: b.updatedAt, inShowcase: b.source === 'uid' ? b.inShowcase !== false : undefined, result: r, battle, official, guide: personal ? store.guides?.[agentId] || null : null, history: personal ? store.history?.[agentId] || [] : [] };
   } catch (e) {
     return { agentId, source: b.source, updatedAt: b.updatedAt, error: String(e.message || e) };
   }
@@ -289,12 +293,52 @@ function showcaseView(uid = store.showcaseUid) {
   const snapshot = store.showcases[uid];
   if (!snapshot) return null;
   return {
-    uid, player: snapshot.player, fetchedAt: snapshot.fetchedAt, ttl: snapshot.ttl,
+    uid, player: snapshot.player, fetchedAt: snapshot.fetchedAt, ttl: snapshot.ttl, mine: !!uid && uid === store.myUid,
     builds: Object.entries(snapshot.builds).map(([agentId, b]) => ({
       agentId, name: engine.agents.find((a) => a.id === agentId)?.name || agentId,
       score: b.lastScore, grade: b.lastGrade,
     })),
   };
+}
+
+/**
+ * "Es mi cuenta": the showcase builds of your own UID become your builds, one per agent. An agent that is
+ * already there is replaced only by a newer change (a HoYoLAB build stays while HoYoLAB is connected: it reads
+ * the live game, the showcase only what you last saved). Agents that left the showcase stay, marked as such.
+ */
+function mergeMine(uid) {
+  const snap = store.showcases[uid];
+  if (!snap || !uid || uid !== store.myUid) return 0;
+  let moved = 0;
+  for (const [id, sc] of Object.entries(snap.builds)) {
+    const prev = store.builds[id];
+    if (prev && discKey(prev.input) === discKey(sc.input)) { if (prev.source === 'uid') prev.inShowcase = true; continue; }
+    if (prev?.source === 'hoyolab' && store.hoyolab?.connected) continue;
+    const fromHere = prev?.source === 'uid' && prev.uid === uid; // untouched since this showcase put it there
+    if (prev && !fromHere && (Date.parse(prev.updatedAt) || 0) > (Date.parse(sc.updatedAt) || 0)) continue;
+    const input = { ...sc.input };
+    if (prev?.input?.preferredBuildType) input.preferredBuildType = prev.input.preferredBuildType;
+    store.builds[id] = { source: 'uid', uid, input, updatedAt: sc.updatedAt, lastScore: sc.lastScore, lastGrade: sc.lastGrade, inShowcase: true };
+    recordHistory(id, sc.lastScore, sc.lastGrade, 'uid', sc.updatedAt);
+    moved++;
+  }
+  for (const [id, b] of Object.entries(store.builds)) if (b.source === 'uid' && b.uid === uid) b.inShowcase = !!snap.builds[id];
+  return moved;
+}
+function setMine(uid, on) {
+  uid = String(uid || '').trim();
+  if (!/^\d{6,12}$/.test(uid)) throw new Error(enkaError(400));
+  let moved = 0, removed = 0;
+  if (on) {
+    store.myUid = uid;
+    moved = mergeMine(uid);
+  } else if (store.myUid === uid) {
+    store.myUid = '';
+    // Only what came from this showcase and was never replaced by HoYoLAB, a screenshot or an edit.
+    for (const [id, b] of Object.entries(store.builds)) if (b.source === 'uid' && b.uid === uid) { delete store.builds[id]; removed++; }
+  }
+  saveStore();
+  return { showcase: showcaseView(), moved, removed };
 }
 
 let enkaRequest = 0;
@@ -348,6 +392,7 @@ async function fetchEnka(uid, { silent = false } = {}) {
     ...store.showcases,
     [uid]: { builds, player: { name: parsed.playerName, level: parsed.playerLevel }, fetchedAt: now, ttl: Number(json.ttl) || 0 },
   };
+  mergeMine(uid);
   saveStore();
 
   if (silent) notifyChanges(changes);
@@ -1525,6 +1570,7 @@ function registerIpc() {
     return r;
   });
   ipcMain.handle('showcase:clear', () => clearShowcase());
+  ipcMain.handle('showcase:mine', async (_e, { uid, on }) => setMine(uid, !!on));
   ipcMain.handle('showcase:build', async (_e, { uid, agentId }) => {
     if (!/^\d{6,12}$/.test(uid) || !/^\d+$/.test(agentId)) return null;
     const build = store.showcases[uid]?.builds[agentId];
@@ -1547,6 +1593,20 @@ function registerIpc() {
     return summarize(agentId);
   });
   ipcMain.handle('build:delete', async (_e, agentId) => { delete store.builds[agentId]; saveStore(); return true; });
+  // Every build read from HoYoLAB, at once (a clean list). The next sync, by hand or a rescan, brings them back.
+  // "Por qué se recomienda": what a W-Engine or set does, and the score your build would get with that W-Engine.
+  ipcMain.handle('why:info', async (_e, { kind, id }) => (dataLoad && ['w', 's'].includes(kind) ? WHY.info(dataLoad, kind, id) : null));
+  ipcMain.handle('why:score', async (_e, { agentId, wEngineId }) => {
+    const b = store.builds[String(agentId)];
+    if (!b || !/^\d{4,7}$/.test(String(wEngineId)) || !engine.wEngines.some((w) => String(w.id) === String(wEngineId))) return null;
+    try { const r = engine.evaluate({ ...b.input, wEngineId: String(wEngineId), wEngineRefinement: String(b.input.wEngineId) === String(wEngineId) ? b.input.wEngineRefinement : 1 }); return { score: r.composite.score, grade: r.composite.rating.grade }; } catch { return null; }
+  });
+  ipcMain.handle('builds:deleteHoyolab', async () => {
+    let n = 0;
+    for (const [id, b] of Object.entries(store.builds)) if (b.source === 'hoyolab') { delete store.builds[id]; n++; }
+    saveStore();
+    return n;
+  });
   ipcMain.handle('settings:set', async (_e, patch) => {
     if (patch.uid !== undefined) store.uid = String(patch.uid).trim();
     if (patch.autoRefresh) store.autoRefresh = { ...store.autoRefresh, ...patch.autoRefresh };

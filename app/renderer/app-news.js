@@ -3,8 +3,24 @@
 // Loaded before app-settings.js, whose last line starts the app (the first render uses these functions).
 const NEWS = {
   pc: {
-    version: '1.21.0',
+    version: '1.22.0',
     summary: [
+      ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds y se quedan aunque después los quites del escaparate.', '"This is my account" on the UID showcase: its agents move into your builds and stay even if you take them off the showcase later.'],
+      ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace y por qué le sirve a ese agente.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent.'],
+    ],
+    all: [
+      ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace (resumido en español), si su tipo, elemento y stats le sirven a ese agente, si su efecto pide algo que tu build no cumple, qué guías lo recomiendan y qué nota tendría tu build con ese W-Engine.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does, whether its type, element and stats suit that agent, whether its effect needs something your build lacks, which guides recommend it and the score your build would get with that W-Engine.'],
+      ['"Borrar las de HoYoLAB" en Builds borra todas las builds de HoYoLAB de una vez (con un segundo toque para confirmar). Vuelven al darle a Sincronizar o en el próximo re-escaneo.', '"Delete the HoYoLAB ones" in Builds deletes every HoYoLAB build at once (tap again to confirm). They come back with Sync or the next rescan.'],
+      ['El aviso de versión nueva sale en inglés si usas la app en inglés.', 'The new version notice is in English when the app is in English.'],
+      ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds, uno por agente. Cada vez que lo vuelves a leer se actualizan los que cambiaron, así que puedes ir rotando agentes en el escaparate del juego y la app los va juntando.', '"This is my account" on the UID showcase: its agents move into your builds, one per agent. Each new read updates the ones that changed, so you can rotate agents through the in-game showcase and the app keeps collecting them.'],
+      ['Si el agente ya estaba en tus builds, gana la versión más reciente. Una build de HoYoLAB se queda mientras HoYoLAB esté conectado, porque lee el juego en vivo.', 'If the agent was already in your builds, the newest version wins. A HoYoLAB build stays while HoYoLAB is connected, because it reads the live game.'],
+      ['Los agentes que quites del escaparate se quedan con su última versión y la marca "fuera del escaparate". Cada build dice cuándo cambió por última vez. "No es mi cuenta" quita solo las builds que vinieron de ese escaparate.', 'Agents you take off the showcase stay with their last version, marked "off the showcase". Each build says when it last changed. "Not my account" removes only the builds that came from that showcase.'],
+      ['Señales: el borde de cada S es más grueso y del color de su pity (verde pronto, amarillo normal, rojo tarde). Se quitó la línea naranja fija de abajo, que se confundía con el amarillo.', 'Signals: the border of each S is thicker and in the colour of its pity (green early, yellow normal, red late). The fixed orange line at the bottom, easy to mistake for yellow, is gone.'],
+      ['"Buscar ahora" (Ajustes → Versión de la app) siempre responde con un aviso: si ya tienes la última versión, si hay una nueva o si no se pudo revisar.', '"Check now" (Settings → App version) always answers with a notice: you already have the latest version, there is a new one, or it could not check.'],
+      ['La columna de Prydwen dice que sus datos vienen de su guía pública, con enlace a la guía completa.', 'The Prydwen column says its data comes from their public guide, with a link to the full guide.'],
+      ['Electron actualizado a 45.8.2, con arreglos de seguridad.', 'Electron updated to 45.8.2, with security fixes.'],
+    ],
+    previous: [{ version: '1.21.0', summary: [
       ['Los agentes recién salidos (como Kafka) ya tienen su imagen mientras llegan sus datos.', 'Brand-new agents (like Kafka) now have their picture while their data arrives.'],
       ['El celular ahora puede conectar HoYoLAB por su cuenta, para quien no tiene PC. HoYoLAB no deja dos sesiones a la vez: si usas la PC, conecta solo aquí y pasa los datos al celular.', 'The phone can now connect HoYoLAB by itself, for people without a PC. HoYoLAB does not allow two sessions at once: if you use the PC, connect only here and pass the data to the phone.'],
     ],
@@ -12,8 +28,7 @@ const NEWS = {
       ['Las imágenes de los agentes recién salidos se guardan aunque el archivo original sea grande (se achican al tamaño de las de la app). Antes se quedaban en blanco.', 'Pictures of brand-new agents are kept even when the original file is big (shrunk to the size of the app\'s own). Before, they stayed blank.'],
       ['Al pasar datos al celular, la PC le dice si tiene HoYoLAB conectado (solo sí o no, nada de la sesión), para que el celular avise antes de conectar el suyo y cerrar el de la PC.', 'When passing data to the phone, the PC tells it whether HoYoLAB is connected here (yes or no only, nothing of the session), so the phone warns before connecting its own and closing the PC\'s.'],
       ['Si HoYoLAB cierra la sesión, el aviso explica que conectarla en otro dispositivo la cierra aquí.', 'If HoYoLAB closes the session, the notice explains that connecting it on another device closes it here.'],
-    ],
-    previous: [{ version: '1.20.0', summary: [
+    ] }, { version: '1.20.0', summary: [
       ['Nuevo perfil "Plan HoYoLAB": en cada build ves también qué nota tendría según el plan de HoYoLAB de ese agente, y lo puedes elegir.', 'New "HoYoLAB plan" profile: each build also shows the score it would get by that agent\'s HoYoLAB plan, and you can pick it.'],
       ['Los agentes recién salidos siguen su plan de HoYoLAB (si ya existe) mientras los datos del juego no los traen.', 'Brand-new agents follow their HoYoLAB plan (when there is one) until the game data has them.'],
     
@@ -38,7 +53,7 @@ const NEWS = {
       ['"Comparar guías" en cada build: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado (W-Engines, sets, stats principales, secundarios y metas), con los íconos de cada W-Engine y set.', '"Compare guides" on every build: the HoYoLAB plan and the Prydwen.gg guide side by side (W-Engines, sets, main stats, substats and targets), with each W-Engine and set icon.'],
       ['Con las casillas eliges qué guías ver. La de Prydwen viene apagada y solo se lee cuando la activas; la primera vez cuenta los segundos que faltan.', 'Tick boxes choose which guides to show. Prydwen starts off and is only read when you turn it on; the first time it counts down the seconds left.'],
       ['Lo que recomiendan las dos queda resaltado, y la ✓ marca lo que ya tienes equipado.', 'What both recommend is highlighted, and ✓ marks what you already have equipped.'],
-      ['La guía de Prydwen se muestra con su permiso, con enlace a la guía completa, y se lee como mucho una vez por semana por agente.', 'The Prydwen guide is shown with their permission, links to the full guide, and is read at most once a week per agent.'],
+      ['La guía de Prydwen se lee de su página pública, con crédito y enlace a la guía completa, como mucho una vez por semana por agente.', 'The Prydwen guide is read from their public page, with credit and a link to the full guide, at most once a week per agent.'],
       ['"Comparar guías" también en Agentes nuevos, para los agentes que todavía no tienes.', '"Compare guides" in New agents too, for agents you do not have yet.'],
       ['Al abrir un agente del escaparate de otro jugador ves tu build al lado de la suya: score, W-Engine, cada disco y las stats. Con "Probar su disco" pasas su disco a Comparar frente al tuyo.', 'Opening an agent from another player\'s showcase shows your build next to theirs: score, W-Engine, each disc and the stats. "Try their disc" sends it to Compare against yours.'],
       ['El escaparate por UID dice cuándo se leyó y avisa que el juego solo lo actualiza cuando el jugador guarda su vitrina, por eso puede no coincidir con HoYoLAB.', 'The UID showcase says when it was read and warns that the game only updates it when the player saves their showcase, so it may not match HoYoLAB.'],
@@ -62,8 +77,24 @@ const NEWS = {
     ] }],
   },
   android: {
-    version: '1.10.0',
+    version: '1.11.0',
     summary: [
+      ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds y se quedan aunque después los quites del escaparate.', '"This is my account" on the UID showcase: its agents move into your builds and stay even if you take them off the showcase later.'],
+      ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace y por qué le sirve a ese agente.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent.'],
+    ],
+    all: [
+      ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace (resumido en español), si su tipo, elemento y stats le sirven a ese agente, si su efecto pide algo que tu build no cumple, qué guías lo recomiendan y qué nota tendría tu build con ese W-Engine.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does, whether its type, element and stats suit that agent, whether its effect needs something your build lacks, which guides recommend it and the score your build would get with that W-Engine.'],
+      ['"Borrar las de HoYoLAB" en Builds borra las builds de HoYoLAB leídas en el celular (con un segundo toque para confirmar). Vuelven al darle a Sincronizar.', '"Delete the HoYoLAB ones" in Builds deletes the HoYoLAB builds read on the phone (tap again to confirm). They come back with Sync.'],
+      ['El aviso de versión nueva sale en inglés si usas la app en inglés.', 'The new version notice is in English when the app is in English.'],
+      ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds del celular, uno por agente. Cada vez que lo vuelves a leer se actualizan los que cambiaron, así que puedes ir rotando agentes en el escaparate del juego y la app los va juntando.', '"This is my account" on the UID showcase: its agents move into the phone\'s builds, one per agent. Each new read updates the ones that changed, so you can rotate agents through the in-game showcase and the app keeps collecting them.'],
+      ['Si el agente ya estaba en tus builds, gana la versión más reciente. Una build de HoYoLAB leída en el celular se queda mientras esté conectado, porque lee el juego en vivo.', 'If the agent was already in your builds, the newest version wins. A HoYoLAB build read on the phone stays while it is connected, because it reads the live game.'],
+      ['Los agentes que quites del escaparate se quedan con su última versión y la marca "fuera del escaparate". Cada build dice cuándo cambió por última vez. "No es mi cuenta" quita solo las builds que vinieron de ese escaparate.', 'Agents you take off the showcase stay with their last version, marked "off the showcase". Each build says when it last changed. "Not my account" removes only the builds that came from that showcase.'],
+      ['Las builds de la PC que vienen de tu escaparate dicen "Tu escaparate" también en el celular.', 'PC builds that came from your showcase say "Your showcase" on the phone too.'],
+      ['Señales: el borde de cada S es más grueso y del color de su pity (verde pronto, amarillo normal, rojo tarde). Se quitó la línea naranja fija de abajo, que se confundía con el amarillo.', 'Signals: the border of each S is thicker and in the colour of its pity (green early, yellow normal, red late). The fixed orange line at the bottom, easy to mistake for yellow, is gone.'],
+      ['"Buscar ahora" (Ajustes → Versión de la app) siempre responde con un aviso: si ya tienes la última versión, si hay una nueva o si no se pudo revisar.', '"Check now" (Settings → App version) always answers with a notice: you already have the latest version, there is a new one, or it could not check.'],
+      ['La columna de Prydwen dice que sus datos vienen de su guía pública, con enlace a la guía completa.', 'The Prydwen column says its data comes from their public guide, with a link to the full guide.'],
+    ],
+    previous: [{ version: '1.10.0', summary: [
       ['Sin PC: conecta HoYoLAB en el celular (Ajustes) y lee por su cuenta tus builds, batería, lo de hoy, Señales y desafíos. Solo lectura.', 'No PC needed: connect HoYoLAB on the phone (Settings) and it reads your builds, battery, today\'s tasks, Signals and challenges by itself. Read only.'],
       ['Agentes nuevos sin PC: el celular los busca solo una vez por semana y los califica con un perfil provisional.', 'New agents without a PC: the phone looks for them once a week and scores them with a provisional profile.'],
     ],
@@ -78,8 +109,7 @@ const NEWS = {
       ['Inicio, Señales y la pantalla de bienvenida ofrecen conectar HoYoLAB aquí o traer los datos de la PC.', 'Inicio, Signals and the welcome screen offer connecting HoYoLAB here or getting the PC\'s data.'],
       ['El perfil que eliges en el celular para una build de la PC ahora se mantiene al reiniciar la app.', 'The profile you pick on the phone for a PC build now stays after restarting the app.'],
       ['Más protección: la app ya no se puede inspeccionar desde una computadora por cable y solo confía en los certificados del propio teléfono.', 'More protection: the app can no longer be inspected from a computer over a cable, and it only trusts the phone\'s own certificates.'],
-    ],
-    previous: [{ version: '1.9.0', summary: [
+    ] }, { version: '1.9.0', summary: [
       ['Nuevo perfil "Plan HoYoLAB": en cada build ves también qué nota tendría según el plan de HoYoLAB (llega desde la PC), y lo puedes elegir.', 'New "HoYoLAB plan" profile: each build also shows the score it would get by the HoYoLAB plan (from the PC), and you can pick it.'],
       ['Los agentes recién salidos siguen su plan de HoYoLAB mientras los datos del juego no los traen.', 'Brand-new agents follow their HoYoLAB plan until the game data has them.'],
     

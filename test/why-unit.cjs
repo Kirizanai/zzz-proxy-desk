@@ -1,0 +1,32 @@
+// "Por qué se recomienda": game texts -> stats, conditions and the Spanish summary (app/src/why.js).
+const fs = require('fs'), path = require('path');
+const W = require('../app/src/why.js');
+const DATA = path.join(__dirname, '../app/data');
+const load = async (p) => JSON.parse(fs.readFileSync(path.join(DATA, p), 'utf8'));
+let n = 0;
+const eq = (a, b, what) => { require('assert').deepStrictEqual(a, b, what); n++; };
+(async () => {
+  eq(W.twoPiece('CRIT Rate +8%'), { stat: 'CRIT_Rate' }, '2-piece stat');
+  eq(W.twoPiece('Ice DMG +10%'), { stat: 'Element_DMG', elem: 'Ice' }, '2-piece element');
+  eq(W.twoPiece('Increases Shield effect by 15%.'), {}, 'nothing to match');
+  eq(W.conditions('When Anomaly Mastery exceeds or equals 115 points, the equipper\'s CRIT DMG increases by 30%.'), [{ kind: 'stat', stat: 'Anomaly_Mastery', key: 'anomalyMastery', min: 115, pct: false }], 'stat condition');
+  eq(W.conditions('When the equipper is a Support character and uses an EX Special Attack'), [{ kind: 'role', role: 'Support' }], 'role condition');
+  eq(W.conditions('When the equipper is an Ether attribute Agent, their CRIT DMG increases by 30%.'), [{ kind: 'elem', elem: 'Ether' }], 'element condition');
+  eq(W.conditions('When an Ice equipper uses [Special Attack]'), [{ kind: 'elem', elem: 'Ice' }], 'element condition, other wording');
+  const s = await W.info(load, 's', '31000');
+  eq([s.stat, typeof s.es[2], s.en[2]], ['CRIT_Rate', 'string', 'CRIT Rate +8%'], 'set: Spanish summary and the English text');
+  const w = await W.info(load, 'w', '14119');
+  eq([w.type, w.stat, typeof w.es, /Ice DMG/.test(w.en)], ['Attack', 'CRIT_Rate', 'string', true], 'W-Engine: type, secondary stat, Spanish and English');
+  const p = await W.info(load, 'w', '14165');
+  eq([p.type, p.stat, p.es, p.en], ['Anomaly', 'Energy_Regen', null, null], 'provisional W-Engine: no text yet');
+  const noEs = await W.info(async (q) => (q.endsWith('why-es.json') ? {} : load(q)), 'w', '14119');
+  eq([noEs.es, /Ice DMG/.test(noEs.en)], [null, true], 'no Spanish summary -> English text');
+  eq(await W.info(load, 'w', '../x'), null, 'bad id');
+  eq(await W.info(load, 's', '99999'), null, 'unknown set');
+  const all = await load('assets/data/why-es.json');
+  const ws = await load('assets/data/wengines.json');
+  eq(Object.keys(ws).filter((k) => !all.wengines[k]), [], 'every W-Engine in the game data has a Spanish summary');
+  const sets = fs.readdirSync(path.join(DATA, 'assets/data/equipment')).map((f) => f.replace('.json', ''));
+  eq(sets.filter((k) => !all.sets[k]?.[2] || !all.sets[k]?.[4]), [], 'every set has both Spanish summaries');
+  console.log(`${n} passed`);
+})().catch((e) => { console.error(e); process.exit(1); });

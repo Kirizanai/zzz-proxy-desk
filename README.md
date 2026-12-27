@@ -105,8 +105,23 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   discos 4, 5 y 6, substats y metas, con íconos y resaltado lo que recomiendan las dos. Con las casillas
   eliges qué guías se ven. La de Prydwen viene apagada; al activarla, la app lee la página pública del
   agente que abres, como mucho una vez por semana, espera 10 s entre lecturas y guarda lo leído solo en ese
-  equipo (la PC o el celular). Se muestra con permiso de Prydwen y con enlace a su guía completa. En el
+  equipo (la PC o el celular). Se muestra con crédito a Prydwen y enlace a su guía completa. En el
   celular, el plan de HoYoLAB llega desde la PC al traer las builds.
+- **"Por qué se recomienda" (desde PC 1.22.0 y Android 1.11.0):** en Comparar guías, al tocar la imagen o el
+  nombre de un W-Engine o un set se abre debajo, como un spoiler, qué hace (un resumen en español escrito para la
+  app a partir del texto del juego) y por qué le sirve a ese agente: si es de su tipo y elemento, si su stat o su
+  bono de 2 piezas es lo que busca su perfil, si su efecto pide algo (un rol, un elemento o un mínimo de una stat)
+  y si tu build lo cumple, qué guías lo recomiendan y qué nota tendría tu build con ese W-Engine. Lo que salga
+  después de esta versión se muestra con el texto del juego en inglés hasta la siguiente. No usa textos de Prydwen.
+- **"Borrar las de HoYoLAB" (desde PC 1.22.0 y Android 1.11.0):** en Builds borra de una vez todas las builds que
+  vinieron de HoYoLAB (pide un segundo toque). Vuelven al darle a Sincronizar o en el próximo re-escaneo.
+- **"Es mi cuenta" (desde PC 1.22.0 y Android 1.11.0):** si el escaparate por UID es el tuyo, con "Es mi
+  cuenta" sus agentes pasan a tus builds, uno por agente. Cada vez que lo vuelves a leer se actualizan los que
+  cambiaron, así que puedes ir rotando agentes en el escaparate del juego y la app los va juntando. Los que
+  quites del escaparate se quedan con su última versión y la marca "fuera del escaparate". Cada build dice
+  cuándo cambió por última vez. Si el agente ya estaba en tus builds, gana la versión más reciente; una build
+  de HoYoLAB se queda mientras HoYoLAB esté conectado, porque lee el juego en vivo. "No es mi cuenta" quita
+  solo las builds que vinieron de ese escaparate.
 - **Tu build frente a la de otro jugador (desde 1.19.0):** al abrir un agente del escaparate por UID de
   otra persona, la app pone tu build al lado: score, W-Engine, cada disco y las stats, con la diferencia.
   "Probar su disco" lo pasa a Comparar frente al tuyo. El escaparate dice cuándo se leyó: el juego solo lo
@@ -292,6 +307,8 @@ node test/provisional-unit.cjs                   # agentes recién salidos: dato
 # Celular: sincronización automática, recordatorios, registro y tus datos: mobile/test/apk-trust.cjs
 # Actualizar el APK sin perder datos: OLD=<www anterior> NEW=<www nuevo> mobile/test/apk-upgrade.cjs
 # HoYoLAB en el celular (con un HoYoLAB simulado): mobile/test/apk-hoyo.cjs; sus protecciones de Android: node mobile/test/apk-hoyo-static.cjs
+# "Es mi cuenta": test/run-mine.sh (PC) y mobile/test/apk-mine.cjs (celular); buscar versión nueva: test/run-update.sh
+# Revisión de diseño en español e inglés (nada se sale ni se sobrepone): test/run-review.sh (PC) y mobile/test/apk-review.cjs (celular)
 # Agentes nuevos sin PC: mobile/test/apk-gamedata.cjs; imágenes grandes de agentes nuevos (PC): test/icon-shrink.cjs
 ```
 Los scripts `test/devshots-*.cjs` corren la app con datos simulados (variable `ZZZ_DEVSCRIPT`).
@@ -385,8 +402,8 @@ respaldo**. Zenless Zone Zero, sus nombres, su arte y sus datos pertenecen a HoY
   Android.
 - **[seriaati/hoyo-codes](https://github.com/seriaati/hoyo-codes)**, por la lista pública de códigos de
   canje (solo se consulta).
-- **[Prydwen.gg](https://www.prydwen.gg/zenless/)**, por permitir mostrar sus guías de builds en Comparar
-  guías.
+- **[Prydwen.gg](https://www.prydwen.gg/zenless/)**, por sus guías de builds, que la app muestra con crédito y
+  enlace en Comparar guías.
 - **Tesseract.js** y **Google ML Kit** (lectura de capturas), **Electron** y las fuentes **Barlow** y
   **Barlow Condensed**.
 - La **comunidad de ZZZ**, por las guías, los datos y los comentarios.
@@ -492,8 +509,21 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   W-Engines, 4- and 2-piece sets, main stats for discs 4, 5 and 6, substats and targets, with icons and
   what both recommend highlighted. Checkboxes choose which guides show. Prydwen's is off by default; once
   on, the app reads the public page of the agent you open, at most once a week, waits 10 s between reads
-  and keeps what it read only on that device (the PC or the phone). It is shown with Prydwen's permission
+  and keeps what it read only on that device (the PC or the phone). It is shown with credit to Prydwen
   and links to their full guide. On the phone, the HoYoLAB plan comes from the PC with the builds.
+- **"Why it's recommended" (since PC 1.22.0 and Android 1.11.0):** in Compare guides, tapping the picture or name
+  of a W-Engine or set opens below it, like a spoiler, what it does and why it suits that agent: whether it matches
+  its type and element, whether its stat or 2-piece bonus is what its profile wants, whether its effect needs
+  something (a role, an element or a minimum stat) and whether your build has it, which guides recommend it and
+  the score your build would get with that W-Engine. It uses no text from Prydwen.
+- **"Delete the HoYoLAB ones" (since PC 1.22.0 and Android 1.11.0):** in Builds, deletes every build that came from
+  HoYoLAB at once (tap again to confirm). They come back with Sync or the next rescan.
+- **"This is my account" (since PC 1.22.0 and Android 1.11.0):** if the UID showcase is yours, "This is my
+  account" moves its agents into your builds, one per agent. Each new read updates the ones that changed, so you
+  can rotate agents through the in-game showcase and the app keeps collecting them. Agents you take off the
+  showcase stay with their last version, marked "off the showcase". Each build says when it last changed. If the
+  agent was already in your builds, the newest version wins; a HoYoLAB build stays while HoYoLAB is connected,
+  because it reads the live game. "Not my account" removes only the builds that came from that showcase.
 - **Your build next to another player's (since 1.19.0):** open an agent from someone else's UID showcase
   and the app puts your build beside it: score, W-Engine, each disc and the stats, with the difference.
   "Try their disc" puts it in Compare next to yours. The showcase says when it was read: the game only
@@ -678,6 +708,8 @@ node test/provisional-unit.cjs                      # brand-new agents: provisio
 # Phone: auto-sync, reminders, log and your data: mobile/test/apk-trust.cjs
 # Updating the APK keeps its data: OLD=<previous www> NEW=<new www> mobile/test/apk-upgrade.cjs
 # HoYoLAB on the phone (with a simulated HoYoLAB): mobile/test/apk-hoyo.cjs; its Android protections: node mobile/test/apk-hoyo-static.cjs
+# "This is my account": test/run-mine.sh (PC) and mobile/test/apk-mine.cjs (phone); checking for a new version: test/run-update.sh
+# Layout review in Spanish and English (nothing spills or overlaps): test/run-review.sh (PC) and mobile/test/apk-review.cjs (phone)
 # New agents without a PC: mobile/test/apk-gamedata.cjs; big pictures of new agents (PC): test/icon-shrink.cjs
 ```
 The `test/devshots-*.cjs` scripts run the app with simulated data (`ZZZ_DEVSCRIPT` variable).
@@ -764,8 +796,8 @@ Zero, its names, art and data belong to HoYoverse.
 - **[Nanoka](https://zzz.nanoka.cc/)**, for the material names and amounts in the Android planner.
 - **[seriaati/hoyo-codes](https://github.com/seriaati/hoyo-codes)**, for the public list of redemption
   codes (only queried).
-- **[Prydwen.gg](https://www.prydwen.gg/zenless/)**, for allowing their build guides to be shown in Compare
-  guides.
+- **[Prydwen.gg](https://www.prydwen.gg/zenless/)**, for their build guides, which the app shows with credit and
+  a link in Compare guides.
 - **Tesseract.js** and **Google ML Kit** (screenshot reading), **Electron** and the **Barlow** and
   **Barlow Condensed** fonts.
 - The **ZZZ community**, for guides, data and feedback.

@@ -665,6 +665,8 @@ async function boot() {
   $('#main').addEventListener('click', (event) => {
     const button = event.target.closest('[data-showcase-clear]');
     if (button) void clearShowcase(button);
+    const mine = event.target.closest('[data-showcase-mine]');
+    if (mine) void setMine(mine);
   });
   // narrow screens (phone): the sidebar is a drawer
   // While the drawer is open the page behind is pinned where it was (so swipes cannot move it) and

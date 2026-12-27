@@ -1,4 +1,4 @@
-- Comparar guías: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado en cada build y en Agentes nuevos (la de Prydwen, con su permiso, solo si activas su columna).
+- Comparar guías: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado en cada build y en Agentes nuevos (la de Prydwen, con crédito y enlace, solo si activas su columna).
 - Perfiles nuevos: Apoyo y Defensa para supports y defensivos, y "Plan HoYoLAB" para los de daño. Cada build dice por qué usa su perfil y qué nota tendría con los otros; "¿Cómo se calcula?" lo explica.
 - Agentes recién salidos (como Kafka) se califican con un perfil provisional, con su imagen, hasta que lleguen sus datos.
 - Avisos antes del reinicio de Defensa Shiyu y Asalto Mortal, y en Señales cuántas Policromías ahorras por semana y para qué fecha llegas a la próxima S.

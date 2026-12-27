@@ -89,7 +89,7 @@ app.whenReady().then(async () => {
     await js(`document.querySelector('#actDetails summary').click()`); await wait(300);
     check('activity card lists the sites', /Tu PC/.test(await js(`document.querySelector('#actBody')?.innerText || ''`)), (await js(`document.querySelector('#actBody')?.innerText || ''`)).slice(0, 120));
     check('your data card shows sizes', await js(`document.querySelectorAll('#myDataBody .md-list li').length`) >= 1);
-    check('the phone settings have what is new in 1.10.0', /1\.10\.0/.test(await js(`document.querySelector('.news-card .news-head')?.innerText || ''`)), await js(`document.querySelector('.news-card')?.innerText || 'none'`));
+    check('the phone settings have what is new in 1.11.0', /1\.11\.0/.test(await js(`document.querySelector('.news-card .news-head')?.innerText || ''`)), await js(`document.querySelector('.news-card')?.innerText || 'none'`));
     await shot('t1-settings.png');
     await js(`document.querySelector('#remSec').scrollIntoView()`); await wait(300); await shot('t2-reminders.png');
     await js(`document.querySelector('#actSec').scrollIntoView()`); await wait(300); await shot('t3-activity.png');

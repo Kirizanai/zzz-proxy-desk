@@ -1,7 +1,7 @@
 - Nuevo "Comparar guías" en cada build: el plan de HoYoLAB y la guía de Prydwen.gg lado a lado (W-Engines, sets, stats principales, substats y metas), con los íconos de cada W-Engine y set.
 - Con las casillas eliges qué guías ver. La de Prydwen viene apagada y solo se lee cuando la activas; la primera vez cuenta los segundos que faltan.
 - Lo que recomiendan los dos queda resaltado, y la ✓ marca lo que ya tienes equipado.
-- La guía de Prydwen se muestra con su permiso, con enlace a la guía completa, y se lee como mucho una vez por semana por agente.
+- La guía de Prydwen se lee de su página pública, con crédito y enlace a la guía completa, como mucho una vez por semana por agente.
 - "Comparar guías" también en Agentes nuevos, para los agentes que todavía no tienes.
 - Al abrir un agente del escaparate de otro jugador ves tu build al lado de la suya: score, W-Engine, cada disco y las stats. Con "Probar su disco" pasas su disco a Comparar frente al tuyo.
 - El escaparate por UID dice cuándo se leyó y avisa que el juego solo lo actualiza cuando el jugador guarda su vitrina, por eso puede no coincidir con HoYoLAB.

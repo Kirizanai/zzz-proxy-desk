@@ -1,0 +1,6 @@
+- "This is my account" on the UID showcase: its agents move into the phone's builds, one per agent, and stay even if you take them off the showcase later. Each build says when it last changed.
+- "Why it's recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent, with the score your build would get.
+- "Delete the HoYoLAB ones" in Builds clears the HoYoLAB builds read on the phone; Sync brings them back.
+- Signals: each S has a thick border in the colour of its pity (green, yellow or red), without the orange line that made it confusing.
+- "Check now" always answers with a notice, and the new version notice is also in English.
+- PC builds from your showcase say "Your showcase" on the phone too. The Prydwen column says its data comes from their public guide.

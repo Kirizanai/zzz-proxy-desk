@@ -457,11 +457,12 @@ function renderBuild(agentId, showcase = null) {
   <nav class="bnav" aria-label="${h(t('bl.nav'))}">
     <button type="button" class="btn small ghost" id="bBack">‹ ${h(t('bl.title'))}</button>
     ${nb.i >= 0 ? `<span class="hint">${h(t('bl.pos', nb.i + 1, nb.n))}</span>` : ''}
-    ${!showcase && b.updatedAt ? `<span class="hint">${h(t(`src.${['enka', 'hoyolab'].includes(b.source) ? b.source : 'ocr'}`))} · ${h(ago(b.updatedAt))}</span>` : ''}
+    ${!showcase && b.updatedAt ? `<span class="hint">${h(t(`src.${['enka', 'hoyolab', 'uid'].includes(b.source) ? b.source : 'ocr'}`))} · ${h(b.source === 'uid' ? t('sc.changedAgo', agoOn(b.updatedAt)) : ago(b.updatedAt))}</span>` : ''}
     ${showcase ? `<span class="hint">${h(showcase.kind === 'pc' ? t('xfer.pcBuilds') : `${t('uid.showcase')} · UID ${showcase.uid}${showcase.at ? ` · ${t('sc.read', agoOn(showcase.at))}` : ''}`)}</span>` : `<span class="bnav-arrows"><button type="button" class="btn small" id="bPrev" ${nb.prev ? '' : 'disabled'} aria-label="${h(t('bl.prev'))}${nb.prev ? `: ${h(nb.prev.name)}` : ''}">‹ ${h(nb.prev?.name || '')}</button>
     <button type="button" class="btn small" id="bNext" ${nb.next ? '' : 'disabled'} aria-label="${h(t('bl.next'))}${nb.next ? `: ${h(nb.next.name)}` : ''}">${h(nb.next?.name || '')} ›</button></span>`}
   </nav>
-  ${showcase?.kind === 'enka' || (!showcase && b.source === 'enka') ? `<p class="hint sc-note">${h(t(showcase ? 'sc.note' : 'sc.noteOwn'))}${showcase ? ` <button type="button" class="btn small ghost" id="scReload">${h(t('sc.reload'))}</button>` : ''}</p>` : ''}
+  ${!showcase && b.source === 'uid' && b.inShowcase === false ? `<p class="hint sc-note">${h(t('sc.outMine', agoOn(b.updatedAt)))}</p>` : ''}
+  ${showcase?.kind === 'enka' || (!showcase && (b.source === 'enka' || (b.source === 'uid' && b.inShowcase !== false))) ? `<p class="hint sc-note">${h(t(showcase ? 'sc.note' : 'sc.noteOwn'))}${showcase ? ` <button type="button" class="btn small ghost" id="scReload">${h(t('sc.reload'))}</button>` : ''}</p>` : ''}
   <section class="hero">
     <img class="portrait" src="${h(img(a.icon))}" alt="">
     <div>
@@ -901,8 +902,96 @@ const GC_ROWS = [['engines', 'gc.engines'], ['sets4', 'gc.sets4'], ['sets2', 'gc
 // Rows show the app's own pictures (W-Engine and disc set icons from the game data), never Prydwen's.
 const pryWId = (en) => { const k = pryNorm(en); const e = Object.entries(S.locale?.wengines || {}).find(([, x]) => pryNorm(x?.en) === k); return e ? e[0] : null; };
 const wIcon = (id) => (id == null ? '' : (S.wById?.get(String(id)) || S.wById?.get(Number(id)))?.icon || '');
-function gcItem({ rank, icon, name, tag, have, both }) {
-  return `<li class="gc-item${both ? ' both' : ''}">${rank ? `<span class="gc-rank">${h(rank)}</span>` : ''}${icon ? `<img class="gc-ic" src="${h(img(icon))}" alt="">` : '<span class="gc-ic ph" aria-hidden="true"></span>'}<span class="gc-name">${h(name)}${tag ? ` <span class="hint">${h(tag)}</span>` : ''}</span>${have ? iconOk() : ''}${both ? `<span class="vh">${h(t('gc.both'))}</span>` : ''}</li>`;
+function gcItem({ rank, icon, name, tag, have, both, why }) {
+  const inner = `${rank ? `<span class="gc-rank">${h(rank)}</span>` : ''}${icon ? `<img class="gc-ic" src="${h(img(icon))}" alt="">` : '<span class="gc-ic ph" aria-hidden="true"></span>'}<span class="gc-name">${h(name)}${tag ? ` <span class="hint">${h(tag)}</span>` : ''}</span>`;
+  // "Por qué se recomienda": the picture and name open the reasons below, like a spoiler.
+  const body = why ? `<button type="button" class="gc-whybtn" data-gc-why="${h(why)}" aria-expanded="false" title="${h(t('why.title'))}">${inner}</button>` : inner;
+  return `<li class="gc-item${both ? ' both' : ''}">${body}${have ? iconOk() : ''}${both ? `<span class="vh">${h(t('gc.both'))}</span>` : ''}</li>`;
+}
+const setIdOf = (en) => { const k = pryNorm(en); const e = Object.entries(S.locale?.suits || {}).find(([, x]) => pryNorm(x?.en) === k); return e ? e[0] : null; };
+const whyKey = (kind, id) => (id ? `${kind}:${id}` : '');
+
+// ------------------------------------------------------------ "Por qué se recomienda"
+// What the W-Engine or set does (the app's Spanish summary, or the game's English text until one exists) and
+// why it suits this agent: role and element, the stats its profile wants, the conditions of its effect, which
+// guides recommend it, and the score this build would get with that W-Engine.
+S.why = {};
+async function gcWhyHTML(key, b, agentId) {
+  const [kind, id] = key.split(':');
+  if (!(key in S.why)) S.why[key] = await window.zzz.whyInfo?.(kind, id).catch(() => null) || null;
+  const info = S.why[key];
+  if (!info) return `<p class="hint">${h(t('why.none'))}</p>`;
+  const r = b?.result || {};
+  const a = r.agent || S.agentsById.get(String(agentId)) || {};
+  const agent = a.name || '';
+  const wanted = new Set((r.upgrades || []).flatMap((u) => [...(u.idealMains || []), ...(u.wantedSubs || [])]));
+  const prof = r.buildType ? profileName(r.buildType) : '';
+  const lines = [];
+  const add = (text) => lines.push(h(text)); // plain text
+  const addH = (html) => lines.push(html); // already escaped
+  // English: the game's own text. Spanish: the app's summary, or the English text until the next version has one.
+  const effect = (es, en) => (window.__lang === 'en' ? (en ? h(en) : h(t('why.noText'))) : es ? h(es) : en ? `${h(en)} <span class="hint">${h(t('why.enOnly'))}</span>` : h(t('why.noText')));
+  if (kind === 'w') {
+    if (info.type && a.specialty) add(info.type === a.specialty ? t('why.wType', roleName(info.type), agent) : t('why.wTypeOther', roleName(info.type), agent, roleName(a.specialty)));
+    if (info.stat) add(t('why.stat', STAT[info.stat] || info.stat) + (wanted.has(info.stat) && prof ? t('why.statWanted', prof) : '.'));
+    addH(`${h(t('why.effect'))} ${effect(info.es, info.en)}`);
+  } else {
+    addH(`<b>${h(t('why.p2'))}</b> ${effect(info.es?.[2], info.en?.[2])}`);
+    addH(`<b>${h(t('why.p4'))}</b> ${effect(info.es?.[4], info.en?.[4])}`);
+    if (info.elem && a.element) add(info.elem === a.element ? t('why.p2Elem', elementName(info.elem)) : t('why.p2ElemOther', elementName(info.elem), agent, elementName(a.element)));
+    else if (info.stat && wanted.has(info.stat) && prof) add(t('why.p2Wanted', STAT[info.stat] || info.stat, prof));
+  }
+  for (const c of info.conds || []) {
+    if (c.kind === 'role' && a.specialty) add(c.role === a.specialty ? t('why.condRoleOk', roleName(c.role), agent) : t('why.condRoleNo', roleName(c.role), agent, roleName(a.specialty)));
+    if (c.kind === 'elem' && a.element) add(c.elem === a.element ? t('why.condElemOk', elementName(c.elem), agent) : t('why.condElemNo', elementName(c.elem), agent, elementName(a.element)));
+    if (c.kind === 'stat' && r.stats && c.key in r.stats) {
+      const have = Math.round(Number(r.stats[c.key]) * 10) / 10;
+      add(t(have >= c.min ? 'why.condStatOk' : 'why.condStatNo', STAT[c.stat] || c.stat, `${c.min}${c.pct ? ' %' : ''}`, `${have}${c.pct ? ' %' : ''}`));
+    }
+  }
+  // Which guides recommend it (whatever columns are ticked).
+  const data = S.gc[String(agentId)]?.entry?.data;
+  const keys = gcKeys(b, data);
+  const en = kind === 's' ? S.locale?.suits?.[id]?.en : null;
+  const inOff = kind === 'w' ? keys.official?.w.has(String(id)) : en && keys.official?.s.has(pryNorm(en));
+  const inPry = kind === 'w' ? keys.prydwen?.w.has(String(id)) : en && keys.prydwen?.s.has(pryNorm(en));
+  if (inOff && inPry) add(t('why.both')); else if (inOff) add(t('why.onlyOff')); else if (inPry) add(t('why.onlyPry'));
+  // This build with it.
+  if (kind === 'w' && r.composite) {
+    if (String(r.wEngine?.id || '') === String(id)) add(t('why.equipped'));
+    else {
+      const s = await window.zzz.whyScore?.(agentId, id).catch(() => null);
+      const now = r.composite.rating?.grade === 'INCOMPLETE' ? null : `${r.composite.rating.grade} (${r.composite.score})`;
+      if (s && s.grade !== 'INCOMPLETE' && now) add(t('why.score', `${s.grade} (${s.score})`, now));
+    }
+  }
+  if (kind === 's' && r.discs) {
+    const n = Object.values(r.discs).filter((d) => d && pryNorm(d.set) === pryNorm(en || '')).length;
+    if (n) add(t('why.pieces', n));
+  }
+  return `<ul class="why-list">${lines.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+}
+// Open reasons survive a redraw of the table (a sync, a data update, the Prydwen column arriving).
+S.whyOpen = { agentId: null, open: [] }; // [{ key, i }]: i = position of that button in the table
+const whyPos = (btn) => [...(btn.closest('#gcBox')?.querySelectorAll('[data-gc-why]') || [])].indexOf(btn);
+function gcRestoreWhy(agentId) {
+  if (S.whyOpen.agentId !== agentId) { S.whyOpen = { agentId, open: [] }; return; }
+  const btns = [...document.querySelectorAll('#gcBox [data-gc-why]')];
+  for (const o of S.whyOpen.open) { const b = btns[o.i]?.dataset.gcWhy === o.key ? btns[o.i] : btns.find((x) => x.dataset.gcWhy === o.key); if (b && b.getAttribute('aria-expanded') !== 'true') void gcToggleWhy(b, agentId, true); }
+}
+async function gcToggleWhy(btn, agentId, restoring = false) {
+  const li = btn.closest('.gc-item');
+  const open = li.querySelector('.gc-why');
+  if (S.whyOpen.agentId !== agentId) S.whyOpen = { agentId, open: [] };
+  const key = btn.dataset.gcWhy, i = whyPos(btn);
+  if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); S.whyOpen.open = S.whyOpen.open.filter((o) => !(o.key === key && o.i === i)); return; }
+  if (!restoring) S.whyOpen.open.push({ key, i });
+  const box = document.createElement('div');
+  box.className = 'gc-why'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', t('why.title'));
+  box.innerHTML = `<p class="hint">${h(t('why.loading'))}</p>`;
+  li.appendChild(box); btn.setAttribute('aria-expanded', 'true');
+  const b = S.gcBuild?.agentId === agentId ? S.gcBuild.b : null;
+  try { box.innerHTML = `<b class="why-title">${h(t('why.title'))}</b>${await gcWhyHTML(btn.dataset.gcWhy, b, agentId)}`; } catch (e) { box.innerHTML = `<p class="hint">${h(t('why.none'))}</p>`; console.error('why', e); }
 }
 const gcItems = (arr) => (arr.length ? `<ul class="gc-items">${arr.join('')}</ul>` : '');
 // Stat priorities as chips with the operators between them (≥, >, =, "o").
@@ -929,9 +1018,9 @@ function gcOfficialCells(b, other) {
   const g = gcGuide(b);
   if (!g) return null;
   const mainOf = (slot) => { const m = (g.mains || []).find((x) => x.slot === slot); return m ? gcChipList(m.wanted.map((x) => STAT[x] || x), t('or').trim()) : ''; };
-  const set = (x, i) => gcItem({ rank: i + 1, icon: S.setIcons?.[x.set], name: x.name, have: x.met, both: other?.s.has(pryNorm(x.set)) });
+  const set = (x, i) => gcItem({ rank: i + 1, icon: S.setIcons?.[x.set], name: x.name, have: x.met, both: other?.s.has(pryNorm(x.set)), why: whyKey('s', setIdOf(x.set)) });
   return {
-    engines: gcItems((g.weapons || []).map((w, i) => gcItem({ rank: w.rank || i + 1, icon: wIcon(w.id), name: w.name, have: w.equipped, both: other?.w.has(String(w.id)) }))),
+    engines: gcItems((g.weapons || []).map((w, i) => gcItem({ rank: w.rank || i + 1, icon: wIcon(w.id), name: w.name, have: w.equipped, both: other?.w.has(String(w.id)), why: whyKey('w', w.id) }))),
     sets4: gcItems((g.sets || []).filter((x) => x.need >= 4).map(set)),
     sets2: gcItems((g.sets || []).filter((x) => x.need < 4).map(set)),
     Drive4: mainOf('Drive4'), Drive5: mainOf('Drive5'), Drive6: mainOf('Drive6'),
@@ -948,9 +1037,9 @@ function gcPrydwenCells(b, data, other) {
   const setIcon = (en) => S.setIcons?.[Object.keys(S.setIcons || {}).find((k) => pryNorm(k) === pryNorm(en))] || '';
   const two = data.sets[0]?.twoPc || [];
   return {
-    engines: gcItems(data.engines.slice(0, 6).map((e, i) => { const id = pryWId(e.name); return gcItem({ rank: i + 1, icon: wIcon(id), name: pryLocName('wengines', e.name), tag: e.sup ? `(${e.sup})` : '', have: id && id === myW, both: id && other?.w.has(id) }); })),
-    sets4: gcItems(data.sets.slice(0, 5).map((x, i) => gcItem({ rank: i + 1, icon: setIcon(x.name), name: pryLocName('suits', x.name), have: (pieces[pryNorm(x.name)] || 0) >= 4, both: other?.s.has(pryNorm(x.name)) }))),
-    sets2: gcItems(two.slice(0, 6).map((o, i) => gcItem({ rank: i + 1, icon: setIcon(o.names[0]), name: o.names.map((n) => pryLocName('suits', n)).join(' / '), tag: o.recommended ? `(${t('gc.recommended')})` : '', have: o.names.some((n) => (pieces[pryNorm(n)] || 0) >= 2), both: o.names.some((n) => other?.s.has(pryNorm(n))) }))),
+    engines: gcItems(data.engines.slice(0, 6).map((e, i) => { const id = pryWId(e.name); return gcItem({ rank: i + 1, icon: wIcon(id), name: pryLocName('wengines', e.name), tag: e.sup ? `(${e.sup})` : '', have: id && id === myW, both: id && other?.w.has(id), why: whyKey('w', id) }); })),
+    sets4: gcItems(data.sets.slice(0, 5).map((x, i) => gcItem({ rank: i + 1, icon: setIcon(x.name), name: pryLocName('suits', x.name), have: (pieces[pryNorm(x.name)] || 0) >= 4, both: other?.s.has(pryNorm(x.name)), why: whyKey('s', setIdOf(x.name)) }))),
+    sets2: gcItems(two.slice(0, 6).map((o, i) => gcItem({ rank: i + 1, icon: setIcon(o.names[0]), name: o.names.map((n) => pryLocName('suits', n)).join(' / '), tag: o.recommended ? `(${t('gc.recommended')})` : '', have: o.names.some((n) => (pieces[pryNorm(n)] || 0) >= 2), both: o.names.some((n) => other?.s.has(pryNorm(n))), why: whyKey('s', setIdOf(o.names[0])) }))),
     Drive4: gcChips(pryStats(data.mains.Drive4)), Drive5: gcChips(pryStats(data.mains.Drive5)), Drive6: gcChips(pryStats(data.mains.Drive6)),
     subs: gcChips(pryStats(data.subs)),
     targets: gcChipList(data.endgame.map((x) => `${pryStats(x.stat)} ${x.value}`)),
@@ -1002,7 +1091,8 @@ function gcInner(b, agentId) {
   const entry = st.entry;
   const source = p.prydwen && pry ? `<p class="hint gc-foot">${h(t('gc.credit'))} <a href="#" data-gc-open>${h(t('gc.openPage'))}</a>.${entry?.at ? ` ${h(t('gc.readOn', new Date(entry.at).toLocaleDateString(loc())))}` : ''}${entry?.data?.variants > 1 ? ` ${h(t('gc.variants'))}` : ''}</p>` : '';
   const legend = keys.official && keys.prydwen ? `<p class="hint gc-legend"><span class="gc-swatch" aria-hidden="true"></span>${h(t('gc.bothLegend'))}</p>` : '';
-  return `<div class="guide-head"><h3 class="section-title">${h(t('gc.title'))}</h3>${toggles}</div>${table}${legend}${source}`;
+  const whyHint = shown.length ? `<p class="hint gc-whyhint">${h(t('why.hint'))}</p>` : '';
+  return `<div class="guide-head"><h3 class="section-title">${h(t('gc.title'))}</h3>${toggles}</div>${whyHint}${table}${legend}${source}`;
 }
 
 function compareSection(b, agentId) {
@@ -1014,12 +1104,14 @@ function gcRefresh(agentId) {
   const box = $('#gcBox');
   if (!box || box.dataset.agent !== String(agentId) || !S.gcBuild || S.gcBuild.agentId !== agentId) return;
   box.innerHTML = gcInner(S.gcBuild.b, agentId);
+  gcRestoreWhy(agentId);
 }
 
 function wireCompare(agentId, b) {
   S.gcBuild = { agentId, b };
   const box = $('#gcBox');
   if (!box) return;
+  gcRestoreWhy(agentId);
   box.addEventListener('change', (e) => {
     const k = e.target.closest('[data-gsrc]')?.dataset.gsrc;
     if (!k) return;
@@ -1030,6 +1122,8 @@ function wireCompare(agentId, b) {
     if (k === 'prydwen' && e.target.checked) gcLoad(agentId);
   });
   box.addEventListener('click', (e) => {
+    const why = e.target.closest('[data-gc-why]');
+    if (why) { void gcToggleWhy(why, agentId); return; }
     if (!e.target.closest('[data-gc-open]')) return;
     e.preventDefault();
     const url = S.gc[agentId]?.url;

@@ -39,15 +39,22 @@ function plain(s) {
 }
 
 /** The "### Novedades" (or "What's new") list of a release's notes -> up to 6 short plain lines. */
-function parseNotes(body) {
+// lang: 'es' reads the first "### Novedades" list (or "What's new" when there is no Spanish one, as before);
+// 'en' reads only the "### What's new" list.
+function parseNotes(body, lang = 'es') {
   const lines = String(body || '').split(/\r?\n/);
+  const want = lang === 'en' ? /^#{1,6}\s*what'?s new\b/i : /^#{1,6}\s*(novedades|what'?s new)\b/i;
+  if (lang !== 'en' && lines.some((l) => /^#{1,6}\s*novedades\b/i.test(l.trim()))) return parseNotesUnder(lines, /^#{1,6}\s*novedades\b/i);
+  return parseNotesUnder(lines, want);
+}
+function parseNotesUnder(lines, want) {
   const out = [];
   let inside = false;
   for (const raw of lines) {
     const line = raw.trim();
     if (/^#{1,6}\s/.test(line)) {
       if (inside) break;
-      inside = /^#{1,6}\s*(novedades|what'?s new)\b/i.test(line);
+      inside = want.test(line);
       continue;
     }
     if (!inside) continue;
@@ -75,6 +82,7 @@ function pickLatest(json, kind) {
       tag: r.tag_name,
       url: `https://github.com/${REPO}/releases/tag/${r.tag_name}`,
       notes: parseNotes(r.body),
+      notesEn: parseNotes(r.body, 'en'),
       publishedAt: typeof r.published_at === 'string' ? r.published_at : null,
     };
   }

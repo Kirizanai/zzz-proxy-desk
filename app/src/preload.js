@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('zzz', {
   saveBuild: (input, source) => ipcRenderer.invoke('build:save', { input, source }),
   setPref: (agentId, preferredBuildType) => ipcRenderer.invoke('build:setPref', { agentId, preferredBuildType }),
   deleteBuild: (agentId) => ipcRenderer.invoke('build:delete', agentId),
+  deleteHoyolabBuilds: () => ipcRenderer.invoke('builds:deleteHoyolab'),
+  whyInfo: (kind, id) => ipcRenderer.invoke('why:info', { kind, id }),
+  whyScore: (agentId, wEngineId) => ipcRenderer.invoke('why:score', { agentId, wEngineId }),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   captureStart: () => ipcRenderer.invoke('capture:start'),
   captureStop: () => ipcRenderer.invoke('capture:stop'),
@@ -32,6 +35,7 @@ contextBridge.exposeInMainWorld('zzz', {
   // new version notice (GitHub releases)
   updateGet: () => ipcRenderer.invoke('update:get'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
+  showcaseMine: (uid, on) => ipcRenderer.invoke('showcase:mine', { uid, on }),
   updateSkip: (version) => ipcRenderer.invoke('update:skip', version),
   computeFarm: () => ipcRenderer.invoke('farm:compute'),
   updateData: () => ipcRenderer.invoke('data:update'),

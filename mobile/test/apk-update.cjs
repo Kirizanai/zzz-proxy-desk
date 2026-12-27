@@ -66,6 +66,7 @@ app.whenReady().then(async () => {
     await js(`window.__fakeRelease = { status: 200, body: ${JSON.stringify(JSON.stringify([rel(`android-v${version}`)]))} }`);
     await js(`document.querySelector('#updNow').click()`); await wait(800);
     check('up to date', /Tienes la última versión/.test(await js(`document.querySelector('#updLine').textContent`)));
+    check('up to date: a toast says so', /Ya tienes la última versión/.test(await js(`[...document.querySelectorAll('#toasts .toast')].map((x) => x.textContent).join(' | ')`)));
     await js(`document.querySelector('#updToggle').click()`); await wait(300);
     check('turn off: saved', (await saved()).settings?.updates?.check === false);
     const n = await js(`window.__nativeLog.filter((x) => x[0] === 'latestRelease').length`);
