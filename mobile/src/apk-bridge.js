@@ -258,14 +258,15 @@ const prydwenApi = {
   prydwenGet: async (agentId) => {
     const id = String(agentId || '');
     const entry = /^\d{1,8}$/.test(id) ? pry.agents[id] || null : null;
-    return { index: pry.index, entry, indexDue: PRY.mayFetch(pry, 'index'), entryDue: !entry || PRY.mayFetch(pry, entry.slug), url: entry ? PRY.pageUrl(entry.slug) : PRY.indexUrl() };
+    return { index: pry.index, entry, indexDue: PRY.mayFetch(pry, 'index'), entryDue: !entry || PRY.mayFetch(pry, entry.slug), manualIn: PRY.manualIn(pry, entry ? entry.slug : 'index'), url: entry ? PRY.pageUrl(entry.slug) : PRY.indexUrl() };
   },
   prydwenWait: async () => ({ ms: prydwenFetcher().waitMs(), gap: PRY.GAP_MS }),
   prydwenFetch: async (req) => {
     if (!state.settings.guides?.prydwen) throw new Error(t('gc.off'));
     const key = req?.index ? 'index' : String(req?.slug || '');
     if (key !== 'index' && !PRY.SLUG_RE.test(key)) throw new Error('bad page name');
-    if (!PRY.mayFetch(pry, key)) return { skipped: true };
+    const mode = ['missing', 'manual'].includes(req?.mode) ? req.mode : 'auto';
+    if (!PRY.mayFetch(pry, key, Date.now(), mode)) return { skipped: true, manualIn: PRY.manualIn(pry, key) };
     const before = pry.fetched[key];
     pry.fetched[key] = Date.now(); savePry();
     try {
@@ -325,6 +326,7 @@ const activityApi = {
   },
   activityClear: async () => { actList = []; try { localStorage.removeItem(ACT_KEY); } catch { /* noop */ } return true; },
   onNetLive: on('net:live'),
+  onSignalsNew: on('signals:new'),
   myDataInfo: async () => {
     const size = (k) => { try { return (localStorage.getItem(k) || '').length * 2; } catch { return 0; } };
     return { dir: null, items: [['settings', KEY], ['prydwen', PRY_KEY], ['activity', ACT_KEY]].map(([what, k]) => ({ what, bytes: size(k) })).filter((x) => x.bytes > 0) };
@@ -337,6 +339,7 @@ const activityApi = {
   myDataWipe: async () => {
     try { if (NATIVE?.forgetPc) await nativeCall('forgetPc'); } catch { /* not paired */ }
     try { if (NATIVE?.hoyoLogout) await nativeCall('hoyoLogout'); } catch { /* not signed in */ } // "Borrar mis datos" also closes HoYoLAB
+    try { if (NATIVE?.audioClear) await nativeCall('audioClear'); } catch { /* none kept */ } // the audio for the "Tu año" video
     try { localStorage.removeItem(KEY); localStorage.removeItem(PRY_KEY); localStorage.removeItem(ACT_KEY); } catch { /* noop */ }
     location.reload();
     return true;
@@ -822,10 +825,18 @@ function phoneSignals() {
         for (let i = 0; i < vers.length; i += 8) { hist[n].push(await hcall('gachaHistory', { ...st, type: Number(n), vers: vers.slice(i, i + 8).join(',') })); await gap(); }
       }
       const { snapshot, records } = G.normalize({ index, cur, hist });
+      const first = !state.signals?.snapshot;
       const merged = G.mergeRecords(state.signals?.records || [], records);
       state.signals = { snapshot, records: merged.records, savings: G.addSavingsPoint(state.signals?.savings || [], snapshot), player: { nickname: state.hoyo.nickname || '', uid: st.uid } };
       for (const [n, vers] of Object.entries(missing)) for (const v of vers) meta.histDone[`${G.BY_NUM[n].key}:${v}`] = true;
       Object.assign(meta, { uid: st.uid, fetchedAt: Date.now(), lastError: null });
+      // 1.12: the new S-Rank animation on the phone too (not on the very first read, like the PC).
+      if (!first && merged.added.length && state.settings.signals?.animateNew !== false) {
+        const view = G.analyze(state.signals);
+        const marks = Object.fromEntries((view?.channels || []).map((c) => [c.key, c.marks]));
+        const list = merged.added.slice(-5).map((r) => ({ ch: r.ch, id: r.id, kind: r.kind, name: r.name, rarity: r.rarity, pity: r.pity, sort: r.sort, time: r.time, mark: marks[r.ch]?.[r.sort] || null }));
+        setTimeout(() => emit('signals:new', list), 0);
+      }
     } catch (e) {
       if (expired(e)) await hoyoLost();
       else meta.lastError = { t: Date.now(), msg: t('hoyo.replied', e.message) };
@@ -1039,6 +1050,57 @@ async function signalsExport(format) {
     : JSON.stringify({ app: 'zzz-score', kind: 'signal-search', exportedAt: new Date().toISOString(), totals: state.signals.snapshot?.totals || null, records: rows }, null, 1);
   await nativeCall('shareText', `ZZZ-senales-${day}.${isCsv ? 'csv' : 'json'}`, isCsv ? 'text/csv' : 'application/json', text);
   return null;
+}
+// "Tu año" video (1.23). Each picture is shown on screen for a moment and Android takes its photo at the phone's
+// own resolution; the page makes the MP4 and Android writes it and opens the share menu.
+let yvStage = null;
+async function yrSnap(p) {
+  if (!NATIVE?.captureFrame) return notHere();
+  if (!yvStage) {
+    yvStage = document.createElement('div'); yvStage.id = 'yvStage';
+    yvStage.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(yvStage);
+  }
+  const w = Math.min(window.innerWidth, Math.floor(window.innerHeight * 0.8 * 0.8));
+  yvStage.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${w * 1.25}px;z-index:99999;overflow:hidden;background:#000;pointer-events:none`;
+  yvStage.innerHTML = `<div style="zoom:${w / 540};width:540px;height:675px">${String(p?.html || '')}</div>`;
+  await Promise.all([...yvStage.querySelectorAll('img')].map((im) => (im.complete ? null : new Promise((res) => { im.onload = res; im.onerror = () => { if (im.dataset.fallback && im.src !== im.dataset.fallback) { im.onerror = res; im.src = im.dataset.fallback; } else res(); }; }))));
+  await document.fonts.ready;
+  await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+  const r = yvStage.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  return nativeCall('captureFrame', Math.round(r.left * d), Math.round(r.top * d), Math.round(r.width * d), Math.round(r.height * d));
+}
+async function yrSnapDone() { yvStage?.remove(); yvStage = null; return true; }
+async function yrSaveVideo(bytes, name) {
+  if (!NATIVE?.videoBegin) return notHere();
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(0);
+  if (b.length < 64) throw new Error(t('share.badVideo'));
+  await nativeCall('videoBegin', safeName(name));
+  const STEP = 768 * 1024;
+  for (let i = 0; i < b.length; i += STEP) {
+    let s = ''; const part = b.subarray(i, i + STEP);
+    for (let k = 0; k < part.length; k += 0x8000) s += String.fromCharCode.apply(null, part.subarray(k, k + 0x8000));
+    await nativeCall('videoChunk', btoa(s));
+  }
+  await nativeCall('videoShare');
+  return null;
+}
+const audioErr = (e) => { const m = String(e?.message || e); if (m.includes('audio:bad')) return new Error(t('share.audioBad')); if (m.includes('audio:big')) return new Error(t('share.audioTooBig')); return e; };
+async function yrAudioInfo() { if (!NATIVE?.audioInfo) return null; return nativeCall('audioInfo'); }
+async function yrAudioPick() { if (!NATIVE?.audioPick) return notHere(); try { return await nativeCall('audioPick'); } catch (e) { throw audioErr(e); } }
+async function yrAudioClear() { if (!NATIVE?.audioClear) return true; return nativeCall('audioClear'); }
+async function yrAudioGet() {
+  if (!NATIVE?.audioRead) return null;
+  const chunks = []; let off = 0, total = 1;
+  while (off < total) {
+    const r = await nativeCall('audioRead', off);
+    const bin = atob(r.b64 || ''); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    chunks.push(u); off += u.length; total = Number(r.total) || 0;
+    if (!u.length) break;
+  }
+  const out = new Uint8Array(off); let p = 0; for (const c of chunks) { out.set(c, p); p += c.length; }
+  return out.buffer;
 }
 // Share images: Android draws the visible part of the page (no picture data goes through the page).
 async function shareCapture(rect) {
@@ -1343,6 +1405,7 @@ window.zzz = {
   ocrBuffer: notHere,
   captureScreenNow: notHere,
   shareCapture, shareSave: shareCaptured, shareCopy: shareCaptured, exportBuildImage,
+  yrSnap, yrSnapDone, yrSaveVideo, yrAudioInfo, yrAudioPick, yrAudioGet, yrAudioClear,
   shareArtGet: (id) => shareArtCall('shareArtGet', id),
   shareArtPick: (id) => shareArtCall('shareArtPick', id),
   shareArtClear: (id) => shareArtCall('shareArtClear', id),

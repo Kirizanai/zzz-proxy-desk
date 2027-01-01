@@ -12,6 +12,8 @@
 const HOST = 'https://www.prydwen.gg';
 const INDEX_PATH = '/zenless/characters';
 const WEEK_MS = 7 * 24 * 3600e3;
+const MONTH_MS = 30 * 24 * 3600e3; // an agent's guide that was found is read again at most once a month
+const MANUAL_MS = 3600e3;          // "Volver a leer Prydwen": one page, at most once an hour
 const RETRY_MS = 24 * 3600e3;     // a page that could not be read is tried again after a day, not on every view
 const GAP_MS = 10e3;              // robots.txt: Crawl-delay: 10
 const TIMEOUT_MS = 30e3;
@@ -60,13 +62,26 @@ function createFetcher({ fetchImpl, userAgent, now = Date.now, sleep = (ms) => n
 
 /**
  * Whether a page may be read now. `cache` is store.prydwen; key is 'index' or an agent page name.
- * A page read less than a week ago is not read again; one whose read failed waits a day.
+ * - The list of agents: once a week; a day after the last read when an agent you have is missing from it
+ *   (mode 'missing'), so new agents show up soon.
+ * - An agent's guide that was found: once a month. One that wasn't there yet, or failed: a day.
+ * - Asked by the person (mode 'manual', the "Volver a leer Prydwen" button): once an hour.
  */
-function mayFetch(cache, key, now = Date.now()) {
+function waitFor(cache, key, mode = 'auto') {
+  if (mode === 'manual') return MANUAL_MS;
+  const have = key === 'index' ? !!cache?.index?.list?.length : Object.values(cache?.agents || {}).some((e) => e?.slug === key && e.data);
+  if (!have) return RETRY_MS;
+  if (key === 'index') return mode === 'missing' ? RETRY_MS : WEEK_MS;
+  return MONTH_MS;
+}
+function mayFetch(cache, key, now = Date.now(), mode = 'auto') {
   const at = cache?.fetched?.[key];
-  if (!at) return true;
-  const have = key === 'index' ? !!cache.index?.list?.length : Object.values(cache.agents || {}).some((e) => e?.slug === key && e.data);
-  return now - at >= (have ? WEEK_MS : RETRY_MS);
+  return !at || now - at >= waitFor(cache, key, mode);
+}
+/** ms until the person may ask again for this page (0 = now). */
+function manualIn(cache, key, now = Date.now()) {
+  const at = cache?.fetched?.[key];
+  return at ? Math.max(0, at + MANUAL_MS - now) : 0;
 }
 
 // ---- checks on what the window parsed (it is our own code, but the text came from a web page)
@@ -97,4 +112,4 @@ function cleanAgent(d) {
   return empty ? null : out;
 }
 
-module.exports = { createFetcher, mayFetch, cleanIndex, cleanAgent, indexUrl, pageUrl, SLUG_RE, WEEK_MS, RETRY_MS, GAP_MS };
+module.exports = { createFetcher, mayFetch, manualIn, cleanIndex, cleanAgent, indexUrl, pageUrl, SLUG_RE, WEEK_MS, MONTH_MS, MANUAL_MS, RETRY_MS, GAP_MS };

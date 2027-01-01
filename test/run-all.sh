@@ -16,7 +16,7 @@ run() {
 echo "== motor"
 run engine-build bash -c 'cd engine && node build.mjs && cp dist/engine.cjs ../app/src/engine.cjs'
 echo "== pruebas unitarias"
-for t in notes challenges parse codes gacha rename safe-input lan-port update challenge-snapshot support provisional why; do run "$t" node "test/$t-unit.cjs"; done
+for t in notes challenges parse codes gacha rename safe-input lan-port update challenge-snapshot support provisional why prydwen; do run "$t" node "test/$t-unit.cjs"; done
 run apk-hoyo-static node mobile/test/apk-hoyo-static.cjs
 run icon-shrink xvfb-run -a app/node_modules/.bin/electron test/icon-shrink.cjs --no-sandbox
 command -v javac >/dev/null && run transfer node test/transfer.cjs || echo "salta  transfer (necesita Java)"

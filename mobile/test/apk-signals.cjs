@@ -82,6 +82,20 @@ app.whenReady().then(async () => {
     await js(`(() => { const el = document.querySelector('#yrSlide'); const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.right - 20, clientY: r.top + 100, pointerType: 'touch' }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); })()`); await wait(700);
     check('story: tapping the right side goes on', await js(`document.querySelector('.yr-prog span.now') === document.querySelectorAll('.yr-prog span')[1]`));
     await js(`document.querySelector('#yrStoryX').click()`); await wait(300);
+    // 1.12.0: video for reels on the phone (Android's photos of the page, the person's own audio, share menu).
+    await js(`document.querySelector('#yrVideo').click()`); await wait(800);
+    check('video panel opens', await js(`!document.querySelector('#yrVPanel').hidden && !!document.querySelector('#yvGo')`));
+    { const li = await js(YRL); check('video panel fits the phone', li.length === 0, li.slice(0, 4).join(' | ')); await shot('g3f-video.png'); }
+    await js(`document.querySelector('#yvPick').click()`); await wait(900);
+    check('picked audio is remembered', await js(`/gacha\.wav/.test(document.querySelector('#yrVPanel').textContent) && document.querySelector('input[value="mine"]').checked`));
+    await js(`document.querySelector('#yvGo').click()`);
+    let vdone = false;
+    for (let i = 0; i < 240 && !vdone; i++) { await wait(1000); vdone = await js(`!!window.__videoBytes || /No se pudo|could not/i.test(document.querySelector('.yr-vprog p')?.textContent || '')`); }
+    const vr = await js(`({ n: window.__videoBytes || 0, head: window.__videoHead || '', msg: document.querySelector('.yr-vprog p')?.textContent || '', frames: window.__nativeLog.filter((x) => x[0] === 'captureFrame').length, audio: window.__nativeLog.some((x) => x[0] === 'audioRead'), stage: !!document.querySelector('#yvStage') })`);
+    check('the phone makes an MP4 and opens the share menu', vr.n > 10000 && vr.head === 'ftyp', JSON.stringify(vr));
+    check('pictures are Android photos of the page, with your audio', vr.frames >= 12 && vr.audio && !vr.stage, JSON.stringify(vr));
+    await shot('g3g-video-done.png');
+    await js(`document.querySelector('#yvCancel').click()`); await wait(300);
     await js(`document.querySelectorAll('#yrModal .yr-dots button')[0].click()`); await wait(500);
     await js(`window.__nativeLog = []; document.querySelector('#yrSave').click()`); await wait(500);
     const ylog = await js(`JSON.stringify(window.__nativeLog)`);

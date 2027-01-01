@@ -1,6 +1,6 @@
-- "Your year" in Signals, renewed: a story mode that plays by itself, "Guess before you see", streak and this-year-vs-last pictures, animated numbers and bars.
-- Filters for "Your year" (pity, channel, agents or W-Engines, which pictures go out) and the full collection with ×N on repeats.
+- "Your year" as a video for reels (1080×1920): 3-2-1 questions, transitions and confetti, with the app's original sound, your own audio or no sound to use TikTok or Instagram music.
+- "Your year" renewed: story mode, "Guess before you see", streaks, this year vs last, filters and the full collection with ×N.
 - Inicio with a greeting, quick facts (battery, pity, channel days), "Agent of the day", and cards that react: "Today" orange while something is left, a full battery that glows.
 - Channel calendar in Signals: current and announced channels on a time line, with the most pulls it takes to be sure of each.
-- Settings → Look: app colour by element or automatic, and animations (transitions, holographic cards, a new S-Rank with sparks).
-- "What to change" says to look for another disc with the same main stat and better substats.
+- Settings → Look: colour by element or automatic, and animations (transitions, holographic cards, a new S-Rank with sparks).
+- Prydwen: a "Read Prydwen again" button, new agents the next day and found guides read again at most once a month.

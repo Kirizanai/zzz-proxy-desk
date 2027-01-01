@@ -1117,7 +1117,9 @@ function gcInner(b, agentId) {
     <thead><tr><td class="gc-corner"></td>${shown.map((c) => `<th scope="col">${c.head}${c.note ? `<div class="hint gc-note ${c.noteCls || ''}" ${c.noteCls ? 'aria-live="polite"' : ''}>${c.note}</div>` : ''}</th>`).join('')}</tr></thead>
     <tbody>${GC_ROWS.map(([k, label]) => `<tr><th scope="row">${h(t(label))}</th>${shown.map((c) => `<td data-src="${c.head}">${c.cells[k] || '<span class="hint">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const entry = st.entry;
-  const source = p.prydwen && pry ? `<p class="hint gc-foot">${h(t('gc.credit'))} <a href="#" data-gc-open>${h(t('gc.openPage'))}</a>.${entry?.at ? ` ${h(t('gc.readOn', new Date(entry.at).toLocaleDateString(loc())))}` : ''}${entry?.data?.variants > 1 ? ` ${h(t('gc.variants'))}` : ''}</p>` : '';
+  const waitMin = Math.ceil(Math.max(0, (st.manualAt || 0) - Date.now()) / 60000);
+  const reread = p.prydwen && pry && !st.busy ? (waitMin > 0 ? `<span class="hint gc-reread-wait">${h(t('gc.rereadWait', waitMin))}</span>` : `<button type="button" class="btn small" data-gc-reread>${h(t('gc.reread'))}</button>`) : '';
+  const source = p.prydwen && pry ? `<div class="gc-foot-row"><p class="hint gc-foot">${h(t('gc.credit'))} <a href="#" data-gc-open>${h(t('gc.openPage'))}</a>.${entry?.at ? ` ${h(t(entry.data ? 'gc.readOn' : 'gc.readOnNone', new Date(entry.at).toLocaleDateString(loc())))}` : ''}${entry?.data?.variants > 1 ? ` ${h(t('gc.variants'))}` : ''}</p>${reread}</div>` : '';
   const legend = keys.official && keys.prydwen ? `<p class="hint gc-legend"><span class="gc-swatch" aria-hidden="true"></span>${h(t('gc.bothLegend'))}</p>` : '';
   const whyHint = shown.length ? `<p class="hint gc-whyhint">${h(t('why.hint'))}</p>` : '';
   return `<div class="guide-head"><h3 class="section-title">${h(t('gc.title'))}</h3>${toggles}</div>${whyHint}${table}${legend}${source}`;
@@ -1152,6 +1154,7 @@ function wireCompare(agentId, b) {
   box.addEventListener('click', (e) => {
     const why = e.target.closest('[data-gc-why]');
     if (why) { void gcToggleWhy(why, agentId); return; }
+    if (e.target.closest('[data-gc-reread]')) { void gcLoad(agentId, { manual: true }); return; }
     if (!e.target.closest('[data-gc-open]')) return;
     e.preventDefault();
     const url = S.gc[agentId]?.url;
@@ -1160,7 +1163,8 @@ function wireCompare(agentId, b) {
   gcLoad(agentId);
 }
 
-async function gcLoad(agentId) {
+// manual: the "Volver a leer Prydwen" button (one page, at most once an hour; see prydwen.js).
+async function gcLoad(agentId, { manual = false } = {}) {
   if (!gcPrefs().prydwen || !pryAvailable()) return;
   const id = String(agentId);
   const st = S.gc[id] = S.gc[id] || {};
@@ -1168,8 +1172,18 @@ async function gcLoad(agentId) {
   st.busy = true; st.error = ''; st.none = false;
   try {
     const got = await window.zzz.prydwenGet(id);
-    st.entry = got.entry; st.url = got.url;
+    st.entry = got.entry; st.url = got.url; st.manualAt = Date.now() + (got.manualIn || 0);
     gcRefresh(agentId);
+    if (manual && got.manualIn > 0) return;
+    if (manual && got.entry) {
+      // Just this agent's page again.
+      st.url = `https://www.prydwen.gg/zenless/characters/${got.entry.slug}`;
+      st.until = Date.now(); st.loading = true; gcRefresh(agentId); gcTick(agentId);
+      const res = await window.zzz.prydwenFetch({ slug: got.entry.slug, mode: 'manual' });
+      if (res?.html) { const data = prydwenParseAgent(res.html); const saved = await window.zzz.prydwenSave({ agentId: id, slug: got.entry.slug, data, none: !data }); st.entry = saved.entry; }
+      st.manualAt = Date.now() + 3600e3;
+      return;
+    }
     if (got.entry && !got.entryDue) return;
     let list = got.index?.list || [];
     const waitFor = async (steps) => {
@@ -1181,7 +1195,16 @@ async function gcLoad(agentId) {
       const res = await window.zzz.prydwenFetch({ index: true });
       if (res?.html) { const parsed = prydwenParseIndex(res.html); const saved = await window.zzz.prydwenSave({ index: parsed }); list = saved.index?.list || parsed; }
     }
-    const slug = prydwenMatch(list).get(id) || got.entry?.slug;
+    let slug = prydwenMatch(list).get(id) || got.entry?.slug;
+    if (!slug && !got.indexDue) {
+      // Not in Prydwen's list: a new agent. The list is read again a day after the last read (or now, when
+      // asked with the button), not a week.
+      await waitFor(2);
+      st.loading = true; gcRefresh(agentId); gcTick(agentId);
+      const res = await window.zzz.prydwenFetch({ index: true, mode: manual ? 'manual' : 'missing' });
+      if (res?.html) { const parsed = prydwenParseIndex(res.html); const saved = await window.zzz.prydwenSave({ index: parsed }); list = saved.index?.list || parsed; slug = prydwenMatch(list).get(id); }
+      if (manual) st.manualAt = Date.now() + 3600e3;
+    }
     if (!slug) { st.none = true; return; }
     st.url = `https://www.prydwen.gg/zenless/characters/${slug}`;
     await waitFor(1);

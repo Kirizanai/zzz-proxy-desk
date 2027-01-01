@@ -31,7 +31,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     await js(`document.querySelector('#netLive').click()`); await wait(700);
     check(await js(`S.view === 'settings' && document.querySelector('#actDetails')?.open === true`), '"Ver actividad" opens it');
     // 3. Settings: what it does and does not, activity and your data.
-    await js(`S.view = 'settings'; renderRoster(); render()`); await wait(1500);
+    await js(`S.view = 'home'; renderRoster(); render(); S.view = 'settings'; renderRoster(); render()`); await wait(1500);
     check(await js(`!!document.querySelector('.g-privacy') && document.querySelectorAll('.pv-facts li').length >= 6`), 'privacy group with what it does and does not');
     check(await js(`document.querySelector('#actDetails') && !document.querySelector('#actDetails').open && !document.querySelector('#actBody').innerText.trim()`), '"Actividad de red" stays closed until opened');
     await js(`document.querySelector('#actDetails summary').click()`); await wait(300);

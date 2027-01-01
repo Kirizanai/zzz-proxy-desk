@@ -1798,6 +1798,69 @@ function registerIpc() {
     return artUrl(dest);
   });
   // Several images at once (the year summary): one folder prompt, then a PNG per image.
+  // ---- "Tu año" as a video (1.23). The page makes the MP4; this side only saves it, after checking it is one.
+  ipcMain.handle('video:save', async (_e, bytes, name) => {
+    const buf = Buffer.from(bytes instanceof Uint8Array ? bytes : []);
+    if (buf.length < 64 || buf.length > 400 * 1024 * 1024 || buf.slice(4, 8).toString('latin1') !== 'ftyp') throw new Error(t('share.badVideo'));
+    const safe = String(name || 'ZZZ-video').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'ZZZ-video';
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('videos'), `${safe}.mp4`), filters: [{ name: 'MP4', extensions: ['mp4'] }] });
+    if (r.canceled || !r.filePath) return null;
+    fs.writeFileSync(r.filePath, buf);
+    return r.filePath;
+  });
+  // Pictures for the video: a hidden window (offscreen, no preload, sandboxed) draws each picture at 1080 px wide,
+  // in two halves (a window can't be taller than the screen), which the page puts back together.
+  let snapWin = null, snapReady = null, snapIdle = null;
+  const snapClose = () => { clearTimeout(snapIdle); snapIdle = null; try { snapWin?.destroy(); } catch { /* gone */ } snapWin = null; snapReady = null; };
+  const snapOpen = () => {
+    if (snapReady) return snapReady;
+    snapWin = new BrowserWindow({ show: false, width: 1080, height: 675, useContentSize: true, frame: false, paintWhenInitiallyHidden: true,
+      webPreferences: { offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false, zoomFactor: 2, backgroundThrottling: false, spellcheck: false } });
+    snapWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    snapWin.webContents.on('will-navigate', (e) => e.preventDefault());
+    snapReady = snapWin.loadFile(path.join(ROOT, 'renderer', 'video-frame.html')).then(() => { snapWin.webContents.setZoomFactor(2); });
+    snapReady.catch(() => snapClose());
+    return snapReady;
+  };
+  ipcMain.handle('video:snap', async (_e, p) => {
+    const html = String(p?.html || '');
+    if (html.length > 400000) throw new Error('too big');
+    await snapOpen();
+    clearTimeout(snapIdle); snapIdle = setTimeout(snapClose, 60000);
+    const payload = { html, vars: String(p?.vars || '').slice(0, 4000), cls: String(p?.cls || '').slice(0, 300), lang: p?.lang === 'en' ? 'en' : 'es' };
+    await snapWin.webContents.executeJavaScript(`window.yvRender(${JSON.stringify(payload)})`);
+    const halves = [];
+    for (const half of [0, 1]) {
+      await snapWin.webContents.executeJavaScript(`window.yvHalf(${half})`);
+      const img = await snapWin.webContents.capturePage();
+      halves.push(`data:image/jpeg;base64,${img.toJPEG(92).toString('base64')}`);
+    }
+    return halves;
+  });
+  ipcMain.handle('video:snapDone', async () => { snapClose(); return true; });
+  // The person's own audio for the video: one file, copied into this app's folder (at most 20 MB), never sent anywhere.
+  const AUDIO_EXT = ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'];
+  const audioDir = () => path.join(app.getPath('userData'), 'video-audio');
+  const audioFile = () => { try { const f = fs.readdirSync(audioDir()).find((x) => /^audio\.[a-z0-9]+$/.test(x)); return f ? path.join(audioDir(), f) : null; } catch { return null; } };
+  const audioMeta = () => { try { return JSON.parse(fs.readFileSync(path.join(audioDir(), 'name.json'), 'utf8')); } catch { return null; } };
+  const looksAudio = (b) => b.slice(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) || b.slice(4, 8).toString('latin1') === 'ftyp'
+    || (b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WAVE') || b.slice(0, 4).toString('latin1') === 'OggS' || b.slice(0, 4).toString('latin1') === 'fLaC';
+  ipcMain.handle('video:audioInfo', async () => { const f = audioFile(); return f ? { name: String(audioMeta()?.name || path.basename(f)).slice(0, 80), size: fs.statSync(f).size } : null; });
+  ipcMain.handle('video:audioPick', async () => {
+    const r = await dialog.showOpenDialog(win, { title: t('share.pickAudio'), properties: ['openFile'], filters: [{ name: t('share.audio'), extensions: AUDIO_EXT }] });
+    if (r.canceled || !r.filePaths?.[0]) return null;
+    const src = r.filePaths[0];
+    if (fs.statSync(src).size > 20 * 1024 * 1024) throw new Error(t('share.audioTooBig'));
+    const buf = fs.readFileSync(src);
+    const ext = path.extname(src).slice(1).toLowerCase();
+    if (!AUDIO_EXT.includes(ext) || !looksAudio(buf)) throw new Error(t('share.audioBad'));
+    fs.rmSync(audioDir(), { recursive: true, force: true }); fs.mkdirSync(audioDir(), { recursive: true });
+    fs.writeFileSync(path.join(audioDir(), `audio.${ext}`), buf);
+    fs.writeFileSync(path.join(audioDir(), 'name.json'), JSON.stringify({ name: path.basename(src).slice(0, 80) }));
+    return { name: path.basename(src).slice(0, 80), size: buf.length };
+  });
+  ipcMain.handle('video:audioGet', async () => { const f = audioFile(); return f ? fs.readFileSync(f) : null; });
+  ipcMain.handle('video:audioClear', async () => { fs.rmSync(audioDir(), { recursive: true, force: true }); return true; });
   ipcMain.handle('share:saveMany', async (_e, items) => {
     if (!Array.isArray(items) || !items.length || items.length > 12) return null;
     const r = await dialog.showOpenDialog(win, { title: t('share.pickFolder'), defaultPath: app.getPath('pictures'), properties: ['openDirectory', 'createDirectory'] });
@@ -1824,14 +1887,15 @@ function registerIpc() {
     const id = String(agentId || '');
     const c = store.prydwen;
     const entry = /^\d{1,8}$/.test(id) ? c.agents[id] || null : null;
-    return { index: c.index, entry, indexDue: PRY.mayFetch(c, 'index'), entryDue: !entry || PRY.mayFetch(c, entry.slug), url: entry ? PRY.pageUrl(entry.slug) : PRY.indexUrl() };
+    return { index: c.index, entry, indexDue: PRY.mayFetch(c, 'index'), entryDue: !entry || PRY.mayFetch(c, entry.slug), manualIn: PRY.manualIn(c, entry ? entry.slug : 'index'), url: entry ? PRY.pageUrl(entry.slug) : PRY.indexUrl() };
   });
   ipcMain.handle('prydwen:wait', async () => ({ ms: prydwenFetcher().waitMs(), gap: PRY.GAP_MS }));
   ipcMain.handle('prydwen:fetch', async (_e, req) => {
     if (!store.settings.guides?.prydwen) throw new Error(t('gc.off'));
     const key = req?.index ? 'index' : String(req?.slug || '');
     if (key !== 'index' && !PRY.SLUG_RE.test(key)) throw new Error('bad page name');
-    if (!PRY.mayFetch(store.prydwen, key)) return { skipped: true };
+    const mode = ['missing', 'manual'].includes(req?.mode) ? req.mode : 'auto';
+    if (!PRY.mayFetch(store.prydwen, key, Date.now(), mode)) return { skipped: true, manualIn: PRY.manualIn(store.prydwen, key) };
     const before = store.prydwen.fetched[key];
     store.prydwen.fetched[key] = Date.now(); saveStore();
     try {
@@ -2012,7 +2076,7 @@ const fileSize = (f) => { try { const st = fs.statSync(f); if (st.isFile()) retu
 function dataInfo() {
   const dir = app.getPath('userData');
   const items = [
-    ['store', 'store.json'], ['activity', 'activity.json'], ['session', 'Partitions'], ['gameData', 'data-cache'], ['phone', 'paired-phones.bin'], ['failedShots', 'ocr-fallos'],
+    ['store', 'store.json'], ['activity', 'activity.json'], ['session', 'Partitions'], ['gameData', 'data-cache'], ['phone', 'paired-phones.bin'], ['failedShots', 'ocr-fallos'], ['shareArt', 'share-art'], ['videoAudio', 'video-audio'],
   ].map(([what, name]) => ({ what, name, bytes: fileSize(path.join(dir, name)) })).filter((x) => x.bytes > 0);
   return { dir, items, captures: store.capture?.folderPath || null };
 }
@@ -2027,7 +2091,7 @@ async function wipeAllData() {
   wiped = true; clearTimeout(saveTimer); // nothing may write the store again
   const dir = app.getPath('userData');
   phonePairs = []; // forget paired phones too
-  for (const name of ['store.json', 'activity.json', 'paired-phones.bin', 'data-cache', 'data-staging', 'ocr-fallos']) {
+  for (const name of ['store.json', 'activity.json', 'paired-phones.bin', 'data-cache', 'data-staging', 'ocr-fallos', 'share-art', 'video-audio']) {
     try { fs.rmSync(path.join(dir, name), { recursive: true, force: true }); } catch (e) { console.error('wipe', name, e.message); }
   }
   app.relaunch({ args: process.argv.slice(1).filter((a) => a !== '--hidden') });

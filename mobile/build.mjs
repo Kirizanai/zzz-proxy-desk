@@ -22,6 +22,7 @@ const copy = (src, dst) => { fs.mkdirSync(path.dirname(dst), { recursive: true }
 const shared = fs.readdirSync(path.join(app, 'renderer')).filter((f) => /^app(-[a-z]+)?\.js$/.test(f) || f === 'i18n.js' || f === 'styles.css');
 for (const f of shared) copy(path.join(app, 'renderer', f), path.join(out, 'renderer', f));
 for (const f of fs.readdirSync(path.join(app, 'renderer/fonts'))) copy(path.join(app, 'renderer/fonts', f), path.join(out, 'renderer/fonts', f));
+for (const f of fs.readdirSync(path.join(app, 'renderer/vendor'))) copy(path.join(app, 'renderer/vendor', f), path.join(out, 'renderer/vendor', f));
 let html = fs.readFileSync(path.join(app, 'renderer/index.html'), 'utf8');
 const inject = (a, b) => { if (!html.includes(a)) throw new Error(`index.html: missing ${a}`); html = html.replace(a, b); };
 inject('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n  <meta name="theme-color" content="#0d0d10">');

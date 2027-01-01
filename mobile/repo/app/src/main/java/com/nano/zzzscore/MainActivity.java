@@ -13,6 +13,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.OpenableColumns;
+import android.database.Cursor;
+import android.util.Base64;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -74,6 +77,7 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK = 41;
     private static final int REQ_SAVE_BUILD = 42;
     private static final int REQ_PICK_SHARE_ART = 43;
+    private static final int REQ_PICK_AUDIO = 44;
     private static final int MAX_BODY = 8 * 1024 * 1024;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -428,6 +432,109 @@ public class MainActivity extends Activity {
             });
         }
 
+        // ---- "Tu año" as a video (1.23). The page makes the MP4; these only take pictures of the page, write the
+        // file and open the share menu, and keep the person's own audio for it (in this app's files, never sent).
+
+        /** One picture of the video: a part of the visible page (device pixels), handed back as a JPEG. */
+        @JavascriptInterface
+        public void captureFrame(String id, int x, int y, int w, int h) {
+            main.post(() -> captureFrameNow(id, x, y, w, h));
+        }
+
+        @JavascriptInterface
+        public void videoBegin(String id, String name) {
+            imageExports.execute(() -> {
+                try {
+                    closeVideo();
+                    videoFile = new File(shareDir(), safeName(name) + ".mp4");
+                    videoOut = new FileOutputStream(videoFile);
+                    videoBytes = 0;
+                    done(id, "true");
+                } catch (Exception e) {
+                    fail(id, "write");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void videoChunk(String id, String b64) {
+            imageExports.execute(() -> {
+                try {
+                    if (videoOut == null || b64 == null || b64.length() > 3 * 1024 * 1024) throw new IOException("no video");
+                    byte[] b = Base64.decode(b64, Base64.NO_WRAP);
+                    videoBytes += b.length;
+                    if (videoBytes > 400L * 1024 * 1024) throw new IOException("too big");
+                    videoOut.write(b);
+                    done(id, "true");
+                } catch (Exception e) {
+                    closeVideo();
+                    fail(id, "write");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void videoShare(String id) {
+            imageExports.execute(() -> {
+                File f = videoFile;
+                closeVideo();
+                if (f == null || !f.isFile() || f.length() < 64) { fail(id, "nothing"); return; }
+                main.post(() -> share(id, f, "video/mp4"));
+            });
+        }
+
+        @JavascriptInterface
+        public void audioPick(String id) {
+            main.post(() -> startAudioPick(id));
+        }
+
+        @JavascriptInterface
+        public void audioInfo(String id) {
+            imageExports.execute(() -> {
+                try {
+                    File f = new File(audioDir(), "audio.bin");
+                    if (!f.isFile()) { done(id, "null"); return; }
+                    JSONObject o = new JSONObject();
+                    o.put("name", readSmall(new File(audioDir(), "name.txt")));
+                    o.put("size", f.length());
+                    done(id, o.toString());
+                } catch (Exception e) {
+                    done(id, "null");
+                }
+            });
+        }
+
+        /** The kept audio, 1 MB at a time (base64), so no single message is too large. */
+        @JavascriptInterface
+        public void audioRead(String id, int offset) {
+            imageExports.execute(() -> {
+                File f = new File(audioDir(), "audio.bin");
+                try (FileInputStream in = new FileInputStream(f)) {
+                    long total = f.length();
+                    if (offset < 0 || offset > total) throw new IOException("offset");
+                    long skipped = in.skip(offset);
+                    if (skipped != offset) throw new IOException("skip");
+                    byte[] b = new byte[(int) Math.min(1024 * 1024, total - offset)];
+                    int n = 0;
+                    while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; }
+                    JSONObject o = new JSONObject();
+                    o.put("b64", Base64.encodeToString(b, 0, n, Base64.NO_WRAP));
+                    o.put("total", total);
+                    done(id, o.toString());
+                } catch (Exception e) {
+                    fail(id, "audio");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void audioClear(String id) {
+            imageExports.execute(() -> {
+                deleteTree(audioDir());
+                done(id, "true");
+            });
+        }
+
         /** Shares a text file made by the page (CSV or JSON export of the Signal Search records). */
         @JavascriptInterface
         public void shareText(String id, String name, String mime, String text) {
@@ -500,6 +607,133 @@ public class MainActivity extends Activity {
             if (part != null && part != full) part.recycle();
             if (full != null) full.recycle();
         }
+    }
+
+    // ------------------------------------------------------------------ "Tu año" video
+    private File videoFile;
+    private FileOutputStream videoOut;
+    private long videoBytes;
+    private Bitmap frameFull;
+    private String pendingAudioId;
+
+    private void closeVideo() {
+        try { if (videoOut != null) videoOut.close(); } catch (IOException ignored) { }
+        videoOut = null;
+    }
+
+    private void captureFrameNow(String id, int x, int y, int w, int h) {
+        if (web == null || web.getWidth() <= 0 || web.getHeight() <= 0) { fail(id, "nothing"); return; }
+        int left = Math.max(0, Math.min(x, web.getWidth() - 1));
+        int top = Math.max(0, Math.min(y, web.getHeight() - 1));
+        int cw = Math.max(1, Math.min(w, web.getWidth() - left));
+        int ch = Math.max(1, Math.min(h, web.getHeight() - top));
+        try {
+            if (frameFull == null || frameFull.getWidth() != web.getWidth() || frameFull.getHeight() != web.getHeight()) {
+                if (frameFull != null) frameFull.recycle();
+                frameFull = Bitmap.createBitmap(web.getWidth(), web.getHeight(), Bitmap.Config.ARGB_8888);
+            }
+            web.draw(new Canvas(frameFull));
+            Bitmap part = Bitmap.createBitmap(frameFull, left, top, cw, ch);
+            imageExports.execute(() -> {
+                try (ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
+                    part.compress(Bitmap.CompressFormat.JPEG, 92, buf);
+                    done(id, JSONObject.quote("data:image/jpeg;base64," + Base64.encodeToString(buf.toByteArray(), Base64.NO_WRAP)));
+                } catch (Exception | OutOfMemoryError e) {
+                    fail(id, "capture");
+                } finally {
+                    part.recycle();
+                }
+            });
+        } catch (Exception | OutOfMemoryError e) {
+            fail(id, "capture");
+        }
+    }
+
+    private File audioDir() {
+        return new File(getFilesDir(), "video-audio");
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        if (f.exists() && !f.delete()) f.deleteOnExit();
+    }
+
+    private static String readSmall(File f) {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[400];
+            int n = in.read(b);
+            return n > 0 ? new String(b, 0, n, StandardCharsets.UTF_8) : "";
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    private void startAudioPick(String id) {
+        if (pendingAudioId != null) fail(pendingAudioId, "replaced");
+        pendingAudioId = id;
+        Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+        pick.setType("audio/*");
+        pick.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(Intent.createChooser(pick, null), REQ_PICK_AUDIO);
+        } catch (ActivityNotFoundException e) {
+            pendingAudioId = null;
+            fail(id, "no picker");
+        }
+    }
+
+    private static boolean looksAudio(byte[] b, int n) {
+        if (n < 12) return false;
+        String head4 = new String(b, 0, 4, StandardCharsets.ISO_8859_1);
+        String at4 = new String(b, 4, 4, StandardCharsets.ISO_8859_1);
+        return head4.startsWith("ID3") || ((b[0] & 0xff) == 0xff && (b[1] & 0xe0) == 0xe0) || "ftyp".equals(at4)
+            || ("RIFF".equals(head4) && "WAVE".equals(new String(b, 8, 4, StandardCharsets.ISO_8859_1))) || "OggS".equals(head4) || "fLaC".equals(head4);
+    }
+
+    private void finishAudioPick(Uri source) {
+        String id = pendingAudioId;
+        pendingAudioId = null;
+        if (id == null) return;
+        if (!isContent(source)) { done(id, "null"); return; }
+        imageExports.execute(() -> {
+            String name = "audio";
+            try (Cursor c = getContentResolver().query(source, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+                if (c != null && c.moveToFirst()) { String n = c.getString(0); if (n != null) name = n; }
+            } catch (Exception ignored) { }
+            if (name.length() > 80) name = name.substring(0, 80);
+            File tmp = new File(getCacheDir(), "audio-pick.bin");
+            try (InputStream in = getContentResolver().openInputStream(source); OutputStream out = new FileOutputStream(tmp)) {
+                if (in == null) throw new IOException("no stream");
+                byte[] b = new byte[65536];
+                byte[] head = new byte[16];
+                int headN = 0;
+                long total = 0;
+                int n;
+                while ((n = in.read(b)) > 0) {
+                    if (headN < head.length) { int k = Math.min(head.length - headN, n); System.arraycopy(b, 0, head, headN, k); headN += k; }
+                    total += n;
+                    if (total > 20L * 1024 * 1024) throw new IOException("too big");
+                    out.write(b, 0, n);
+                }
+                if (!looksAudio(head, headN)) throw new IllegalArgumentException("not audio");
+            } catch (IllegalArgumentException e) {
+                tmp.delete(); fail(id, "audio:bad"); return;
+            } catch (Exception e) {
+                tmp.delete(); fail(id, "audio:big"); return;
+            }
+            try {
+                deleteTree(audioDir());
+                if (!audioDir().mkdirs() || !tmp.renameTo(new File(audioDir(), "audio.bin"))) throw new IOException("keep");
+                try (OutputStream o = new FileOutputStream(new File(audioDir(), "name.txt"))) { o.write(name.getBytes(StandardCharsets.UTF_8)); }
+                JSONObject r = new JSONObject();
+                r.put("name", name);
+                r.put("size", new File(audioDir(), "audio.bin").length());
+                done(id, r.toString());
+            } catch (Exception e) {
+                fail(id, "write");
+            }
+        });
     }
 
     private void share(String id, File f, String mime) {
@@ -962,6 +1196,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_AUDIO) {
+            finishAudioPick(resultCode == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
         if (requestCode == REQ_PICK_SHARE_ART) {
             finishShareArtPick(resultCode == RESULT_OK && data != null ? data.getData() : null);
             return;

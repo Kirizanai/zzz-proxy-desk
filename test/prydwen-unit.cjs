@@ -1,0 +1,12 @@
+const P = require('../app/src/prydwen.js'); const a = require('assert');
+const D = 86400e3, now = 100 * D;
+const c = { index: { list: [{ slug: 'x', name: 'X' }] }, agents: { 1: { slug: 'x', data: {} }, 2: { slug: 'y', data: null } }, fetched: { index: now - 2 * D, x: now - 10 * D, y: now - 2 * 3600e3 } };
+a.equal(P.mayFetch(c, 'index', now), false, 'index weekly');
+a.equal(P.mayFetch(c, 'index', now, 'missing'), true, 'index after a day when missing');
+a.equal(P.mayFetch(c, 'x', now), false, 'found guide not weekly');
+a.equal(P.mayFetch(c, 'x', now + 21 * D), true, 'found guide monthly');
+a.equal(P.mayFetch(c, 'y', now), false, 'no guide: waits a day');
+a.equal(P.mayFetch(c, 'y', now, 'manual'), true, 'manual after an hour');
+a.equal(P.mayFetch({ ...c, fetched: { ...c.fetched, y: now - 60e3 } }, 'y', now, 'manual'), false, 'manual not within an hour');
+a.ok(P.manualIn({ fetched: { y: now - 60e3 } }, 'y', now) > 3500e3);
+console.log('prydwen rules ok');

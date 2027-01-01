@@ -91,6 +91,19 @@ module.exports = async ({ win }) => {
     await shot('v123-story.png');
     await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await wait(400);
     check(await js(`!document.querySelector('#yrModal').classList.contains('story') && !document.querySelector('#yrModal').hidden`), 'Escape leaves story mode only');
+    // Video for reels: the panel, and a short video made with two pictures (the real steps, smaller).
+    await js(`document.querySelector('#yrVideo').click()`); await wait(800);
+    check(await js(`!document.querySelector('#yrVPanel').hidden && document.querySelectorAll('#yrVPanel input[name=yvA]').length === 3 && document.querySelector('#yrVPanel input[value=app]').checked && document.querySelector('#yrVPanel input[value=mine]').disabled`), 'video panel: app sound by default, own audio, no sound');
+    await layout('video panel', LAYOUT_YR); await shot('v123-video-panel.png');
+    const vid = await js(`(async () => { const view = S.signals.view, year = yearRecapYears(view)[0], d = yearRecapData(view, year); const html = yearSlides(d).slice(0, 2);
+      const slides = html.map((x, i) => ({ html: x, key: /yr-slide yr-(\\w+)/.exec(x)[1], guess: i === 1 ? { q: 'q', opts: [['yes', 'Sí'], ['no', 'No']], right: ['yes'], half: false } : null }));
+      const r = await yrMakeVideo({ slides, year }); const b = r.bytes; const txt = String.fromCharCode(...b.subarray(0, 4096));
+      const r2 = await yrMakeVideo({ slides: slides.slice(0, 1), year, silent: true });
+      return { n: b.length, ftyp: String.fromCharCode(...b.subarray(4, 8)), avc: txt.includes('avc1') || String.fromCharCode(...b.subarray(b.length - 200000)).includes('avc1'), audio: r.audio, sec: r.seconds, silentAudio: r2.audio }; })()`);
+    check(vid.ftyp === 'ftyp' && vid.n > 100000 && vid.sec > 10, `video is an MP4 (${JSON.stringify(vid)})`);
+    check(!!vid.audio && vid.silentAudio === null, 'app sound by default; "no sound" has no audio track');
+    check(await js(`!document.querySelector('#yvStage')`), 'nothing left on screen after the video');
+    await js(`document.querySelector('#yvCancel').click()`); await wait(300);
     await js(`document.querySelector('#yrClose').click()`); await wait(300);
     await js(`sgSetPref({ yrGuess: true })`);
     // ---- Layout: Spanish and English, wide and narrow

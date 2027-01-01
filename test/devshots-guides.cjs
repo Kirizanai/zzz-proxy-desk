@@ -66,7 +66,18 @@ module.exports = async ({ app, win, store, saveStore, setPrydwenFetch }) => {
     check(!s.both.some((n) => /Steel Cushion/.test(n)), 'what only one guide lists is not tagged');
     check(await js(`document.querySelectorAll('#gcBox .gc-chips .gc-op').length > 0`), 'stat priorities are chips with operators');
     check(!(await js('window.__ran')), 'nothing from the page runs');
-    check(/Prydwen\.gg/.test(s.foot) && /pública/.test(s.foot) && !/permiso/.test(s.foot) && /semana/.test(s.foot), 'credit, public source and weekly read are stated, with no permission claim');
+    check(/Prydwen\.gg/.test(s.foot) && /pública/.test(s.foot) && !/permiso/.test(s.foot) && /una vez al mes/.test(s.foot), 'credit, public source and monthly read are stated, with no permission claim');
+    // 1.23: "Volver a leer Prydwen" reads just this agent's page, once an hour at most.
+    {
+      const n0 = fetched.length;
+      store.prydwen.fetched.sunbringer -= 2 * 3600e3; // the first read was "over an hour ago"
+      await js(`document.querySelector('[data-gc-reread]').click()`); await wait(12500);
+      const r = await js(`({ wait: document.querySelector('.gc-reread-wait')?.textContent || '', btn: !!document.querySelector('[data-gc-reread]') })`);
+      check(fetched.length === n0 + 1 && fetched[n0].url.endsWith('/sunbringer'), `button reads only this agent's page (${fetched.length - n0})`);
+      check(!r.btn && /\d+ min/.test(r.wait), `then it waits an hour (${r.wait})`);
+      const again = await js(`window.zzz.prydwenFetch({ slug: 'sunbringer', mode: 'manual' })`);
+      check(again?.skipped === true && fetched.length === n0 + 1, 'asking again within the hour reads nothing');
+    }
     const marks = await js(`[...document.querySelectorAll('#gcBox tbody tr')].map((tr) => tr.children[2]?.querySelectorAll('.ic.ok').length || 0)`);
     check(marks[0] >= 1 && marks[1] >= 1, `equipped W-Engine and 4-piece set are ticked (${marks.join(',')})`);
     await shot('g2-both.png');
@@ -97,7 +108,7 @@ module.exports = async ({ app, win, store, saveStore, setPrydwenFetch }) => {
 
     // 3. Opening the agent again reads nothing (kept for a week).
     await open('1601');
-    check(fetched.length === 2, 'reopening the agent reads nothing new');
+    check(fetched.length === 3, 'reopening the agent reads nothing new');
     const direct = await js(`window.zzz.prydwenFetch({ slug: 'sunbringer' })`);
     check(direct?.skipped === true, 'the page cannot be read again within the week');
 
@@ -121,12 +132,15 @@ module.exports = async ({ app, win, store, saveStore, setPrydwenFetch }) => {
     const txt = await js(`(() => { const st = { until: Date.now() + 7600, loading: true }; return gcLoadingText(st); })()`);
     check(/lista en 8 s/.test(txt) && /primera vez/.test(txt), `countdown text (${txt})`);
 
-    // 5. A week later the agent page is read again (the list is not, it was read the same day).
+    // 5. A found guide waits a month (1.23); after that only the agent page is read again.
     store.prydwen.fetched.sunbringer -= 8 * 24 * 3600e3;
+    await open('1601'); await wait(800);
+    check(fetched.length === 3, `a week later a found guide is not read again (${fetched.length} reads)`);
+    store.prydwen.fetched.sunbringer -= 23 * 24 * 3600e3;
     store.prydwen.fetched.index -= 1 * 24 * 3600e3;
     await open('1601');
     await wait(800);
-    check(fetched.length === 3 && fetched[2].url.endsWith('/sunbringer'), `after a week only the agent page is read again (${fetched.length} reads)`);
+    check(fetched.length === 4 && fetched[3].url.endsWith('/sunbringer'), `after a month only the agent page is read again (${fetched.length} reads)`);
 
     // 6. An agent whose Prydwen page has no build: says so, and does not read it again on the next view.
     const before = fetched.length;

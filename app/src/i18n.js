@@ -37,6 +37,11 @@ const T = {
   'share.pickFolder': ['Elige la carpeta para guardar las imágenes', 'Choose the folder for the pictures'],
   'share.pickArt': ['Elige una imagen para la tarjeta', 'Choose a picture for the card'],
   'share.images': ['Imágenes', 'Pictures'],
+  'share.badVideo': ['No se pudo guardar: el video no salió bien.', 'Could not save: the video did not come out right.'],
+  'share.pickAudio': ['Elegir audio para el video', 'Pick audio for the video'],
+  'share.audio': ['Audio', 'Audio'],
+  'share.audioTooBig': ['El audio es muy pesado (máximo 20 MB).', 'The audio is too large (20 MB at most).'],
+  'share.audioBad': ['Ese archivo no parece un audio (MP3, M4A, WAV, OGG o FLAC).', 'That file does not look like audio (MP3, M4A, WAV, OGG or FLAC).'],
   'share.artTooBig': ['La imagen es muy pesada (máximo 25 MB).', 'The picture is too large (25 MB at most).'],
   // new version notice
   'upd.notifyTitle': [(v) => `Hay una versión nueva: PC ${v}`, (v) => `A new version is out: PC ${v}`],

@@ -462,7 +462,7 @@ function privacyCards() {
   return [
     `<section class="gcard pv-card"><h4>${h(t('pv.title'))}</h4><ul class="pv-facts">${facts}</ul></section>`,
     // Closed until opened (or until "Ver actividad" in the sidebar brings you here).
-    `<section class="gcard pv-card" id="actSec"><details id="actDetails" class="act-details"><summary><h4>${h(t('act.title'))}</h4><span class="hint act-open">${h(t('act.show'))}</span></summary><p class="hint">${h(t('act.hint'))}</p><div id="actBody"><p class="hint">${h(t('cmp.calculating'))}</p></div></details></section>`,
+    `<section class="gcard pv-card" id="actSec"><details id="actDetails" class="act-details" ${actKeep ? 'open' : ''}><summary><h4>${h(t('act.title'))}</h4><span class="hint act-open">${h(t('act.show'))}</span></summary><p class="hint">${h(t('act.hint'))}</p><div id="actBody"><p class="hint">${h(t('cmp.calculating'))}</p></div></details></section>`,
     `<section class="gcard pv-card" id="myDataSec"><h4>${h(t('md.title'))}</h4><div id="myDataBody"><p class="hint">${h(t('cmp.calculating'))}</p></div></section>`,
   ];
 }
@@ -625,8 +625,11 @@ function applyLook() {
   document.body.classList.toggle('no-motion', L.motion === false);
 }
 let lastView = null;
+// "Actividad de red" stays open when Ajustes is drawn again by itself (a sync or a data update finishing).
+let actKeep = false;
 function render() {
   applyLook();
+  actKeep = lastView === 'settings:' && S.view === 'settings' && !!$('#actDetails')?.open;
   const changed = lastView !== `${S.view}:${S.view === 'build' ? S.selected : ''}`;
   lastView = `${S.view}:${S.view === 'build' ? S.selected : ''}`;
   renderView();

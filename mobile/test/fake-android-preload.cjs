@@ -100,6 +100,37 @@ window.ZZZNative = {
   notifyAsk(id) { window.__nativeLog.push(['notifyAsk']); window.__fakeNotify = true; setTimeout(() => window.__native.done(id, JSON.stringify({ enabled: true })), 20); },
   // sharing: records what would go to Android's share menu
   captureRect(id, x, y, w, h) { window.__nativeLog.push(['captureRect', x, y, w, h]); setTimeout(() => window.__native.done(id, '"ok"'), 50); },
+  // "Tu año" video: a plain picture stands in for Android's photo of the page; the MP4 is collected here.
+  captureFrame(id, x, y, w, h) {
+    window.__nativeLog.push(['captureFrame', x, y, w, h]);
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.min(w, 1440)); c.height = Math.max(1, Math.min(h, 1800));
+    const g = c.getContext('2d'); g.fillStyle = '#7a1fd1'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.fillRect(20, 20, c.width / 3, c.height / 8);
+    const url = c.toDataURL('image/jpeg', 0.8);
+    setTimeout(() => window.__native.done(id, JSON.stringify(url)), 5);
+  },
+  videoBegin(id, name) { window.__nativeLog.push(['videoBegin', name]); window.__video = []; setTimeout(() => window.__native.done(id, 'true'), 5); },
+  videoChunk(id, b64) { window.__video.push(b64); setTimeout(() => window.__native.done(id, 'true'), 2); },
+  videoShare(id) {
+    const bin = (window.__video || []).map((x) => atob(x)).join('');
+    window.__videoBytes = bin.length; window.__videoHead = bin.slice(4, 8);
+    window.__nativeLog.push(['videoShare', bin.length, bin.slice(4, 8)]);
+    setTimeout(() => window.__native.done(id, 'null'), 5);
+  },
+  audioInfo(id) { setTimeout(() => window.__native.done(id, window.__audio ? JSON.stringify({ name: 'gacha.wav', size: window.__audio.length }) : 'null'), 5); },
+  audioPick(id) {
+    window.__nativeLog.push(['audioPick']);
+    // a 1 s WAV (440 Hz), like a file the person picked
+    const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin((i / sr) * 2 * Math.PI * 440) * 12000), true);
+    let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i++) bin += String.fromCharCode(u[i]);
+    window.__audio = bin;
+    setTimeout(() => window.__native.done(id, JSON.stringify({ name: 'gacha.wav', size: bin.length })), 20);
+  },
+  audioRead(id, off) { window.__nativeLog.push(['audioRead', off]); const part = window.__audio.slice(off, off + 1024 * 1024); setTimeout(() => window.__native.done(id, JSON.stringify({ b64: btoa(part), total: window.__audio.length })), 5); },
+  audioClear(id) { window.__audio = null; window.__nativeLog.push(['audioClear']); setTimeout(() => window.__native.done(id, 'true'), 5); },
   shareCaptured(id, name) { window.__nativeLog.push(['shareCaptured', name]); setTimeout(() => window.__native.done(id, 'null'), 50); },
   shareText(id, name, mime, text) { window.__nativeLog.push(['shareText', name, mime, text.length]); window.__sharedText = text; setTimeout(() => window.__native.done(id, 'null'), 50); },
   openUrl(u) { window.__nativeLog.push(['openUrl', u]); },

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- "Tu año" video (1.23): a hidden window that only draws one picture at a time. No scripts from the page. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file: https://act-webstatic.hoyoverse.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+  <link rel="stylesheet" href="styles.css">
+  <style>html, body { margin: 0; padding: 0; background: #000; overflow: hidden; } #f { width: 540px; height: 675px; transform-origin: 0 0; }</style>
+</head>
+<body><div id="f"></div><script src="video-frame.js"></script></body>
+</html>

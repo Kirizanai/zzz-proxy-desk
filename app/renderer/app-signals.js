@@ -624,6 +624,7 @@ async function openYearRecap(opener = document.activeElement) {
   modal.hidden = false;
   modal.innerHTML = `<div class="modal-inner yr-inner" role="dialog" aria-modal="true" aria-label="${h(t('yr.title'))}">
     <div class="yr-opts">${years.length > 1 ? `<div class="seg" role="group" aria-label="${h(t('yr.year'))}">${years.map((y) => `<button type="button" class="btn small" data-yr="${y}">${y}</button>`).join('')}</div>` : ''}
+      ${apk ? `<details class="yr-more"><summary class="btn small">${h(t('yr.f.more'))}</summary>` : ''}
       <div class="yr-filters">
         <label class="yr-f-ch">${h(t('yr.f.ch'))} <select id="yrCh"><option value="all">${h(t('yr.f.allCh'))}</option>${[...new Set(yearRecs(view).map((r) => r.ch))].map((c) => `<option value="${h(c)}">${h(sgCh(c))}</option>`).join('')}</select></label>
         <div class="seg" role="group" aria-label="${h(t('yr.f.type'))}">${['all', 'agent', 'wengine'].map((k) => `<button type="button" class="btn small" data-yr-type="${k}">${h(t(`yr.f.type.${k}`))}</button>`).join('')}</div>
@@ -631,6 +632,7 @@ async function openYearRecap(opener = document.activeElement) {
         <label class="chk"><input type="checkbox" id="yrGuess"> ${h(t('yr.f.guess'))}</label>
       </div>
       <div class="yr-pick" role="group" aria-label="${h(t('yr.f.slides'))}"><span class="hint">${h(t('yr.f.slides'))}</span>${YR_SLIDES.map((k) => `<button type="button" class="yr-chip" data-yr-slide="${k}">${h(t(`yr.s.${k}`))}</button>`).join('')}</div>
+      ${apk ? '</details>' : ''}
     </div>
     <div class="yr-story-top"><div class="yr-prog"></div><button type="button" class="yr-story-x" id="yrStoryX" aria-label="${h(t('yr.storyExit'))}">✕</button></div>
     <div class="yr-stage"><button type="button" class="yr-nav prev" aria-label="${h(t('yr.prev'))}">‹</button><div id="yrSlide" aria-live="polite"></div><button type="button" class="yr-nav next" aria-label="${h(t('yr.next'))}">›</button></div>
@@ -638,9 +640,11 @@ async function openYearRecap(opener = document.activeElement) {
     <div class="yr-dots"></div>
     <div class="modal-actions">
       <button class="btn" id="yrStory">▶ ${h(t('yr.story'))}</button>
+      <button class="btn" id="yrVideo">${h(t('yv.make'))}</button>
       <button class="btn primary" id="yrSave">${h(apk ? t('sg.sh.send') : t('yr.save'))}</button>
       ${apk ? '' : `<button class="btn" id="yrSaveAll">${h(t('yr.saveAll'))}</button><button class="btn" id="yrCopy">${h(t('share.copy'))}</button>`}
-      <button class="btn ghost" id="yrClose">${h(t('share.close'))}</button></div></div>`;
+      <button class="btn ghost" id="yrClose">${h(t('share.close'))}</button></div>
+    <div class="yr-vpanel" id="yrVPanel" hidden role="dialog" aria-modal="true" aria-labelledby="yrVTitle"></div></div>`;
   const settle = async () => {
     await imgsReady($('#yrSlide'));
     await document.fonts.ready;
@@ -757,6 +761,7 @@ async function openYearRecap(opener = document.activeElement) {
   modal.querySelectorAll('[data-yr]').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.yr))));
   $('#yrCh').addEventListener('change', (e) => setF({ yrCh: e.target.value }));
   modal.querySelectorAll('[data-yr-type]').forEach((b) => b.addEventListener('click', () => setF({ yrType: b.dataset.yrType })));
+  modal.querySelector('.yr-more')?.addEventListener('toggle', () => fit());
   $('#yrPity').addEventListener('change', (e) => setF({ yrPity: e.target.checked }));
   $('#yrGuess').addEventListener('change', (e) => setF({ yrGuess: e.target.checked }));
   $('#yrStory').addEventListener('click', () => storyToggle(true));
@@ -786,8 +791,62 @@ async function openYearRecap(opener = document.activeElement) {
     await show(keep, { quiet: true });
     try { const dir = await window.zzz.shareSaveMany(items); if (dir) toast(t('yr.savedAll', items.length, dir)); } catch (e) { toast(cleanErr(e), 'warn'); }
   });
-  const close = () => { clearTimeout(st.timer); st.story = false; modal.classList.remove('story', 'paused'); modal.hidden = true; document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); opener?.focus?.(); };
-  const key = (e) => { if (e.key === 'Escape') { if (st.story) storyToggle(false); else close(); } else if (e.key === ' ' && st.story) { e.preventDefault(); storyPause(!st.paused); } else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
+  // Video for reels (app-video.js): the pictures as they are now (filters, hidden ones, guess on or off).
+  const vp = $('#yrVPanel');
+  const vState = { busy: false, cancel: false };
+  const vPanel = async () => {
+    let info = null; try { info = await window.zzz.yrAudioInfo?.(); } catch { info = null; }
+    const secs = Math.round(yvTimeline(st.slides.map((_, k) => ({ guess: needsGuessVideo(k) }))).dur);
+    vp.innerHTML = `<div class="yr-vbox"><h4 id="yrVTitle">${h(t('yv.title'))}</h4><p class="hint">${h(t('yv.intro', secs))}</p>
+      <fieldset class="yr-vaudio"><legend>${h(t('yv.audio'))}</legend>
+        <label class="check"><input type="radio" name="yvA" value="app" ${info ? '' : 'checked'}> ${h(t('yv.appSound'))}</label>
+        <label class="check"><input type="radio" name="yvA" value="mine" ${info ? 'checked' : ''} ${info ? '' : 'disabled'}> ${h(info ? t('yv.mine', info.name) : t('yv.mineNone'))}</label>
+        <label class="check"><input type="radio" name="yvA" value="none"> ${h(t('yv.silent'))}</label>
+        <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small" id="yvPick">${h(t(info ? 'yv.change' : 'yv.pick'))}</button>${info ? `<button type="button" class="btn small ghost" id="yvClear">${h(t('yv.clear'))}</button>` : ''}</div>
+        <p class="hint">${h(t('yv.audioHint'))}</p></fieldset>
+      <div class="yr-vprog" hidden><div class="yr-vbar"><i></i></div><p class="hint" aria-live="polite"></p></div>
+      <div class="modal-actions"><button class="btn primary" id="yvGo">${h(t('yv.go'))}</button><button class="btn ghost" id="yvCancel">${h(t('share.close'))}</button></div></div>`;
+    vp.hidden = false;
+    $('#yvPick').addEventListener('click', async () => { try { const r = await window.zzz.yrAudioPick(); if (r) await vPanel(); } catch (e) { toast(cleanErr(e), 'warn'); } });
+    $('#yvClear')?.addEventListener('click', async () => { await window.zzz.yrAudioClear(); await vPanel(); });
+    $('#yvCancel').addEventListener('click', () => { if (vState.busy) vState.cancel = true; else { vp.hidden = true; $('#yrVideo').focus(); } });
+    $('#yvGo').addEventListener('click', vMake);
+    $('#yvGo').focus();
+  };
+  const needsGuessVideo = (k) => !!(st.data?.f.guess && guessHTML(keyOf(k)));
+  const vMake = async () => {
+    if (vState.busy) return;
+    vState.busy = true; vState.cancel = false;
+    const prog = vp.querySelector('.yr-vprog'), bar = prog.querySelector('i'), txt = prog.querySelector('p');
+    prog.hidden = false; $('#yvGo').disabled = true; vp.querySelectorAll('.yr-vaudio input, .yr-vaudio button').forEach((x) => { x.disabled = true; });
+    $('#yvCancel').textContent = t('yv.stop');
+    try {
+      const pick = vp.querySelector('input[name="yvA"]:checked')?.value || 'app';
+      const userAudio = pick === 'mine' ? await window.zzz.yrAudioGet() : null;
+      const slides = st.slides.map((html, k) => {
+        const key = keyOf(k), g = needsGuessVideo(k) ? guessHTML(key) : null;
+        return { html, key, guess: g ? { q: g.q, opts: g.opts, right: g.opts.filter(([v]) => g.ok(v)).map(([v]) => v), half: g.exact } : null };
+      });
+      const res = await yrMakeVideo({ slides, year: st.year, userAudio, silent: pick === 'none', cancelled: () => vState.cancel,
+        onProgress: (p) => { bar.style.width = `${Math.round(p * 100)}%`; txt.textContent = t(p < 0.25 ? 'yv.stepPics' : p < 0.3 ? 'yv.stepSound' : 'yv.stepVideo', Math.round(p * 100)); } });
+      txt.textContent = t('yv.saving');
+      const saved = await window.zzz.yrSaveVideo(res.bytes, `ZZZ-${t('yr.file')}-${st.year}`);
+      txt.textContent = pick === 'none' ? t('yv.doneSilent') : res.audio === 'opus' ? t(apk ? 'yv.doneOpusApk' : 'yv.doneOpus') : t('yv.done');
+      if (saved && !apk) toast(t('share.saved', saved));
+    } catch (e) {
+      txt.textContent = String(e?.message) === 'cancel' ? t('yv.cancelled') : t('yv.failed', cleanErr(e));
+    } finally {
+      vState.busy = false;
+      if (vp.isConnected) {
+        $('#yvGo').disabled = false; $('#yvCancel').textContent = t('share.close');
+        vp.querySelectorAll('.yr-vaudio input, .yr-vaudio button').forEach((x) => { x.disabled = false; });
+        const mineR = vp.querySelector('input[value="mine"]'); if (mineR && !$('#yvClear')) mineR.disabled = true; // no audio picked yet
+      }
+    }
+  };
+  $('#yrVideo').addEventListener('click', () => { if (!yvSupport()) { toast(t('yv.noSupport'), 'warn'); return; } clearTimeout(st.timer); void vPanel(); });
+  const close = () => { if (vState.busy) vState.cancel = true; vp.hidden = true; clearTimeout(st.timer); st.story = false; modal.classList.remove('story', 'paused'); modal.hidden = true; document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); opener?.focus?.(); };
+  const key = (e) => { if (!vp.hidden) { if (e.key === 'Escape' && !vState.busy) { vp.hidden = true; $('#yrVideo').focus(); } return; } if (e.key === 'Escape') { if (st.story) storyToggle(false); else close(); } else if (e.key === ' ' && st.story) { e.preventDefault(); storyPause(!st.paused); } else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
   window.addEventListener('resize', fit);
   document.addEventListener('keydown', key);
   modal.onclick = (e) => { if (e.target === modal) close(); };

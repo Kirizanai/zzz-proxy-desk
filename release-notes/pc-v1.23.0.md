@@ -1,6 +1,6 @@
-- "Tu año" en Señales, renovado: modo historia que pasa solo, "Adivina antes de ver", imágenes de rachas y de este año contra el anterior, números y barras animados.
-- Filtros para "Tu año" (pity, canal, agentes o W-Engines, qué imágenes salen) y colección completa con ×N en los repetidos.
+- "Tu año" como video para reels (1080×1920): preguntas 3-2-1, transiciones y confeti, con el sonido original de la app, tu propio audio o sin sonido para usar la música de TikTok o Instagram.
+- "Tu año" renovado: modo historia, "Adivina antes de ver", rachas, este año contra el anterior, filtros y la colección completa con ×N.
 - Inicio con saludo, datos rápidos (batería, pity, días del canal), "Agente del día", y tarjetas que reaccionan: "Hoy" en naranja si falta algo, batería llena que brilla.
 - Calendario de canales en Señales: actuales y anunciados en una línea de tiempo, con las tiradas máximas para asegurar cada uno.
-- Ajustes → Aspecto: color de la app por elemento o automático, y animaciones (transiciones, cartas holográficas, S nueva con destellos).
-- "Qué cambiar" dice que busques otro disco con el mismo principal y mejores secundarios.
+- Ajustes → Aspecto: color por elemento o automático, y animaciones (transiciones, cartas holográficas, S nueva con destellos).
+- Prydwen: botón "Volver a leer Prydwen", agentes nuevos al día siguiente y guías encontradas releídas como mucho una vez al mes.

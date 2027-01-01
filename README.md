@@ -108,8 +108,10 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   [Prydwen.gg](https://www.prydwen.gg/zenless/): W-Engines, sets de 4 y 2 piezas, stats principales de los
   discos 4, 5 y 6, substats y metas, con íconos y resaltado lo que recomiendan las dos. Con las casillas
   eliges qué guías se ven. La de Prydwen viene apagada; al activarla, la app lee la página pública del
-  agente que abres, como mucho una vez por semana, espera 10 s entre lecturas y guarda lo leído solo en ese
-  equipo (la PC o el celular). Se muestra con crédito a Prydwen y enlace a su guía completa. En el
+  agente que abres, espera 10 s entre lecturas y guarda lo leído solo en ese equipo (la PC o el celular).
+  Desde 1.23.0: una guía encontrada se vuelve a leer como mucho una vez al mes; un agente nuevo que no está en
+  la lista de Prydwen se busca de nuevo al día siguiente; y el botón "Volver a leer Prydwen" lee solo la página
+  de ese agente, como mucho una vez por hora. Se muestra con crédito a Prydwen y enlace a su guía completa. En el
   celular, el plan de HoYoLAB llega desde la PC al traer las builds.
 - **"Por qué se recomienda" (desde PC 1.22.0 y Android 1.11.0):** en Comparar guías, al tocar la imagen o el
   nombre de un W-Engine o un set se abre debajo, como un spoiler, qué hace (un resumen en español escrito para la
@@ -194,7 +196,8 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   **Tu año:** resumen por año en 7 imágenes de colores, estilo "Wrapped" (S y tiradas, la más rápida y la
   que más costó, tu 50/50, tus rachas, mes a mes, este año contra el anterior y tu colección completa, con ×N
   en los repetidos), para guardar una por una o todas en una carpeta, o verlas como **historia** que pasa
-  sola. Antes del mes a mes y del 50/50 te deja **adivinar**. Se puede ocultar el pity, elegir un canal, solo
+  sola, o como **video vertical para reels** (MP4 1080×1920, con sonido original de la app, tu propio audio o sin
+  sonido). Antes del mes a mes y del 50/50 te deja **adivinar**. Se puede ocultar el pity, elegir un canal, solo
   agentes o solo W-Engines, y qué imágenes salen. Cuando sale una S nueva,
   una **animación de pantalla completa** la muestra (se apaga en Ajustes).
   Botón **Compartir** (tarjeta en imagen, UID oculto o visible) y exportar a **CSV** o **JSON**. Guarda
@@ -520,8 +523,10 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   agents, a table puts the HoYoLAB plan next to [Prydwen.gg](https://www.prydwen.gg/zenless/)'s:
   W-Engines, 4- and 2-piece sets, main stats for discs 4, 5 and 6, substats and targets, with icons and
   what both recommend highlighted. Checkboxes choose which guides show. Prydwen's is off by default; once
-  on, the app reads the public page of the agent you open, at most once a week, waits 10 s between reads
-  and keeps what it read only on that device (the PC or the phone). It is shown with credit to Prydwen
+  on, the app reads the public page of the agent you open, waits 10 s between reads and keeps what it read
+  only on that device (the PC or the phone). Since 1.23.0: a guide that was found is read again at most once a
+  month; a new agent missing from Prydwen's list is looked up again the next day; and the "Read Prydwen again"
+  button reads only that agent's page, at most once an hour. It is shown with credit to Prydwen
   and links to their full guide. On the phone, the HoYoLAB plan comes from the PC with the builds.
 - **"Why it's recommended" (since PC 1.22.0 and Android 1.11.0):** in Compare guides, tapping the picture or name
   of a W-Engine or set opens below it, like a spoiler, what it does and why it suits that agent: whether it matches
@@ -604,7 +609,8 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   **Your year:** a yearly recap in 7 colourful "Wrapped"-style pictures (S-Ranks and pulls, the fastest and
   the hardest one, your 50/50, your streaks, month by month, this year against the last and your full
   collection, with ×N on repeats), to save one by one or all into a folder, or play as a **story** that moves
-  on by itself. Before month by month and the 50/50 it lets you **guess**. Pity can be hidden, and you can
+  on by itself, or as a **vertical video for reels** (MP4 1080×1920, with the app's original sound, your own audio or
+  no sound). Before month by month and the 50/50 it lets you **guess**. Pity can be hidden, and you can
   pick one channel, agents or W-Engines only, and which pictures go out. When a new S-Rank
   arrives, a **full-screen animation** shows it (it can be turned off in Settings).
   **Share** button (image card, UID hidden or shown) and **CSV** or **JSON** export. Every S-Rank is kept

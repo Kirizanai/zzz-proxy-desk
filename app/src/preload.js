@@ -27,6 +27,14 @@ contextBridge.exposeInMainWorld('zzz', {
   shareCapture: (rect) => ipcRenderer.invoke('share:capture', rect),
   shareSave: (dataUrl, name) => ipcRenderer.invoke('share:save', { dataUrl, name }),
   shareSaveMany: (items) => ipcRenderer.invoke('share:saveMany', items),
+  // "Tu año" video (1.23): save the MP4; the person's own audio for it, kept in this app's folder.
+  yrSaveVideo: (bytes, name) => ipcRenderer.invoke('video:save', bytes instanceof Uint8Array ? bytes : new Uint8Array(0), String(name || '')),
+  yrSnap: (p) => ipcRenderer.invoke('video:snap', { html: String(p?.html || ''), vars: String(p?.vars || ''), cls: String(p?.cls || ''), lang: String(p?.lang || '') }),
+  yrSnapDone: () => ipcRenderer.invoke('video:snapDone'),
+  yrAudioInfo: () => ipcRenderer.invoke('video:audioInfo'),
+  yrAudioPick: () => ipcRenderer.invoke('video:audioPick'),
+  yrAudioGet: () => ipcRenderer.invoke('video:audioGet').then((b) => (b ? new Uint8Array(b).buffer : null)),
+  yrAudioClear: () => ipcRenderer.invoke('video:audioClear'),
   shareArtGet: (id) => ipcRenderer.invoke('share:artGet', id),
   shareArtPick: (id) => ipcRenderer.invoke('share:artPick', id),
   shareArtClear: (id) => ipcRenderer.invoke('share:artClear', id),
@@ -48,7 +56,7 @@ contextBridge.exposeInMainWorld('zzz', {
   hoyoLogin: (opts) => ipcRenderer.invoke('hoyo:login', opts && typeof opts === 'object' ? { checkin: !!opts.checkin } : undefined),
   // "Comparar guías", Prydwen column: cached entry, download a page (index or one agent), keep what was parsed
   prydwenGet: (agentId) => ipcRenderer.invoke('prydwen:get', String(agentId || '')),
-  prydwenFetch: (req) => ipcRenderer.invoke('prydwen:fetch', req?.index ? { index: true } : { slug: String(req?.slug || '') }),
+  prydwenFetch: (req) => ipcRenderer.invoke('prydwen:fetch', { ...(req?.index ? { index: true } : { slug: String(req?.slug || '') }), mode: String(req?.mode || 'auto') }),
   prydwenSave: (req) => ipcRenderer.invoke('prydwen:save', req),
   prydwenWait: () => ipcRenderer.invoke('prydwen:wait'),
   hoyoSync: () => ipcRenderer.invoke('hoyo:sync'),
