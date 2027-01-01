@@ -62,6 +62,7 @@ app.whenReady().then(async () => {
     check('year on the phone: filters, picture and buttons fit without overlaps', yrIs.length === 0, yrIs.slice(0, 5).join(' | '));
     // 1.12.0: seven pictures; the guess question fits over the picture; story mode fits the phone.
     const YRL = require('../../test/layout-check.cjs')('#yrModal');
+    check('a finger reaches the picture and the buttons', await js(`(() => { const hit = (el) => { if (!el) return false; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && (el === x || el.contains(x)); }; return hit(document.querySelector('#yrSlide')) && hit(document.querySelector('#yrVideo')) && hit(document.querySelector('#yrSave')); })()`));
     const nSl = await js(`document.querySelectorAll('#yrModal .yr-dots button').length`);
     check('year on the phone: seven pictures', nSl === 7, String(nSl));
     let asked = 0;

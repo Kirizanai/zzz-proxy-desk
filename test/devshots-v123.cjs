@@ -57,6 +57,8 @@ module.exports = async ({ win }) => {
     await go('signals');
     await js(`sgSetPref({ yrHide: [], yrGuess: true, yrPity: true, yrCh: 'all', yrType: 'all' })`); await wait(300);
     await js(`openYearRecap()`); await wait(1500);
+    // Nothing covers the picture or the buttons: what a mouse would hit at their centre is them (1.23 hotfix).
+    check(await js(`(() => { const hit = (el) => { const r = el.getBoundingClientRect(); const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && (el === x || el.contains(x)); }; return hit(document.querySelector('#yrSlide')) && hit(document.querySelector('#yrVideo')) && hit(document.querySelector('.yr-nav.next')) && hit(document.querySelector('#yrClose')); })()`), 'the mouse reaches the picture and the buttons');
     const keys = await js(`[...document.querySelectorAll('.yr-dots button')].length`);
     check(keys === 7, `seven pictures (${keys})`);
     const slideKey = () => js(`document.querySelector('#yrSlide .yr-slide').className.split(' ')[1]`);
