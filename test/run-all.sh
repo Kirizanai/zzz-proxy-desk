@@ -22,7 +22,7 @@ run icon-shrink xvfb-run -a app/node_modules/.bin/electron test/icon-shrink.cjs 
 command -v javac >/dev/null && run transfer node test/transfer.cjs || echo "salta  transfer (necesita Java)"
 if [ "${1:-}" != "--unit" ]; then
   echo "== ventana de la PC"
-  for s in run-v12 run-v14 run-desync run-guides run-v119 run-trust run-security run-update run-mine run-review; do run "$s" "test/$s.sh"; done
+  for s in run-v12 run-v14 run-desync run-guides run-v119 run-trust run-security run-update run-mine run-review run-v123; do run "$s" "test/$s.sh"; done
   echo "== celular"
   if [ -f /tmp/apkweb/pages.json ] && [ -f /tmp/apkweb/transfer.json ]; then
     W=$(mktemp -d)

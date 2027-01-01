@@ -50,6 +50,15 @@ function medal(grade, size = 'sm') {
   if (!k) return '';
   return `<span class="medal md-${k} ${h(size)}" role="img" aria-label="${h(t('grade.rank', grade))}"><i aria-hidden="true">${h(grade)}</i></span>`;
 }
+// Build cards lean towards the mouse, with a holographic shine by rank: rainbow for X, gold for S+ and S.
+const holoCls = (g) => (g === 'X' ? 'holo holo-x' : g === 'S+' || g === 'S' ? 'holo holo-s' : 'holo');
+document.addEventListener('pointermove', (e) => {
+  const c = e.target.closest?.('.hb-card'); if (!c || e.pointerType === 'touch' || lessMotion()) return;
+  const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  c.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`); c.style.setProperty('--rx', `${((0.5 - y) * 12).toFixed(2)}deg`);
+  c.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`); c.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+}, { passive: true });
+document.addEventListener('pointerout', (e) => { const c = e.target.closest?.('.hb-card'); if (c && !c.contains(e.relatedTarget)) ['--rx', '--ry'].forEach((k) => c.style.setProperty(k, '0deg')); }, { passive: true });
 function chip(rating, short = true) {
   if (!rating) return '';
   if (MEDAL_CLS[rating.grade]) return medal(rating.grade, short ? 'sm' : 'md');
@@ -84,6 +93,25 @@ const ART_HEADS = { // file name -> [width / height, head centre x, head top y] 
   Velina: [0.8021, 0.52, 0.03], Yuzuha: [0.518, 0.56, 0.17], Vivian: [0.5478, 0.56, 0.19], Zhao: [0.9525, 0.34, 0.13],
 };
 const ART_RE = /\/images\/agents\/(?:thumbs\/)?([^/?#]+)\.(?:webp|png)(?:[?#].*)?$/i;
+// Numbers that count up to their value (skipped when the system asks for less motion). The final
+// number is in the element from the start, so screenshots, tests and screen readers always see it.
+const lessMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('no-motion');
+function countUp(el, to, ms = 700, delay = 0, fmtEnd = null) {
+  const end = Number(to); if (!el || !Number.isFinite(end) || end <= 0 || lessMotion()) return;
+  const dec = (String(to).split('.')[1] || '').length;
+  const fmt = (v) => (fmtEnd ? fmtEnd(dec ? Number(v.toFixed(dec)) : Math.round(v)) : v.toFixed(dec));
+  const final = el.textContent; el.dataset.final = final;
+  el.textContent = fmt(0);
+  const t0 = performance.now() + delay;
+  const step = (now) => {
+    if (!el.isConnected) return;
+    if (el.closest('.still')) { el.textContent = final; return; }
+    const k = Math.min(1, Math.max(0, (now - t0) / ms)); const e = 1 - (1 - k) ** 3;
+    el.textContent = k >= 1 ? final : fmt(end * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 const ART_FACES = '.portrait, .agent-row img, .team img, .fa img, .ch-agent img, .plan-agent img, .sg-ic, .sgt-face, .hl-face, .yr-m, .yr-f, .yr-ext-face, .hh-art:not(.full), .nsx:not(.full) .nsx-art';
 const artFrames = new Map(); // src -> { x, t, b, ar } | null, or the promise while it is measured
 // Faces need object-view-box (Chromium 104+). An older Android WebView keeps the previous framing.
@@ -426,7 +454,7 @@ function hero(r, { share = false } = {}) {
   const inc = c.rating.grade === 'INCOMPLETE';
   const isGrad = /gradient/.test(c.rating.color);
   return `<div class="stamp ${inc ? 'incomplete' : ''}" style="--gt:${h(isGrad ? '#fff' : c.rating.color)}">
-    <div class="num">${inc ? h(t('hero.missing')) : h(c.score)}</div>
+    <div class="num" ${inc || share ? '' : `data-count="${h(c.score)}"`}>${inc ? h(t('hero.missing')) : h(c.score)}</div>
     ${inc ? '' : MEDAL_CLS[c.rating.grade] ? `<div class="tier-medal">${medal(c.rating.grade, share ? 'lg' : 'xl')}</div>` : `<div class="tier"><span class="${isGrad ? 'stamp-g' : ''}" style="${isGrad ? `--g:${h(c.rating.color)}` : ''}">${h(gradeLabel(c.rating.grade))}</span></div>`}
   </div>`;
 }

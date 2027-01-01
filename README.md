@@ -87,7 +87,11 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
 ### Funciones de la app de PC
 - **Inicio (desde 1.14.0):** la app abre en un panel con el canal exclusivo actual (arte del agente,
   cuenta regresiva y tu pity), la batería, lo pendiente de hoy, tu última S y tus 4 mejores builds.
-  El logo PROXY DESK vuelve al Inicio.
+  El logo PROXY DESK vuelve al Inicio. Desde 1.23.0: saludo según la hora, datos rápidos (batería, pity
+  exclusivo, días del canal), "Agente del día" cuando no hay canal, "Hoy" en naranja mientras falte algo y
+  la batería llena que brilla. **Aspecto** (Ajustes): color de la app por elemento o automático con el del
+  agente abierto, y un interruptor para las animaciones (transiciones, números que cuentan, tarjetas de
+  builds que se inclinan con brillo holográfico).
 - **Score:** calidad de discos 75 %, eficiencia de stats 15 %, breakpoints 5 %, daño estimado 5 %.
   Desde 1.6.0 cada bono % de PV/ATQ/DEF/Tasa de Anomalía cuenta una vez, así que puede diferir un
   poco de la web original. Cada rango (X, S+, S, A+, A, B, C, D, E, F) tiene su **medalla**.
@@ -184,12 +188,14 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   El historial se ve como **cuadrícula de caras** (color del pity, tirada, 50/50 ganado, perdido o
   garantizado) o como **lista**, ordenado por más nuevas, más viejas o pity, y filtrado por 50/50.
   Recursos (Policromías, Cintas, Boopones, Monocromías), **calculadora** de cuántas tiradas te faltan
-  para la próxima S y para asegurar la UP del canal actual, próximos canales y cuenta regresiva.
+  para la próxima S y para asegurar la UP del canal actual, **calendario de canales** (actuales y anunciados
+  en una línea de tiempo, con las tiradas máximas para asegurar cada uno) y cuenta regresiva.
   **Gráfico de suerte:** el pity de cada S del canal en el tiempo, frente a tu promedio y al del juego.
-  **Tu año:** resumen por año en 5 imágenes de colores, estilo "Wrapped" (S y tiradas, la más rápida y la
-  que más costó, tu 50/50, mes a mes y tu colección completa, con ×N en los repetidos), para guardar una por
-  una o todas en una carpeta. Se puede ocultar el pity, elegir un canal, solo agentes o solo W-Engines, y qué
-  imágenes salen. Cuando sale una S nueva,
+  **Tu año:** resumen por año en 7 imágenes de colores, estilo "Wrapped" (S y tiradas, la más rápida y la
+  que más costó, tu 50/50, tus rachas, mes a mes, este año contra el anterior y tu colección completa, con ×N
+  en los repetidos), para guardar una por una o todas en una carpeta, o verlas como **historia** que pasa
+  sola. Antes del mes a mes y del 50/50 te deja **adivinar**. Se puede ocultar el pity, elegir un canal, solo
+  agentes o solo W-Engines, y qué imágenes salen. Cuando sale una S nueva,
   una **animación de pantalla completa** la muestra (se apaga en Ajustes).
   Botón **Compartir** (tarjeta en imagen, UID oculto o visible) y exportar a **CSV** o **JSON**. Guarda
   una copia de cada S en la PC, así nada se pierde si HoYoverse borra historial. Se actualiza cada hora
@@ -496,7 +502,11 @@ always signed with the same certificate; its SHA-256 fingerprint is in
 ### PC app features
 - **Home (since 1.14.0):** the app opens on a panel with the current exclusive channel (agent art,
   countdown and your pity), the battery, what is left today, your latest S-Rank and your 4 best builds.
-  The PROXY DESK logo goes back to Home.
+  The PROXY DESK logo goes back to Home. Since 1.23.0: a greeting by the time of day, quick facts (battery,
+  exclusive pity, channel days), "Agent of the day" when there is no channel, "Today" in orange while
+  something is left and a full battery that glows. **Look** (Settings): app colour by element, or automatic
+  with the open agent's, and a switch for animations (transitions, numbers counting up, build cards that
+  tilt with a holographic shine).
 - **Score:** disc quality 75 %, stat efficiency 15 %, breakpoints 5 %, estimated damage 5 %.
   Since 1.6.0 each HP/ATK/DEF/Anomaly Mastery % bonus counts once, so it can differ slightly from the
   original website. Every rank (X, S+, S, A+, A, B, C, D, E, F) has its own **medal**.
@@ -588,12 +598,14 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   The history shows as a **grid of faces** (pity colour, pull number, 50/50 won, lost or guaranteed) or
   as a **list**, sorted newest, oldest or by pity, and filtered by 50/50.
   Resources (Polychromes, Tapes, Boopons, Monochromes), a **calculator** of how many pulls you still need
-  for the next S and to secure the current channel's featured one, upcoming channels and countdown.
+  for the next S and to secure the current channel's featured one, a **channel calendar** (current and
+  announced channels on a time line, with the most pulls it takes to be sure of each) and countdown.
   **Luck chart:** the pity of every S-Rank in the channel over time, against your average and the game's.
-  **Your year:** a yearly recap in 5 colourful "Wrapped"-style pictures (S-Ranks and pulls, the fastest and
-  the hardest one, your 50/50, month by month and your full collection, with ×N on repeats), to save one by
-  one or all into a folder. Pity can be hidden, and you can pick one channel, agents or W-Engines only, and
-  which pictures go out. When a new S-Rank
+  **Your year:** a yearly recap in 7 colourful "Wrapped"-style pictures (S-Ranks and pulls, the fastest and
+  the hardest one, your 50/50, your streaks, month by month, this year against the last and your full
+  collection, with ×N on repeats), to save one by one or all into a folder, or play as a **story** that moves
+  on by itself. Before month by month and the 50/50 it lets you **guess**. Pity can be hidden, and you can
+  pick one channel, agents or W-Engines only, and which pictures go out. When a new S-Rank
   arrives, a **full-screen animation** shows it (it can be turned off in Settings).
   **Share** button (image card, UID hidden or shown) and **CSV** or **JSON** export. Every S-Rank is kept
   on the PC, so nothing is lost if HoYoverse trims its history. Updates every hour (HoYoLAB runs about an

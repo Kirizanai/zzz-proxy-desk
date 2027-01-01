@@ -102,6 +102,7 @@ const defaults = {
     statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
     // Builds tab: card size and order. Share picture: what it shows (uid: hidden / partial / full).
     builds: { size: 'm', sort: 'score' },
+    look: { theme: 'neon', motion: true },
     share: { nick: true, uid: 'hidden', profile: true, weapon: true, stats: true, discs: true, date: true },
     // "New version" notice: check GitHub on start and every 6 h; skip = a version the person chose to ignore.
     updates: { check: true, skip: '' },
@@ -1622,7 +1623,7 @@ function registerIpc() {
     }
     if (patch.settings) {
       const prev = store.settings, p = patch.settings;
-      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, challenges: { ...prev.challenges, ...p.challenges }, signals: { ...prev.signals, ...p.signals }, builds: { ...prev.builds, ...p.builds }, share: { ...prev.share, ...p.share }, updates: { ...prev.updates, ...p.updates }, guides: { ...prev.guides, ...p.guides } };
+      store.settings = { ...prev, ...p, battery: { ...prev.battery, ...p.battery }, reminder: { ...prev.reminder, ...p.reminder }, dailies: { ...prev.dailies, ...p.dailies }, statsView: { ...prev.statsView, ...p.statsView }, checkin: { ...prev.checkin, ...p.checkin }, codes: { ...prev.codes, ...p.codes }, weekly: { ...prev.weekly, ...p.weekly }, challenges: { ...prev.challenges, ...p.challenges }, signals: { ...prev.signals, ...p.signals }, builds: { ...prev.builds, ...p.builds }, share: { ...prev.share, ...p.share }, updates: { ...prev.updates, ...p.updates }, guides: { ...prev.guides, ...p.guides }, look: { ...prev.look, ...p.look } };
       if (p.builds) { const b = store.settings.builds; if (!['s', 'm', 'l'].includes(b.size)) b.size = 'm'; if (!['score', 'name', 'recent'].includes(b.sort)) b.sort = 'score'; }
       if (p.share) { const sh = store.settings.share; if (!['hidden', 'partial', 'full'].includes(sh.uid)) sh.uid = 'hidden'; for (const k of ['nick', 'profile', 'weapon', 'stats', 'discs', 'date']) sh[k] = sh[k] !== false; }
       if (p.signals) { store.settings.signals.pityAt = clampInt(store.settings.signals.pityAt, 1, 89, 10); store.settings.signals.endDays = clampInt(store.settings.signals.endDays, 1, 14, 3); }
@@ -1635,8 +1636,11 @@ function registerIpc() {
         sg.yrPity = sg.yrPity !== false;
         if (!(sg.yrCh === 'all' || /^[A-Z_]{3,30}$/.test(String(sg.yrCh || '')))) sg.yrCh = 'all';
         if (!['all', 'agent', 'wengine'].includes(sg.yrType)) sg.yrType = 'all';
-        sg.yrHide = Array.isArray(sg.yrHide) ? sg.yrHide.filter((k) => ['cover', 'extremes', 'fifty', 'months', 'coll'].includes(k)).slice(0, 4) : [];
+        sg.yrGuess = sg.yrGuess !== false;
+        sg.yrHide = Array.isArray(sg.yrHide) ? [...new Set(sg.yrHide.filter((k) => ['cover', 'extremes', 'fifty', 'streak', 'months', 'versus', 'coll'].includes(k)))].slice(0, 6) : [];
       }
+      // Look (1.23): colour theme and animations.
+      if (p.look) { const l = store.settings.look; if (!['neon', 'fire', 'ice', 'electric', 'ether', 'physical', 'auto'].includes(l.theme)) l.theme = 'neon'; l.motion = l.motion !== false; for (const k of Object.keys(l)) if (!['theme', 'motion'].includes(k)) delete l[k]; }
       if ('newsSeen' in p) store.settings.newsSeen = UPD.isVersion(p.newsSeen) ? p.newsSeen : '';
       if ('startDelay' in p) store.settings.startDelay = clampInt(p.startDelay, 0, 240, 0);
       if ('signOutOnQuit' in p) store.settings.signOutOnQuit = p.signOutOnQuit === true;

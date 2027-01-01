@@ -35,7 +35,7 @@ const t = (k, ...a) => tr(lang(), k, ...a);
 const DEFAULT_SETTINGS = {
   lang: (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en',
   statsView: { battle: false, wengine: true, mindscape: true, passives: true, fourPiece: true },
-  signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true }, builds: { size: 'm', sort: 'score' },
+  signals: { includeMono: false, showUid: false, histView: 'grid', histSort: 'new', animateNew: true }, builds: { size: 'm', sort: 'score' }, look: { theme: 'neon', motion: true },
   updates: { check: true, skip: '' }, // new version notice (GitHub releases)
   guides: { official: true, prydwen: false }, // "Comparar guías" columns
   // Bring what is new from the paired PC when the app opens (and when it comes back after 10 minutes away).
@@ -1311,8 +1311,9 @@ window.zzz = {
     if (patch.settings) {
       const p = patch.settings;
       if (p.share) state.settings.share = { ...state.settings.share, ...p.share };
-      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) }, builds: { ...state.settings.builds, ...(p.builds || {}) }, updates: { ...state.settings.updates, ...(p.updates || {}) }, guides: { ...state.settings.guides, ...(p.guides || {}) } };
+      state.settings = { ...state.settings, ...(p.lang ? { lang: p.lang } : {}), statsView: { ...state.settings.statsView, ...(p.statsView || {}) }, signals: { ...state.settings.signals, ...(p.signals || {}) }, builds: { ...state.settings.builds, ...(p.builds || {}) }, updates: { ...state.settings.updates, ...(p.updates || {}) }, guides: { ...state.settings.guides, ...(p.guides || {}) }, look: { ...state.settings.look, ...(p.look || {}) } };
       if (p.guides) { const g = state.settings.guides; g.official = g.official !== false; g.prydwen = g.prydwen === true; }
+      if (p.look) { const l = state.settings.look; state.settings.look = { theme: ['neon', 'fire', 'ice', 'electric', 'ether', 'physical', 'auto'].includes(l.theme) ? l.theme : 'neon', motion: l.motion !== false }; }
       if (p.autoSync !== undefined) state.settings.autoSync = p.autoSync !== false;
       if (p.newsSeen !== undefined) state.settings.newsSeen = UPD.isVersion(p.newsSeen) ? p.newsSeen : '';
       if (p.remind) {

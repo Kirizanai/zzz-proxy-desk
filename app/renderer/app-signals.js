@@ -333,6 +333,40 @@ function sgUpcoming(view) {
     <div class="sg-live">${p.featured.map((f) => sgThumb(f, 'sm')).join('')}<span>${h(p.featured.map((f) => sgItem(f).name).join(', '))}</span></div>
     <span class="hint">${h(sgCh(p.ch))} · ${p.startsIn != null ? h(t('sg.startsIn', relIn(Date.now() + p.startsIn))) : ''}</span></div>`).join('')}</div>`;
 }
+// Channel calendar (1.23): current and announced channels on one time line, with how many pulls it takes at
+// most to be sure of the featured S (from your pity and whether your next S is guaranteed). Only dates the
+// game has announced; nothing is guessed.
+function sgTimeline(view) {
+  const now = Date.now();
+  const rows = view.channels.flatMap((c) => c.pools.filter((p) => (p.state === 'live' || p.state === 'soon') && p.featured.length && p.start && p.end && p.end > now).map((p) => ({ ...p, c })));
+  if (!rows.length) return '';
+  const order = { CHARACTER_UP: 0, WEAPON_UP: 1, CHARACTER_RETURN: 2, WEAPON_RETURN: 3, BANGBOO: 4 };
+  rows.sort((a, b) => (order[a.c.key] ?? 9) - (order[b.c.key] ?? 9) || a.start - b.start);
+  const t0 = Math.min(now, ...rows.map((r) => r.start)), t1 = Math.max(...rows.map((r) => r.end));
+  const span = Math.max(1, t1 - t0), pct = (x) => Math.min(100, Math.max(0, ((x - t0) / span) * 100));
+  const day = (x) => new Date(x).toLocaleDateString(window.__lang === 'en' ? 'en-US' : 'es', { day: 'numeric', month: 'short' });
+  const ticks = [0, 1, 2, 3].map((i) => t0 + (span * i) / 3);
+  const need = (c) => {
+    if (!c.limited || c.pity == null) return null;
+    const left = Math.max(0, c.hard - c.pity);
+    return c.guaranteed ? left : c.guaranteed === false ? left + c.hard : null;
+  };
+  return `<h3 class="section-title">${h(t('tl.title'))}</h3>
+    <section class="gcard sg-tl" style="--now:${pct(now).toFixed(2)}%">
+      <div class="tl-row tl-head"><span class="tl-who"></span><div class="tl-track">${ticks.map((x, i) => `<span class="tl-tick" style="left:${pct(x).toFixed(2)}%" data-edge="${i === 0 ? 'l' : i === 3 ? 'r' : ''}">${h(day(x))}</span>`).join('')}</div></div>
+      ${rows.map((p) => {
+        const live = p.state === 'live', n = need(p.c);
+        const got = p.featured.every((f) => (p.gotIds || []).includes(f.id));
+        const sure = got ? `<span class="tl-ok">✓ ${h(t('tl.got'))}</span>` : n != null ? `<span class="tl-need">${h(t('tl.need', n))}</span>` : '';
+        return `<div class="tl-row ${live ? 'live' : 'soon'}">
+          <div class="tl-who">${p.featured.map((f) => sgThumb(f, 'sm')).join('')}<div><b>${h(p.featured.map((f) => sgItem(f).name).join(', '))}</b><span class="hint">${h(sgCh(p.ch))}</span></div></div>
+          <div class="tl-lane"><div class="tl-track"><span class="tl-bar" style="left:${pct(p.start).toFixed(2)}%;width:${Math.max(1.5, pct(p.end) - pct(p.start)).toFixed(2)}%"></span></div>
+            <p class="tl-when"><span>${h(live ? t('sg.endsIn', relIn(p.end)) : t('sg.startsIn', relIn(p.start)))} · ${h(day(p.start))} – ${h(day(p.end))}</span>${sure}</p></div>
+        </div>`;
+      }).join('')}
+      <p class="hint tl-foot">${h(t('tl.foot'))}</p>
+    </section>`;
+}
 function renderSignals() {
   const P = S.signals || {};
   const view = P.view;
@@ -359,15 +393,15 @@ function renderSignals() {
     const ups = lim.reduce((a, c) => a + (c.up || 0), 0);
     body = `${!P.connected && !apk ? `<p class="notice">${h(t('sg.offline'))}</p>` : ''}${P.lastError && P.connected ? `<p class="notice">${h(P.lastError.msg)}</p>` : ''}
       <div class="sg-top">
-        <section class="gcard sg-totals"><div><b>${h(nf(view.totals?.pulls))}</b><span>${h(t('sg.totalPulls'))}</span></div>
-          <div><b>${h(nf(view.totals?.s))}</b><span>${h(t('sg.totalS'))}</span></div><div><b>${h(nf(ups))}</b><span>${h(t('sg.totalUp'))}</span></div></section>
+        <section class="gcard sg-totals"><div><b data-count="${h(view.totals?.pulls ?? '')}" data-count-fmt="nf">${h(nf(view.totals?.pulls))}</b><span>${h(t('sg.totalPulls'))}</span></div>
+          <div><b data-count="${h(view.totals?.s ?? '')}" data-count-fmt="nf">${h(nf(view.totals?.s))}</b><span>${h(t('sg.totalS'))}</span></div><div><b data-count="${h(ups)}" data-count-fmt="nf">${h(nf(ups))}</b><span>${h(t('sg.totalUp'))}</span></div></section>
         <section class="gcard sg-wallet">${wallet}</section>
       </div>
       <h3 class="section-title">${h(t('sg.channels'))}</h3>
       <div class="sg-grid">${view.channels.filter((c) => c.total || c.records.length).map(sgChannelCard).join('')}</div>
+      ${sgTimeline(view) || sgUpcoming(view)}
       <h3 class="section-title">${h(t('sg.plan'))}</h3>${sgPlanner(view)}
       <h3 class="section-title">${h(t('sg.history'))}</h3><div class="sg-hist" id="sgHist">${sgHistory(view)}</div>
-      ${sgUpcoming(view)}
       <p class="hint dl-foot">${h(t('sg.updated', ago(new Date(view.at).toISOString()), (view.channels || []).reduce((a, c) => a + c.records.length, 0)))} ${h(t('sg.lag'))}</p>`;
   }
   $('#main').innerHTML = head + body;
@@ -392,7 +426,7 @@ function drawLuck() {
   const c = S.signals?.view?.channels.find((x) => x.key === fig?.dataset.ch);
   if (!fig || !plot || !c) return;
   const recs = c.records.filter((r) => r.pity).sort((a, b) => a.sort - b.sort);
-  const W = Math.max(320, plot.clientWidth), H = 190, padL = 34, padR = 112, padT = 10, padB = 18;
+  const W = Math.max(260, plot.clientWidth), H = 190, padL = 34, padR = 112, padT = 10, padB = 18;
   const n = recs.length, slot = (W - padL - padR) / n, bw = Math.max(2, Math.min(22, slot - 2)), r0 = Math.min(4, bw / 2);
   const y = (p) => padT + (1 - Math.min(p, c.hard) / c.hard) * H;
   const base = padT + H;
@@ -459,8 +493,8 @@ function yearRecapYears(view) {
 }
 // Filters for the year pictures, kept in settings: show pity or not, one channel or all, agents / W-Engines
 // or everything, and which pictures go out.
-const YR_SLIDES = ['cover', 'extremes', 'fifty', 'months', 'coll'];
-const yrPrefs = () => { const p = sgPrefs(); return { pity: p.yrPity !== false, ch: p.yrCh || 'all', type: p.yrType || 'all', hide: Array.isArray(p.yrHide) ? p.yrHide.filter((k) => YR_SLIDES.includes(k)) : [] }; };
+const YR_SLIDES = ['cover', 'extremes', 'fifty', 'streak', 'months', 'versus', 'coll'];
+const yrPrefs = () => { const p = sgPrefs(); return { guess: p.yrGuess !== false, pity: p.yrPity !== false, ch: p.yrCh || 'all', type: p.yrType || 'all', hide: Array.isArray(p.yrHide) ? p.yrHide.filter((k) => YR_SLIDES.includes(k)) : [] }; };
 function yearRecapData(view, year, f = yrPrefs()) {
   const recs = yearRecs(view).filter((r) => new Date(r.time).getFullYear() === year)
     .filter((r) => f.ch === 'all' || r.ch === f.ch)
@@ -487,7 +521,13 @@ function yearRecapData(view, year, f = yrPrefs()) {
   }
   const coll = [...groups.values()].sort((a, b) => b.n - a.n || b.last - a.last);
   const count = (k) => coll.filter((g) => g.r.kind === k).length;
-  return { year, f, recs, pulls, fast, slow, marked, won, lost, expected, months, best, favCh, coll, agents: count('agent'), wengines: count('wengine'), bangboos: count('bangboo') };
+  // Streaks: most 50/50 won in a row (a guaranteed S doesn't count), and the longest wait between two S.
+  let streak = 0, cur = 0;
+  for (const r of marked) { if (r.mark === 'won') streak = Math.max(streak, ++cur); else if (r.mark === 'lost') cur = 0; }
+  let drought = null;
+  for (let i = 1; i < recs.length; i++) { const days = Math.floor((recs[i].time - recs[i - 1].time) / 86400000); if (!drought || days > drought.days) drought = { days, from: recs[i - 1], to: recs[i] }; }
+  const avgPity = withPity.length ? pulls / withPity.length : null;
+  return { year, f, recs, pulls, fast, slow, marked, won, lost, expected, months, best, favCh, coll, agents: count('agent'), wengines: count('wengine'), bangboos: count('bangboo'), streak, drought, avgPity };
 }
 const yrFace = (r, cls = '') => { const f = sgFace(r); return f.face ? `<img class="${cls} ${r.kind}" src="${h(f.face)}" data-fallback="${h(f.fallback)}" alt="">` : `<span class="${cls} noimg"></span>`; };
 // Confetti along the edges of a picture, the same every time for the same year and picture.
@@ -516,11 +556,11 @@ function yearSlides(d) {
   slides.push(slide('cover', 1, `<div class="yr-mosaic">${d.recs.slice(-24).map((r) => yrFace(r, 'yr-m')).join('')}</div>
     <p class="yr-kick"><b>${h(t('yr.kicker'))}</b>${who ? `<span>${h(who)}</span>` : ''}</p>
     <h3 class="yr-title"><small>${h(t('yr.your'))}</small><b>${h(d.year)}</b><small>${h(t('yr.inSignals'))}</small></h3>
-    <div class="yr-big"><div><b>${h(nf(d.recs.length))}</b><span>${h(t('yr.sCount'))}</span></div><div><b>${h(nf(d.pulls))}</b><span>${h(t('yr.pulls'))}</span></div></div>
+    <div class="yr-big"><div><b data-count="${h(d.recs.length)}" data-count-fmt="nf">${h(nf(d.recs.length))}</b><span>${h(t('yr.sCount'))}</span></div><div><b data-count="${h(d.pulls)}" data-count-fmt="nf">${h(nf(d.pulls))}</b><span>${h(t('yr.pulls'))}</span></div></div>
     <p class="yr-fun">${h(t(d.recs.length >= 40 ? 'yr.fun.lots' : d.recs.length >= 15 ? 'yr.fun.good' : 'yr.fun.few', d.recs.length))}</p>`));
   if (f.pity && d.fast && d.slow && d.fast !== d.slow) {
     const card = (r, k) => `<div class="yr-ext ${pityTone(r.pity, r.hard)}">${yrFace(r, 'yr-ext-face')}<div><p>${h(t(k))}</p><b class="yr-ext-name">${h(sgItem(r).name)}</b>
-      <span class="yr-ext-pity"><b>${h(r.pity)}</b> ${h(t(r.pity === 1 ? 'yr.pull1' : 'home.pulls'))}</span><span class="yr-ext-when">${h(sgCh(r.ch))} · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }))}</span></div></div>`;
+      <span class="yr-ext-pity"><b data-count="${h(r.pity)}">${h(r.pity)}</b> ${h(t(r.pity === 1 ? 'yr.pull1' : 'home.pulls'))}</span><span class="yr-ext-when">${h(sgCh(r.ch))} · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }))}</span></div></div>`;
     slides.push(slide('extremes', 2, `<p class="yr-kick"><b>${h(t('yr.extremes'))}</b></p><p class="yr-fun">${h(t('yr.fun.extremes'))}</p>${card(d.fast, 'yr.fast')}${card(d.slow, 'yr.slow')}`));
   }
   const fifty = d.won + d.lost;
@@ -528,17 +568,39 @@ function yearSlides(d) {
     const rate = Math.round((d.won / fifty) * 100);
     const v = d.won > d.expected + 0.5 ? 'good' : d.won < d.expected - 0.5 ? 'bad' : 'avg';
     slides.push(slide('fifty', 3, `<p class="yr-kick"><b>${h(t('yr.fifty'))}</b></p><p class="yr-fun">${h(t('yr.fun.fifty'))}</p>
-      <div class="yr-rate ${v}"><b>${h(rate)}</b><span>%</span></div>
+      <div class="yr-rate ${v}"><b data-count="${h(rate)}">${h(rate)}</b><span>%</span></div>
       <p class="yr-line">${h(t('yr.wonOf', d.won, fifty))}</p>
-      <ol class="yr-strip">${d.marked.map((r) => `<li class="${h(r.mark)}" title="${h(sgItem(r).name)}">${r.mark === 'won' ? '✓' : r.mark === 'lost' ? '✕' : '★'}</li>`).join('')}</ol>
+      <ol class="yr-strip">${d.marked.map((r, k) => `<li class="${h(r.mark)}" style="--k:${Math.min(k, 30)}" title="${h(sgItem(r).name)}">${r.mark === 'won' ? '✓' : r.mark === 'lost' ? '✕' : '★'}</li>`).join('')}</ol>
       <p class="yr-verdict ${v}">${h(t(`yr.v.${v}`, nf1(d.expected)))}</p>`));
+  }
+  // Streaks: 50/50 won in a row and the longest wait between two S.
+  if (d.streak || (d.drought && d.recs.length > 1)) {
+    const dd = d.drought, day = (r) => new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'short' });
+    slides.push(slide('streak', 6, `<p class="yr-kick"><b>${h(t('yr.streak'))}</b></p><p class="yr-fun">${h(t(d.streak >= 3 ? 'yr.fun.streakHot' : 'yr.fun.streak'))}</p>
+      ${d.marked.length ? `<div class="yr-stk"><b data-count="${h(d.streak)}">${h(d.streak)}</b><div><span class="yr-stk-t">${h(t('yr.stkWon'))}</span><span class="yr-stk-s">${h(t('yr.stkWonSub'))}</span></div></div>` : ''}
+      ${dd ? `<div class="yr-stk dry"><b data-count="${h(dd.days)}">${h(dd.days)}</b><div><span class="yr-stk-t">${h(t('yr.stkDry'))}</span><span class="yr-stk-s">${h(t('yr.stkDrySub', sgItem(dd.from).name, day(dd.from), sgItem(dd.to).name, day(dd.to)))}</span></div></div>` : ''}`));
   }
   // Month by month: one clean bar per month, its count on top, empty months as a grey line, the best one lit.
   const maxM = Math.max(1, ...d.months);
   slides.push(slide('months', 4, `<p class="yr-kick"><b>${h(t('yr.months'))}</b></p>
     <p class="yr-hero"><small>${h(t('yr.bestIs'))}</small><b>${h(monthName(d.best))}</b><span>${h(t('yr.bestCount', d.months[d.best]))}</span></p>
-    <div class="yr-bars">${d.months.map((n, m) => `<div class="yr-bar ${n ? (m === d.best ? 'best' : '') : 'zero'}"><div class="col"><i style="height:${n ? Math.max(6, Math.round((n / maxM) * 100)) : 0}%"><span class="n">${n}</span></i></div><span class="m">${h(monthName(m, 'short').replace('.', ''))}</span></div>`).join('')}</div>
+    <div class="yr-bars">${d.months.map((n, m) => `<div class="yr-bar ${n ? (m === d.best ? 'best' : '') : 'zero'}" style="--k:${m}"><div class="col"><i style="height:${n ? Math.max(6, Math.round((n / maxM) * 100)) : 0}%"><span class="n">${n}</span></i></div><span class="m">${h(monthName(m, 'short').replace('.', ''))}</span></div>`).join('')}</div>
     ${d.favCh ? `<p class="yr-line">${h(t('yr.favCh', sgCh(d.favCh[0]), nf(d.favCh[1])))}</p>` : ''}`));
+  // This year against the one before (same filters), when there is one.
+  if (d.prev && d.prev.recs.length) {
+    const P = d.prev, rate = (x) => (x.won + x.lost ? Math.round((x.won / (x.won + x.lost)) * 100) : null);
+    const row = (label, a, b, betterUp, fmtV = (v) => nf(v)) => {
+      if (a == null || b == null) return '';
+      const dir = a === b ? 'eq' : (a > b) === betterUp ? 'up' : 'down';
+      return `<div class="yr-vs-row ${dir}"><span class="yr-vs-l">${h(label)}</span><span class="yr-vs-old">${h(fmtV(b))}</span><span class="yr-vs-arrow" aria-hidden="true">${a === b ? '=' : a > b ? '▲' : '▼'}</span><b class="yr-vs-new">${h(fmtV(a))}</b></div>`;
+    };
+    const rows = [row(t('yr.vs.s'), d.recs.length, P.recs.length, true), row(t('yr.vs.pulls'), d.pulls, P.pulls, true),
+      row(t('yr.vs.rate'), rate(d), rate(P), true, (v) => `${v}%`), f.pity ? row(t('yr.vs.avg'), d.avgPity == null ? null : Math.round(d.avgPity), P.avgPity == null ? null : Math.round(P.avgPity), false) : ''].join('');
+    const more = d.recs.length > P.recs.length ? 'more' : d.recs.length < P.recs.length ? 'less' : 'same';
+    slides.push(slide('versus', 7, `<p class="yr-kick"><b>${h(t('yr.vs.kick', d.year, P.year))}</b></p><p class="yr-fun">${h(t(`yr.vs.fun.${more}`))}</p>
+      <div class="yr-vs"><div class="yr-vs-row yr-vs-head"><span></span><span class="yr-vs-old">${h(P.year)}</span><span></span><b class="yr-vs-new">${h(d.year)}</b></div>${rows}</div>
+      <p class="yr-note">${h(t('yr.vs.note'))}</p>`));
+  }
   // The collection, grouped: every one fits, smaller when there are many; ×N in the corner for repeats.
   const n = d.coll.length, W = 468, H = 400, gap = 8;
   let cols = 1, size = 0;
@@ -546,7 +608,7 @@ function yearSlides(d) {
   size = Math.floor(Math.min(size, 120));
   const counts = [d.agents ? t('yr.nAgents', d.agents) : '', d.wengines ? t('yr.nWengines', d.wengines) : '', d.bangboos ? t('yr.nBangboos', d.bangboos) : ''].filter(Boolean).join(' · ');
   slides.push(slide('coll', 5, `<p class="yr-kick"><b>${h(t('yr.collection', d.year))}</b></p><p class="yr-fun">${h(counts)}</p>
-    <ol class="yr-faces" style="grid-template-columns:repeat(${cols}, ${size}px);--tile:${size}px">${d.coll.map((g) => `<li class="${f.pity ? pityTone(g.best, g.r.hard) : ''}" title="${h(sgItem(g.r).name)}">${yrFace(g.r, 'yr-f')}${f.pity && g.best != null ? `<b class="pity">${h(g.best)}</b>` : ''}${g.n > 1 ? `<b class="dupes">×${h(g.n)}</b>` : ''}</li>`).join('')}</ol>
+    <ol class="yr-faces" style="grid-template-columns:repeat(${cols}, ${size}px);--tile:${size}px">${d.coll.map((g, k) => `<li class="${f.pity ? pityTone(g.best, g.r.hard) : ''}" style="--k:${Math.min(k, 40)}" title="${h(sgItem(g.r).name)}">${yrFace(g.r, 'yr-f')}${f.pity && g.best != null ? `<b class="pity">${h(g.best)}</b>` : ''}${g.n > 1 ? `<b class="dupes">×${h(g.n)}</b>` : ''}</li>`).join('')}</ol>
     ${f.pity ? `<p class="yr-note">${h(t('yr.collNote'))}</p>` : ''}`));
   const out = slides.filter(Boolean);
   return out.length ? out : [`<div class="yr-slide yr-cover">${yrConfetti(d.year)}<p class="yr-kick"><b>${h(t('yr.kicker'))}</b></p><p class="yr-fun">${h(t('yr.noSlides'))}</p>${foot}</div>`];
@@ -555,7 +617,8 @@ async function openYearRecap(opener = document.activeElement) {
   const view = S.signals?.view; if (!view) return;
   const years = yearRecapYears(view); if (!years.length) return;
   const apk = !!window.__apk;
-  const st = { year: years[0], i: 0, slides: [] };
+  const st = { year: years[0], i: 0, slides: [], guessed: new Set(), story: false, paused: false, timer: null, t0: 0, left: 0 };
+  const STORY_MS = 5000;
   let modal = $('#yrModal');
   if (!modal) { modal = document.createElement('div'); modal.id = 'yrModal'; modal.className = 'modal'; document.body.appendChild(modal); }
   modal.hidden = false;
@@ -565,12 +628,16 @@ async function openYearRecap(opener = document.activeElement) {
         <label class="yr-f-ch">${h(t('yr.f.ch'))} <select id="yrCh"><option value="all">${h(t('yr.f.allCh'))}</option>${[...new Set(yearRecs(view).map((r) => r.ch))].map((c) => `<option value="${h(c)}">${h(sgCh(c))}</option>`).join('')}</select></label>
         <div class="seg" role="group" aria-label="${h(t('yr.f.type'))}">${['all', 'agent', 'wengine'].map((k) => `<button type="button" class="btn small" data-yr-type="${k}">${h(t(`yr.f.type.${k}`))}</button>`).join('')}</div>
         <label class="chk"><input type="checkbox" id="yrPity"> ${h(t('yr.f.pity'))}</label>
+        <label class="chk"><input type="checkbox" id="yrGuess"> ${h(t('yr.f.guess'))}</label>
       </div>
       <div class="yr-pick" role="group" aria-label="${h(t('yr.f.slides'))}"><span class="hint">${h(t('yr.f.slides'))}</span>${YR_SLIDES.map((k) => `<button type="button" class="yr-chip" data-yr-slide="${k}">${h(t(`yr.s.${k}`))}</button>`).join('')}</div>
     </div>
+    <div class="yr-story-top"><div class="yr-prog"></div><button type="button" class="yr-story-x" id="yrStoryX" aria-label="${h(t('yr.storyExit'))}">✕</button></div>
     <div class="yr-stage"><button type="button" class="yr-nav prev" aria-label="${h(t('yr.prev'))}">‹</button><div id="yrSlide" aria-live="polite"></div><button type="button" class="yr-nav next" aria-label="${h(t('yr.next'))}">›</button></div>
+    <p class="yr-story-hint hint">${h(t('yr.storyHint'))}</p>
     <div class="yr-dots"></div>
     <div class="modal-actions">
+      <button class="btn" id="yrStory">▶ ${h(t('yr.story'))}</button>
       <button class="btn primary" id="yrSave">${h(apk ? t('sg.sh.send') : t('yr.save'))}</button>
       ${apk ? '' : `<button class="btn" id="yrSaveAll">${h(t('yr.saveAll'))}</button><button class="btn" id="yrCopy">${h(t('share.copy'))}</button>`}
       <button class="btn ghost" id="yrClose">${h(t('share.close'))}</button></div></div>`;
@@ -583,17 +650,86 @@ async function openYearRecap(opener = document.activeElement) {
   const fit = () => {
     const narrow = window.matchMedia('(max-width: 620px)').matches;
     // Room left after the filters, the dots and the buttons above and below the picture.
-    const around = (modal.querySelector('.yr-opts')?.offsetHeight || 0) + (modal.querySelector('.yr-dots')?.offsetHeight || 0) + (modal.querySelector('.modal-actions')?.offsetHeight || 0) + (narrow ? 130 : 90);
-    const w = window.innerWidth - (narrow ? 24 : 150), hgt = window.innerHeight - around;
+    const around = st.story ? (modal.querySelector('.yr-story-top')?.offsetHeight || 0) + (modal.querySelector('.yr-story-hint')?.offsetHeight || 0) + (narrow ? 70 : 60)
+      : (modal.querySelector('.yr-opts')?.offsetHeight || 0) + (modal.querySelector('.yr-dots')?.offsetHeight || 0) + (modal.querySelector('.modal-actions')?.offsetHeight || 0) + (narrow ? 130 : 90);
+    const w = window.innerWidth - (narrow || st.story ? 24 : 150), hgt = window.innerHeight - around;
     $('#yrSlide').style.zoom = String(Math.min(1, w / 540, hgt / 675));
   };
-  const show = async (i) => {
+  const keyOf = (k) => (/yr-slide yr-(\w+)/.exec(st.slides[k] || '') || [])[1] || '';
+  // "Guess before you see": a question on top of the month and 50/50 pictures, once per year and picture.
+  // It is drawn over the picture, never inside it, so saved pictures never show it.
+  const guessHTML = (key) => {
+    const d = st.data;
+    if (key === 'months') {
+      const others = d.months.map((n, m) => [n, m]).filter(([, m]) => m !== d.best).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map(([, m]) => m);
+      const opts = [d.best, ...others].sort((a, b) => ((a * 7 + d.year) % 12) - ((b * 7 + d.year) % 12));
+      return { q: t('yr.g.month'), opts: opts.map((m) => [String(m), new Date(d.year, m, 1).toLocaleDateString(loc(), { month: 'long' })]), ok: (v) => Number(v) === d.best, exact: false };
+    }
+    if (key === 'fifty') {
+      const n = d.won + d.lost, r = n ? d.won / n : 0.5;
+      return { q: t('yr.g.fifty'), opts: [['yes', t('yr.g.yes')], ['no', t('yr.g.no')]], ok: (v) => (r > 0.5 ? v === 'yes' : r < 0.5 ? v === 'no' : true), exact: r === 0.5 };
+    }
+    return null;
+  };
+  const needsGuess = (k) => st.data?.f.guess && !!guessHTML(keyOf(k)) && !st.guessed.has(`${st.year}:${keyOf(k)}`);
+  const animate = () => {
+    const sl = $('#yrSlide').firstElementChild; if (!sl || lessMotion()) return;
+    sl.classList.add('anim');
+    sl.querySelectorAll('[data-count]').forEach((el) => countUp(el, el.dataset.count, 900, 250, el.dataset.countFmt === 'nf' ? nf : null));
+  };
+  // Freezes the picture in its final state (for saving): no animation half way, numbers at their value.
+  const still = () => { const sl = $('#yrSlide').firstElementChild; if (sl) { sl.classList.remove('anim'); sl.classList.add('still'); } $('#yrSlide .yr-guess')?.remove(); };
+  const askGuess = () => {
+    const key = keyOf(st.i), g = guessHTML(key);
+    const box = document.createElement('div'); box.className = 'yr-guess';
+    box.innerHTML = `<p class="yr-g-kick">${h(t('yr.g.kick'))}</p><p class="yr-g-q">${h(g.q)}</p><div class="yr-g-opts">${g.opts.map(([v, l]) => `<button type="button" class="yr-g-opt" data-g="${h(v)}">${h(l)}</button>`).join('')}</div>
+      <button type="button" class="yr-g-skip">${h(t('yr.g.skip'))}</button>`;
+    $('#yrSlide').appendChild(box);
+    const reveal = (txt, cls) => {
+      st.guessed.add(`${st.year}:${key}`);
+      box.innerHTML = txt ? `<p class="yr-g-res ${cls}">${h(txt)}</p>` : '';
+      box.classList.add('done');
+      setTimeout(() => { box.remove(); animate(); if (st.story) storyRun(STORY_MS); }, txt ? 1100 : 0);
+    };
+    box.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const ok = g.ok(b.dataset.g); reveal(g.exact ? t('yr.g.half') : ok ? t('yr.g.right') : t('yr.g.wrong'), ok ? 'ok' : 'no'); }));
+    box.querySelector('.yr-g-skip').addEventListener('click', (e) => { e.stopPropagation(); reveal('', ''); });
+    box.addEventListener('pointerdown', (e) => e.stopPropagation());
+    box.querySelector('[data-g]')?.focus({ preventScroll: true });
+  };
+  // Story mode: full screen, each picture on its own for 5 s with bars on top; tap the right side for the
+  // next one, the left side to go back, hold to pause.
+  const storyBars = () => { modal.querySelector('.yr-prog').innerHTML = st.slides.map((_, k) => `<span class="${k < st.i ? 'done' : k === st.i ? 'now' : ''}"><i></i></span>`).join(''); };
+  const storyRun = (ms) => {
+    clearTimeout(st.timer); if (!st.story) return;
+    const bar = modal.querySelector('.yr-prog .now i');
+    if (needsGuess(st.i) || $('#yrSlide .yr-guess')) { if (bar) bar.style.width = '0%'; return; }
+    st.left = ms; st.t0 = performance.now();
+    if (bar) { bar.style.transition = 'none'; bar.style.width = `${(1 - ms / STORY_MS) * 100}%`; void bar.offsetWidth; bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%'; }
+    st.timer = setTimeout(() => { if (st.i < st.slides.length - 1) show(st.i + 1); else { const b2 = modal.querySelector('.yr-prog .now'); b2?.classList.replace('now', 'done'); } }, ms);
+  };
+  const storyPause = (on) => {
+    if (!st.story || st.paused === on) return;
+    st.paused = on; modal.classList.toggle('paused', on);
+    const bar = modal.querySelector('.yr-prog .now i');
+    if (on) { clearTimeout(st.timer); st.left = Math.max(0, st.left - (performance.now() - st.t0)); if (bar) { bar.style.transition = 'none'; bar.style.width = `${(1 - st.left / STORY_MS) * 100}%`; } } else storyRun(st.left);
+  };
+  const storyToggle = (on) => {
+    st.story = on; st.paused = false; clearTimeout(st.timer);
+    modal.classList.toggle('story', on); modal.classList.remove('paused');
+    fit();
+    if (on) { storyBars(); storyRun(STORY_MS); $('#yrStoryX').focus({ preventScroll: true }); } else $('#yrStory').focus({ preventScroll: true });
+  };
+  const show = async (i, { quiet = false } = {}) => {
     st.i = Math.max(0, Math.min(st.slides.length - 1, i));
     $('#yrSlide').innerHTML = st.slides[st.i];
     fit();
+    if (st.story) storyBars();
     modal.querySelector('.yr-dots').innerHTML = st.slides.map((_, k) => `<button type="button" class="${k === st.i ? 'on' : ''}" data-yr-i="${k}" aria-label="${h(t('yr.slideN', k + 1, st.slides.length))}" aria-current="${k === st.i}"></button>`).join('');
     modal.querySelector('.prev').disabled = st.i === 0; modal.querySelector('.next').disabled = st.i === st.slides.length - 1;
     modal.querySelectorAll('[data-yr]').forEach((b) => { const on = Number(b.dataset.yr) === st.year; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    if (quiet) { still(); await settle(); return; }
+    if (needsGuess(st.i)) askGuess(); else animate();
+    if (st.story) storyRun(STORY_MS);
     await settle();
   };
   // Filters: the controls show the saved choice; each change is saved and the pictures are made again.
@@ -602,11 +738,17 @@ async function openYearRecap(opener = document.activeElement) {
     $('#yrCh').value = [...$('#yrCh').options].some((o) => o.value === f.ch) ? f.ch : 'all';
     modal.querySelectorAll('[data-yr-type]').forEach((b) => { const on = b.dataset.yrType === f.type; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
     $('#yrPity').checked = f.pity;
+    $('#yrGuess').checked = f.guess;
     modal.querySelectorAll('[data-yr-slide]').forEach((b) => { const on = !f.hide.includes(b.dataset.yrSlide); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   };
-  const load = async (year, keep = false) => { st.year = year; syncOpts(); st.slides = yearSlides(yearRecapData(view, year)); await show(keep ? st.i : 0); };
+  const load = async (year, keep = false) => {
+    st.year = year; syncOpts();
+    const d = yearRecapData(view, year);
+    if (years.includes(year - 1)) d.prev = yearRecapData(view, year - 1, d.f);
+    st.data = d; st.slides = yearSlides(d); await show(keep ? st.i : 0);
+  };
   const setF = (patch) => { sgSetPref(patch); void load(st.year, true); };
-  const capture = async () => { const r = $('#yrSlide').firstElementChild.getBoundingClientRect(); return window.zzz.shareCapture({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }); };
+  const capture = async () => { still(); await settle(); const r = $('#yrSlide').firstElementChild.getBoundingClientRect(); return window.zzz.shareCapture({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }); };
   const name = (k) => `ZZZ-${t('yr.file')}-${st.year}-${k + 1}`;
   await load(st.year);
   modal.querySelector('.prev').addEventListener('click', () => show(st.i - 1));
@@ -616,6 +758,20 @@ async function openYearRecap(opener = document.activeElement) {
   $('#yrCh').addEventListener('change', (e) => setF({ yrCh: e.target.value }));
   modal.querySelectorAll('[data-yr-type]').forEach((b) => b.addEventListener('click', () => setF({ yrType: b.dataset.yrType })));
   $('#yrPity').addEventListener('change', (e) => setF({ yrPity: e.target.checked }));
+  $('#yrGuess').addEventListener('change', (e) => setF({ yrGuess: e.target.checked }));
+  $('#yrStory').addEventListener('click', () => storyToggle(true));
+  $('#yrStoryX').addEventListener('click', () => storyToggle(false));
+  let downAt = 0, holdT = null;
+  $('#yrSlide').addEventListener('pointerdown', (e) => { if (!st.story) return; downAt = performance.now(); holdT = setTimeout(() => storyPause(true), 250); e.preventDefault(); });
+  $('#yrSlide').addEventListener('pointerup', (e) => {
+    if (!st.story || !downAt) return;
+    clearTimeout(holdT); const held = performance.now() - downAt; downAt = 0;
+    if (st.paused) { storyPause(false); return; }
+    if (held > 250) return;
+    const r = $('#yrSlide').getBoundingClientRect();
+    if (e.clientX - r.left < r.width * 0.35) show(st.i - 1); else if (st.i < st.slides.length - 1) show(st.i + 1);
+  });
+  $('#yrSlide').addEventListener('pointerleave', () => { clearTimeout(holdT); downAt = 0; if (st.paused) storyPause(false); });
   modal.querySelectorAll('[data-yr-slide]').forEach((b) => b.addEventListener('click', () => {
     const f = yrPrefs(); const k = b.dataset.yrSlide;
     const hide = f.hide.includes(k) ? f.hide.filter((x) => x !== k) : [...f.hide, k];
@@ -626,12 +782,12 @@ async function openYearRecap(opener = document.activeElement) {
   $('#yrCopy')?.addEventListener('click', async () => { await window.zzz.shareCopy(await capture()); toast(t('share.copied')); });
   $('#yrSaveAll')?.addEventListener('click', async () => {
     const keep = st.i; const items = [];
-    for (let k = 0; k < st.slides.length; k++) { await show(k); items.push({ dataUrl: await capture(), name: name(k) }); }
-    await show(keep);
+    for (let k = 0; k < st.slides.length; k++) { await show(k, { quiet: true }); items.push({ dataUrl: await capture(), name: name(k) }); }
+    await show(keep, { quiet: true });
     try { const dir = await window.zzz.shareSaveMany(items); if (dir) toast(t('yr.savedAll', items.length, dir)); } catch (e) { toast(cleanErr(e), 'warn'); }
   });
-  const close = () => { modal.hidden = true; document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); opener?.focus?.(); };
-  const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
+  const close = () => { clearTimeout(st.timer); st.story = false; modal.classList.remove('story', 'paused'); modal.hidden = true; document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); opener?.focus?.(); };
+  const key = (e) => { if (e.key === 'Escape') { if (st.story) storyToggle(false); else close(); } else if (e.key === ' ' && st.story) { e.preventDefault(); storyPause(!st.paused); } else if (e.key === 'ArrowRight') show(st.i + 1); else if (e.key === 'ArrowLeft') show(st.i - 1); };
   window.addEventListener('resize', fit);
   document.addEventListener('keydown', key);
   modal.onclick = (e) => { if (e.target === modal) close(); };
@@ -689,7 +845,9 @@ function playNewS(r) {
   el.className = `nsx k-${h(r.kind || 'agent')}${art.full ? ' full' : ''}`;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('sg.n.title', it.name));
   if (art.color) el.style.setProperty('--el', art.color);
-  el.innerHTML = `<div class="nsx-burst"></div><div class="nsx-slash a"></div><div class="nsx-slash b"></div>
+  // Sparks in the element's colour, flying out from behind the art.
+  const sparks = Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 360 + (i % 3) * 7, d = 18 + ((i * 37) % 26), z = 6 + ((i * 11) % 9); return `<i style="--a:${a}deg;--d:${d}vmin;--z:${z}px;--t:${(i % 5) * 0.06}s"></i>`; }).join('');
+  el.innerHTML = `<div class="nsx-flash"></div><div class="nsx-burst"></div><div class="nsx-sparks" aria-hidden="true">${sparks}</div><div class="nsx-slash a"></div><div class="nsx-slash b"></div>
     <div class="nsx-rar" aria-hidden="true">S</div>
     ${art.src ? `<img class="nsx-art" src="${h(art.src)}" alt="">` : ''}
     <div class="nsx-txt">
@@ -712,6 +870,7 @@ function playNewS(r) {
   document.addEventListener('keydown', key);
   el.addEventListener('click', close);
   el.querySelector('.nsx-close').focus({ preventScroll: true });
+  if (r.pity != null) countUp(el.querySelector('.nsx-pity b'), r.pity, 900, 850);
   timer = setTimeout(close, 7000);
 }
 async function openSignalShare(opener = document.activeElement) {

@@ -146,7 +146,7 @@ module.exports = async ({ app, win, send }) => {
     const rec = (over) => ({ ch: 'CHARACTER_UP', id: '1601', kind: 'agent', name: 'Dama del Albor', rarity: 'S', pity: 56, sort: 9001, time: Date.now(), mark: 'won', ...over });
     send('signals:new', [rec(), rec({ ch: 'WEAPON_UP', id: '14166', kind: 'wengine', name: '', pity: 19, sort: 9002, mark: 'lost' })]);
     await wait(1600);
-    check('animation shows the first S', await js(`(() => { const n = document.querySelector('.nsx'); return !!n && /Sunbringer/i.test(n.querySelector('.nsx-name').textContent) && n.querySelector('.nsx-stamp.won') && n.querySelector('.nsx-pity b').textContent === '56'; })()`));
+    check('animation shows the first S', await js(`(() => { const n = document.querySelector('.nsx'); return !!n && /Sunbringer/i.test(n.querySelector('.nsx-name').textContent) && n.querySelector('.nsx-stamp.won') && (n.querySelector('.nsx-pity b').dataset.final || n.querySelector('.nsx-pity b').textContent) === '56'; })()`));
     check('it says one more is waiting', /1/.test(await js(`document.querySelector('.nsx-close').textContent`)));
     await shot('h3-new-s.png');
     await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await wait(700);

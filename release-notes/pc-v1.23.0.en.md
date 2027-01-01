@@ -1,5 +1,6 @@
-- "Your year" in Signals, renewed: colourful "Wrapped"-style pictures, with confetti and cheerier lines.
-- Filters for "Your year": show or hide pity, one channel or all, agents or W-Engines only, and which pictures go out.
-- The year collection shows all your S-Ranks: each agent or W-Engine once, with ×N on repeats.
-- A clean month-by-month chart: the number above each bar, months without S in grey and your best month in big letters.
-- "What to change" says to look for another disc with the same main stat and better substats, so it is not mistaken for the main stat.
+- "Your year" in Signals, renewed: a story mode that plays by itself, "Guess before you see", streak and this-year-vs-last pictures, animated numbers and bars.
+- Filters for "Your year" (pity, channel, agents or W-Engines, which pictures go out) and the full collection with ×N on repeats.
+- Inicio with a greeting, quick facts (battery, pity, channel days), "Agent of the day", and cards that react: "Today" orange while something is left, a full battery that glows.
+- Channel calendar in Signals: current and announced channels on a time line, with the most pulls it takes to be sure of each.
+- Settings → Look: app colour by element or automatic, and animations (transitions, holographic cards, a new S-Rank with sparks).
+- "What to change" says to look for another disc with the same main stat and better substats.

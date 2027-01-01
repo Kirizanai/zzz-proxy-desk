@@ -138,7 +138,7 @@ function blList({ filtered = true, items = blItems() } = {}) {
 function blCard(x, { source = 'local' } = {}) {
   const r = x.b.result; const a = x.a;
   const inc = x.grade === 'INCOMPLETE';
-  return `<button type="button" class="hb-card bl-card" ${source === 'enka' ? 'data-showcase-agent' : source === 'pc' ? 'data-pc-agent' : 'data-open-agent'}="${h(x.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}" aria-label="${h(`${x.name}, ${inc ? t('roster.incomplete') : `${x.score} ${t('grade.rank', x.grade)}`}`)}">
+  return `<button type="button" class="hb-card bl-card ${holoCls(x.grade)}" ${source === 'enka' ? 'data-showcase-agent' : source === 'pc' ? 'data-pc-agent' : 'data-open-agent'}="${h(x.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}" aria-label="${h(`${x.name}, ${inc ? t('roster.incomplete') : `${x.score} ${t('grade.rank', x.grade)}`}`)}">
     ${(r?.agent?.icon || a.icon) ? `<img class="hb-art" src="${h(img(r?.agent?.icon || a.icon))}" alt="">` : ''}
     ${a.elementIcon ? `<img class="bl-el" src="${h(img(a.elementIcon))}" alt="">` : ''}
     <span class="hb-name">${h(x.name)}</span>
@@ -413,8 +413,29 @@ function homeHero(view) {
     </div>
   </section>`;
 }
+// Greeting by the time of day, plus quick chips: battery, exclusive-channel pity and days left.
+function homeGreet(view) {
+  const hr = new Date().getHours();
+  const part = hr >= 5 && hr < 12 ? 'morning' : hr >= 12 && hr < 19 ? 'afternoon' : 'night';
+  const who = S.signals?.player?.nickname || S.store.hoyolab?.nickname || '';
+  const chips = [];
+  const n = S.notes?.notes;
+  if (S.notes?.connected && n?.battery) { const cur = batteryNow(n), full = cur >= n.battery.max; chips.push(`<span class="hg-chip ${full ? 'hot' : ''}"><small>${h(t('dl.battery'))}</small><b>${h(cur)}/${h(n.battery.max)}</b></span>`); }
+  const ch = view?.channels.find((c) => c.key === 'CHARACTER_UP');
+  if (ch && ch.pity != null) chips.push(`<span class="hg-chip ${h(pityTone(ch.pity, ch.hard))}"><small>${h(t('home.chipPity'))}</small><b>${h(ch.pity)}/${h(ch.hard)}</b></span>`);
+  const live = ch ? ch.pools.filter((p) => p.state === 'live' && Number.isFinite(p.endsIn)) : [];
+  if (live.length) { const d = Math.max(0, Math.ceil(Math.min(...live.map((p) => p.endsIn)) / 86400000)); chips.push(`<span class="hg-chip"><small>${h(t('home.chipEnds'))}</small><b>${h(t('home.days', d))}</b></span>`); }
+  return `<div class="home-greet"><h2 class="hg-hi">${h(t(`home.hi.${part}`, who))}</h2>${chips.length ? `<div class="hg-chips">${chips.join('')}</div>` : ''}</div>`;
+}
+// Agent of the day: one of your best builds, changing each day (same pick all day).
+function homeDayPick() {
+  const top = homeTopBuilds(6);
+  if (!top.length) return null;
+  const d = new Date(); const day = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  return top[day % top.length];
+}
 function homeHeroBuild() {
-  const best = homeTopBuilds(1)[0];
+  const best = homeDayPick();
   if (!best) {
     return `<section class="home-hero welcome"><div class="hh-txt">
       <p class="hh-kicker"><b>ZZZ - Proxy Desk</b></p><h2><span>${h(t('home.welcome'))}</span></h2>
@@ -426,9 +447,9 @@ function homeHeroBuild() {
   return `<section class="home-hero n1" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
     <div class="hh-arts">${r.agent.icon ? `<img class="hh-art a0 full" src="${h(img(r.agent.icon))}" alt="">` : ''}</div>
     <div class="hh-txt">
-      <p class="hh-kicker"><b>${h(t('home.bestBuild'))}</b></p>
+      <p class="hh-kicker"><b>${h(t('home.dayAgent'))}</b></p>
       <h2><span>${h(r.agent.name)}</span></h2>
-      <div class="hh-score"><b>${h(r.composite.score)}</b>${medal(r.composite.rating.grade, 'lg')}</div>
+      <div class="hh-score"><b data-count="${h(r.composite.score)}">${h(r.composite.score)}</b>${medal(r.composite.rating.grade, 'lg')}</div>
       <div class="row-btns"><button class="btn primary" data-open-agent="${h(r.agent.id)}">${h(t('home.openBuild'))}</button></div>
     </div>
   </section>`;
@@ -465,7 +486,9 @@ function homeToday() {
   if (n.video) rows.push([t('dl.video'), st(n.video !== 'open', t(`dl.video.${['done', 'closed', 'open'].includes(n.video) ? n.video : 'unknown'}`))]);
   const rd = n.weekly?.ridu; if (rd) rows.push([t('dl.ridu'), `<b>${h(rd.current)}/${h(rd.max)}</b>`, rd.current >= rd.max]);
   if (!rows.length) return '';
-  return `<section class="gcard home-card home-today" ${homeLink()}><h4>${h(t('home.today'))}</h4>
+  // Orange until everything for today is done.
+  const pending = rows.some(([, v, done]) => (typeof done === 'boolean' ? !done : /state todo/.test(v)));
+  return `<section class="gcard home-card home-today ${pending ? 'pending' : 'all-done'}" ${homeLink()}><h4>${h(t('home.today'))}</h4>
     <ul class="dl-rows">${rows.map(([k, v, done]) => `<li class="${done ? 'done' : ''}"><span>${h(k)}</span>${v}</li>`).join('')}</ul>${homeFromPc(n)}</section>`;
 }
 function homeLastS(view) {
@@ -488,14 +511,15 @@ function renderHome() {
   const top = [...own, ...fromPc].sort((x, y) => y.score - x.score).slice(0, 4);
   const builds = top.length ? `<h3 class="section-title">${h(t('home.builds'))}</h3><div class="home-builds">${top.map((b) => {
     const a = S.agentsById.get(b.id) || {};
-    return `<button type="button" class="hb-card" ${b.attr}="${h(b.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
+    return `<button type="button" class="hb-card ${holoCls(b.grade)}" ${b.attr}="${h(b.id)}" style="${ELEMENT_COLOR[a.element] ? `--el:${h(ELEMENT_COLOR[a.element])}` : ''}">
       ${b.icon ? `<img class="hb-art" src="${h(img(b.icon))}" alt="">` : ''}
-      <span class="hb-name">${h(b.name)}</span><span class="hb-score"><b>${h(b.score)}</b>${medal(b.grade, 'md')}</span></button>`;
+      <span class="hb-name">${h(b.name)}</span><span class="hb-score"><b data-count="${h(b.score)}">${h(b.score)}</b>${medal(b.grade, 'md')}</span></button>`;
   }).join('')}</div>` : '';
   const soon = view ? sgUpcoming(view) : '';
   $('#main').innerHTML = `<div class="home">
     <div id="homeUpd">${updCard()}</div>
     <div id="homeNews">${newsHomeCard()}</div>
+    ${homeGreet(view)}
     ${homeHero(view)}
     <div class="home-row">${homeBattery()}${homeToday()}${homeLastS(view)}</div>
     ${builds}

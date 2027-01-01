@@ -1,5 +1,6 @@
-- "Tu año" en Señales, renovado: imágenes de colores estilo "Wrapped", con confeti y frases más alegres.
-- Filtros para "Tu año": mostrar u ocultar el pity, un canal o todos, solo agentes o solo W-Engines, y qué imágenes salen.
-- La colección del año muestra todas tus S: cada agente o W-Engine una vez, con ×N en los repetidos.
-- Gráfico mes a mes limpio: número sobre cada barra, meses sin S en gris y tu mejor mes en grande.
-- "Qué cambiar" dice que busques otro disco con el mismo principal y mejores secundarios, para que no se confunda con el stat principal.
+- "Tu año" en Señales, renovado: modo historia que pasa solo, "Adivina antes de ver", imágenes de rachas y de este año contra el anterior, números y barras animados.
+- Filtros para "Tu año" (pity, canal, agentes o W-Engines, qué imágenes salen) y colección completa con ×N en los repetidos.
+- Inicio con saludo, datos rápidos (batería, pity, días del canal), "Agente del día", y tarjetas que reaccionan: "Hoy" en naranja si falta algo, batería llena que brilla.
+- Calendario de canales en Señales: actuales y anunciados en una línea de tiempo, con las tiradas máximas para asegurar cada uno.
+- Ajustes → Aspecto: color de la app por elemento o automático, y animaciones (transiciones, cartas holográficas, S nueva con destellos).
+- "Qué cambiar" dice que busques otro disco con el mismo principal y mejores secundarios.

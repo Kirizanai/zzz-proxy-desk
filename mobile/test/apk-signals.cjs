@@ -60,12 +60,47 @@ app.whenReady().then(async () => {
     const yrBox = await js(`(() => { const a = document.querySelector('#yrModal .modal-actions').getBoundingClientRect(); const o = document.querySelector('#yrModal .yr-opts').getBoundingClientRect(); return { actionsBottom: Math.round(a.bottom), optsTop: Math.round(o.top), vh: innerHeight }; })()`);
     check('year on the phone: the buttons are on screen', yrBox.actionsBottom <= yrBox.vh && yrBox.optsTop >= 0, JSON.stringify(yrBox));
     check('year on the phone: filters, picture and buttons fit without overlaps', yrIs.length === 0, yrIs.slice(0, 5).join(' | '));
-    for (let i = 1; i < 5; i++) { await js(`document.querySelector('#yrModal .next').click()`); await wait(600); await shot(`g3b-year-${i + 1}.png`); }
+    // 1.12.0: seven pictures; the guess question fits over the picture; story mode fits the phone.
+    const YRL = require('../../test/layout-check.cjs')('#yrModal');
+    const nSl = await js(`document.querySelectorAll('#yrModal .yr-dots button').length`);
+    check('year on the phone: seven pictures', nSl === 7, String(nSl));
+    let asked = 0;
+    for (let i = 1; i < nSl; i++) {
+      await js(`document.querySelector('#yrModal .next').click()`); await wait(1700);
+      if (await js(`!!document.querySelector('#yrSlide .yr-guess')`)) {
+        asked++; const gi = await js(YRL); check(`year on the phone: question ${i + 1} fits`, gi.length === 0, gi.slice(0, 4).join(' | '));
+        await shot(`g3b-guess-${i + 1}.png`); await js(`document.querySelector('.yr-g-opt').click()`); await wait(1700);
+      }
+      const li = await js(YRL); check(`year on the phone: picture ${i + 1} fits`, li.length === 0, li.slice(0, 4).join(' | '));
+      await shot(`g3b-year-${i + 1}.png`);
+    }
+    check('year on the phone: guess before month and 50/50', asked === 2, String(asked));
+    await js(`document.querySelectorAll('#yrModal .yr-dots button')[0].click(); document.querySelector('#yrStory').click()`); await wait(800);
+    const sb = await js(`(() => { const b = document.querySelector('#yrSlide').firstElementChild.getBoundingClientRect(); const p = document.querySelector('.yr-prog').getBoundingClientRect(); return { top: Math.round(p.top), bottom: Math.round(b.bottom), right: Math.round(b.right), vw: innerWidth, vh: innerHeight }; })()`);
+    check('story mode fits the phone', sb.top >= 0 && sb.bottom <= sb.vh && sb.right <= sb.vw, JSON.stringify(sb));
+    await shot('g3b-story.png');
+    await js(`(() => { const el = document.querySelector('#yrSlide'); const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.right - 20, clientY: r.top + 100, pointerType: 'touch' }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); })()`); await wait(700);
+    check('story: tapping the right side goes on', await js(`document.querySelector('.yr-prog span.now') === document.querySelectorAll('.yr-prog span')[1]`));
+    await js(`document.querySelector('#yrStoryX').click()`); await wait(300);
     await js(`document.querySelectorAll('#yrModal .yr-dots button')[0].click()`); await wait(500);
     await js(`window.__nativeLog = []; document.querySelector('#yrSave').click()`); await wait(500);
     const ylog = await js(`JSON.stringify(window.__nativeLog)`);
     check('Android shares the year slide', /captureRect/.test(ylog) && /shareCaptured","ZZZ-(resumen|recap)-\d{4}-1"/.test(ylog), ylog);
     await js(`document.querySelector('#yrClose').click()`); await wait(300);
+
+    // 1.12.0: channel calendar, Inicio greeting and chips, Ajustes → Aspecto fit the phone
+    const LY = require('../../test/layout-check.cjs')();
+    await js(`window.scrollTo(0, 0)`);
+    if (await js(`!!document.querySelector('.sg-tl')`)) { await js(`document.querySelector('.sg-tl').scrollIntoView()`); await wait(300); const li = await js(LY); check('calendar fits the phone', li.length === 0, li.slice(0, 4).join(' | ')); await shot('g3c-calendar.png'); }
+    await nav('home'); await wait(600);
+    check('Inicio greets on the phone', await js(`!!document.querySelector('.hg-hi')`));
+    { const li = await js(LY); check('Inicio fits the phone', li.length === 0, li.slice(0, 4).join(' | ')); await shot('g3d-home.png'); }
+    await nav('settings'); await wait(600);
+    await js(`document.querySelector('#lookSec').scrollIntoView(); document.querySelector('[data-theme-pick="ice"]').click()`); await wait(700);
+    check('theme on the phone is saved', await js(`JSON.parse(localStorage.getItem('zzzScore.v1')).settings.look.theme === 'ice' && getComputedStyle(document.documentElement).getPropertyValue('--neon').trim() === '#7fe3f0'`));
+    { await js(`document.querySelector('#lookSec').scrollIntoView()`); const li = await js(LY); check('Aspecto fits the phone', li.length === 0, li.slice(0, 4).join(' | ')); await shot('g3e-look.png'); }
+    await js(`document.querySelector('[data-theme-pick="neon"]').click()`); await wait(500);
+    await nav('signals'); await wait(500);
 
     // share: the card fits on the screen and Android gets its rectangle in device pixels
     await js(`window.scrollTo(0, 0); document.querySelector('#sgShare').click()`); await wait(1500);

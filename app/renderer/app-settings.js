@@ -358,6 +358,26 @@ function bindHoyoApk() {
   });
 }
 
+// Ajustes → Aspecto, on the PC and on the phone.
+function lookCardHTML(c) {
+  const look = { theme: 'neon', motion: true, ...(c.look || {}) };
+  const sw = { neon: '#d7ff1e', ...THEME_COLOR };
+  return `<section class="gcard" id="lookSec"><h4>${h(t('look.title'))}</h4>
+      <div class="look-themes" role="radiogroup" aria-label="${h(t('look.theme'))}">
+        ${['neon', 'fire', 'ice', 'electric', 'ether', 'physical', 'auto'].map((k) => `<button type="button" class="look-th ${look.theme === k ? 'on' : ''}" role="radio" aria-checked="${look.theme === k}" data-theme-pick="${k}"><i style="${k === 'auto' ? '' : `background:${sw[k]}`}" class="${k === 'auto' ? 'auto' : ''}"></i><span>${h(t(`look.th.${k}`))}</span></button>`).join('')}
+      </div>
+      <p class="hint">${h(t('look.hint'))}</p>
+      <label class="check"><input type="checkbox" id="lookMotion" ${look.motion !== false ? 'checked' : ''}> ${h(t(window.__apk ? 'look.motionApk' : 'look.motion'))}</label></section>`;
+}
+async function saveLook(patch) {
+  S.store.settings = { ...S.store.settings, look: { ...S.store.settings?.look, ...patch } };
+  await window.zzz.setSettings({ settings: { look: patch } });
+  applyLook();
+}
+function bindLook() {
+  $('#main').querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener('click', async () => { await saveLook({ theme: b.dataset.themePick }); const k = b.dataset.themePick; renderSettings(); $('#lookSec')?.scrollIntoView({ block: 'nearest' }); $(`[data-theme-pick="${k}"]`)?.focus({ preventScroll: true }); }));
+  $('#lookMotion')?.addEventListener('change', (e) => saveLook({ motion: e.target.checked }));
+}
 function renderSettingsApk() {
   const c = S.store.settings || {};
   $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('set.title'))}</h2></div></section>
@@ -379,6 +399,7 @@ function renderSettingsApk() {
         <button type="button" class="btn ${c.lang === 'en' ? 'primary' : ''}" data-lang="en" aria-pressed="${c.lang === 'en'}">English</button>
       </div>
       <p class="hint">${h(t('apk.langHint'))}</p></section>
+    ${lookCardHTML(c)}
     ${updSettingsCard()}
     <section class="gcard" id="gdSec"><h4>${h(t('gd.title'))}</h4><p>${h(t('gd.text'))}</p><div id="gdBody"></div>
       <div class="row-btns" style="justify-content:flex-start"><button type="button" class="btn small" id="gdCheck">${h(t('gd.check'))}</button></div></section>
@@ -389,6 +410,7 @@ function renderSettingsApk() {
   </div>`;
   bindUpd($('#updSec')?.parentElement);
   bindNews($('#main'));
+  bindLook();
   bindHoyoApk();
   bindGameApk();
   renderActivity(); renderMyData();
@@ -494,6 +516,7 @@ function renderSettings() {
         <button type="button" class="btn ${c.lang === 'en' ? 'primary' : ''}" data-lang="en" aria-pressed="${c.lang === 'en'}">English</button>
       </div>
       <p class="hint">${h(t('set.langHint'))}</p></section>`;
+  const lookCard = lookCardHTML(c);
   const windowCard = pc ? `<section class="gcard"><h4>${h(t('set.close'))}</h4>
       <label class="check"><input type="radio" name="closeAction" value="tray" ${c.closeAction !== 'quit' ? 'checked' : ''}> ${h(t('set.closeTray'))}</label>
       <label class="check"><input type="radio" name="closeAction" value="quit" ${c.closeAction === 'quit' ? 'checked' : ''}> ${h(t('set.closeQuit'))}</label>
@@ -543,7 +566,7 @@ function renderSettings() {
   const group = (key, title, cards) => `<div class="set-group g-${key}"><h3 class="section-title set-gh">${h(title)}</h3>${cards.filter(Boolean).join('')}</div>`;
   $('#main').innerHTML = `<section class="cap-head"><div><h2>${h(t('set.title'))}</h2></div></section>
   <div class="set-wrap"><div class="set-list set-cols">
-    ${group('general', t('set.g.general'), [newsCard('settings'), langCard, windowCard, notifCard, pc ? updSettingsCard() : '', pc ? '<section class="gcard" id="xferSec"></section>' : ''])}
+    ${group('general', t('set.g.general'), [newsCard('settings'), langCard, lookCard, windowCard, notifCard, pc ? updSettingsCard() : '', pc ? '<section class="gcard" id="xferSec"></section>' : ''])}
     ${group('dailies', t('set.g.dailies'), [battCard, remCard, wkCard, chCard, ciCard, showCard])}
     ${group('hoyo', t('set.g.hoyo'), [sesCard, sgCard, pc ? '<section class="gcard" id="codesSec"></section>' : ''])}
     ${actAvailable() ? group('privacy', t('set.g.privacy'), privacyCards()) : ''}
@@ -552,7 +575,7 @@ function renderSettings() {
   bindNews($('#main'));
   const save = async (patch) => {
     const cur = S.store.settings || {};
-    S.store.settings = { ...cur, ...patch, battery: { ...cur.battery, ...patch.battery }, reminder: { ...cur.reminder, ...patch.reminder }, dailies: { ...cur.dailies, ...patch.dailies }, checkin: { ...cur.checkin, ...patch.checkin }, weekly: { ...cur.weekly, ...patch.weekly }, challenges: { ...cur.challenges, ...patch.challenges }, signals: { ...cur.signals, ...patch.signals } };
+    S.store.settings = { ...cur, ...patch, battery: { ...cur.battery, ...patch.battery }, reminder: { ...cur.reminder, ...patch.reminder }, dailies: { ...cur.dailies, ...patch.dailies }, checkin: { ...cur.checkin, ...patch.checkin }, weekly: { ...cur.weekly, ...patch.weekly }, challenges: { ...cur.challenges, ...patch.challenges }, signals: { ...cur.signals, ...patch.signals }, look: { ...cur.look, ...patch.look } };
     await window.zzz.setSettings({ settings: patch });
   };
   $('#main').querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', async () => {
@@ -584,12 +607,37 @@ function renderSettings() {
   $('#setChDays')?.addEventListener('change', (e) => save({ challenges: { days: Number(e.target.value) } }));
   $('#setChTime')?.addEventListener('change', (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) save({ challenges: { time: e.target.value } }); });
   $('#setWkTime').addEventListener('change', (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) save({ weekly: { time: e.target.value } }); });
+  bindLook();
   $('#setTest')?.addEventListener('click', async () => { await window.zzz.testNotification(); toast(t('set.testSent')); });
   bindUpd($('#updSec')?.parentElement);
 }
 
 // ------------------------------------------------------------ routing
+// Look (1.23): colour theme (neon, one per element, or automatic with the open agent's element) and animations.
+const THEME_COLOR = { fire: '#ff5a2b', ice: '#7fe3f0', electric: '#3aa8ff', ether: '#ff4f8b', physical: '#f5c53d' };
+function applyLook() {
+  const L = S.store?.settings?.look || {};
+  let c = THEME_COLOR[L.theme] || '';
+  if (L.theme === 'auto' && S.view === 'build' && S.selected) { const a = S.agentsById?.get(String(S.selected)); c = ELEMENT_COLOR[a?.element] || ''; }
+  const root = document.documentElement.style;
+  if (c) { root.setProperty('--neon', c); root.setProperty('--neon-ink', '#121212'); } else { root.removeProperty('--neon'); root.removeProperty('--neon-ink'); }
+  document.body.dataset.theme = L.theme || 'neon';
+  document.body.classList.toggle('no-motion', L.motion === false);
+}
+let lastView = null;
 function render() {
+  applyLook();
+  const changed = lastView !== `${S.view}:${S.view === 'build' ? S.selected : ''}`;
+  lastView = `${S.view}:${S.view === 'build' ? S.selected : ''}`;
+  renderView();
+  const main = $('#main');
+  if (!changed || !main || lessMotion()) return;
+  // Slide in when the section changes, and big numbers count up to their value.
+  main.classList.remove('view-in'); void main.offsetWidth; main.classList.add('view-in');
+  main.addEventListener('animationend', (e) => { if (e.target === main) main.classList.remove('view-in'); }, { once: true });
+  main.querySelectorAll('[data-count]').forEach((el) => countUp(el, el.dataset.count, 650, 120, el.dataset.countFmt === 'nf' ? nf : null));
+}
+function renderView() {
   closeSetPicker();
   document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === S.view || (['build', 'showcase'].includes(S.view) && b.dataset.nav === 'builds'))));
   if (S.view === 'home') return renderHome();

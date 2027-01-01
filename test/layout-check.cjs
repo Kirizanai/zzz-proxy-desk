@@ -8,8 +8,8 @@ module.exports = (root = '#main') => `(() => {
     const issues = [];
     const root = document.querySelector(${JSON.stringify(root)});
     for (const el of root.querySelectorAll('*')) {
-      // Older pieces that go past their box on purpose (hero art, score stamp, disc level badge, switch knob, score bars), checked by eye.
-      if (!vis(el) || el.closest('.vh, svg, .hero, .record, .track, .bar, .breakdown')) continue;
+      // Older pieces that go past their box on purpose (hero art, Inicio art clipped by its card, score stamp, disc level badge, switch knob, score bars), checked by eye.
+      if (!vis(el) || el.closest('.vh, svg, .hero, .hh-arts, .record, .track, .bar, .breakdown')) continue;
       const cs = getComputedStyle(el);
       if (['visible'].includes(cs.overflowX) && /block|flex|grid|table-cell|inline-block/.test(cs.display) && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) issues.push('spills: ' + desc(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
       const p = el.parentElement;
