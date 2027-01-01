@@ -1,0 +1,5 @@
+- "Your year" in Signals, renewed: colourful "Wrapped"-style pictures, with confetti and cheerier lines.
+- Filters for "Your year": show or hide pity, one channel or all, agents or W-Engines only, and which pictures go out.
+- The year collection shows all your S-Ranks: each agent or W-Engine once, with ×N on repeats.
+- A clean month-by-month chart: the number above each bar, months without S in grey and your best month in big letters.
+- "What to change" says to look for another disc with the same main stat and better substats, so it is not mistaken for the main stat.

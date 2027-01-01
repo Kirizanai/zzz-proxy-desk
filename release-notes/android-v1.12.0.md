@@ -1,0 +1,5 @@
+- "Tu año" en Señales, renovado: imágenes de colores estilo "Wrapped", con confeti y frases más alegres.
+- Filtros para "Tu año": mostrar u ocultar el pity, un canal o todos, solo agentes o solo W-Engines, y qué imágenes salen.
+- La colección del año muestra todas tus S: cada agente o W-Engine una vez, con ×N en los repetidos.
+- Gráfico mes a mes limpio: número sobre cada barra, meses sin S en gris y tu mejor mes en grande.
+- "Qué cambiar" dice que busques otro disco con el mismo principal y mejores secundarios, para que no se confunda con el stat principal.

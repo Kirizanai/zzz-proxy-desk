@@ -29,7 +29,7 @@ app.whenReady().then(async () => {
   const shot = async (n) => fs.writeFileSync(path.join(OUT, n), (await win.webContents.capturePage()).toPNG());
   const nav = async (v) => { await js(`document.querySelector('#menuBtn')?.click()`); await wait(250); await js(`document.querySelector('[data-nav="${v}"]')?.click()`); await wait(700); };
   const saved = () => js(`JSON.parse(localStorage.getItem('zzzScore.v1') || '{}')`);
-  const LAYOUT = require('../../test/layout-check.cjs');
+  const LAYOUT = require('../../test/layout-check.cjs')();
   const layout = async (what) => { const is = await js(LAYOUT); check(what + ': nothing spills, sticks out or overlaps', is.length === 0, is.slice(0, 6).join(' | ')); };
   try {
     await win.loadURL(`${base}/renderer/index.html`); await wait(1500);

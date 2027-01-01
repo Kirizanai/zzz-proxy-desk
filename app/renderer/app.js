@@ -309,7 +309,7 @@ function adviceItems(r, guide) {
     else if (!u.mainOk) items.push(`<li>${t('adv.wrongMain', slotN(u.slot), h(STAT[u.currentMain] || u.currentMain), h(ideal))}</li>`);
     else if (!['X', 'S+', 'S'].includes(u.grade)) {
       const deadTxt = u.deadSubs.length ? t('adv.dead', h(u.deadSubs.map((x) => STAT[x] || x).join(', '))) : '';
-      items.push(`<li>${want ? t('adv.replace', slotN(u.slot), h(u.grade), h(Math.round(u.score)), h(want), deadTxt) : t('adv.replaceRolls', slotN(u.slot), h(u.grade), h(Math.round(u.score)), deadTxt)}</li>`);
+      items.push(`<li>${want ? t('adv.replace', slotN(u.slot), h(u.grade), h(Math.round(u.score)), h(want), deadTxt, h(STAT[u.currentMain] || u.currentMain || '')) : t('adv.replaceRolls', slotN(u.slot), h(u.grade), h(Math.round(u.score)), deadTxt)}</li>`);
     }
     if (items.length >= 3) break;
   }

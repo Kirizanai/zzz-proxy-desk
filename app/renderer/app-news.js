@@ -3,8 +3,19 @@
 // Loaded before app-settings.js, whose last line starts the app (the first render uses these functions).
 const NEWS = {
   pc: {
-    version: '1.22.0',
+    version: '1.23.0',
     summary: [
+      ['"Tu año" en Señales, renovado: filtros (pity, canal, agentes o W-Engines, qué imágenes salen), colección completa con ×N en los repetidos y un estilo más festivo.', '"Your year" in Signals, renewed: filters (pity, channel, agents or W-Engines, which pictures go out), the full collection with ×N on repeats and a more festive look.'],
+      ['En "Qué cambiar", los consejos de discos dicen que busques otro con el mismo principal, para que no se confunda con el stat principal.', 'In "What to change", disc advice says to look for another with the same main stat, so it is not mistaken for the main stat.'],
+    ],
+    all: [
+      ['"Tu año": elige si se muestra el pity, un canal o todos, solo agentes o solo W-Engines, y qué imágenes salen (portada, más rápida y más lenta, 50/50, mes a mes, colección). La app recuerda lo que elegiste.', '"Your year": choose whether pity is shown, one channel or all, agents or W-Engines only, and which pictures go out (cover, fastest and slowest, 50/50, month by month, collection). The app remembers your choice.'],
+      ['La colección ya no dice "y N más": cada agente o W-Engine sale una vez, los cuadros se achican para que quepan todos y los repetidos llevan ×N en la esquina.', 'The collection no longer says "and N more": each agent or W-Engine appears once, the tiles shrink so all fit, and repeats carry ×N in the corner.'],
+      ['Mes a mes: gráfico limpio, sin la franja que lo cruzaba, con el número sobre cada barra, los meses sin S en gris y tu mejor mes en grande.', 'Month by month: a clean chart without the stripe across it, the number above each bar, months without S in grey and your best month in big letters.'],
+      ['Estilo "Wrapped": cada imagen con su color, confeti en los bordes y frases más alegres.', '"Wrapped" style: each picture its own colour, confetti along the edges and cheerier lines.'],
+      ['"Qué cambiar": "Busca otro con el mismo principal (…) y con estos secundarios: …", para que quede claro que se refiere a los secundarios.', '"What to change": "Look for another with the same main stat (…) and these substats: …", so it is clear it is about the substats.'],
+    ],
+    previous: [{ version: '1.22.0', summary: [
       ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds y se quedan aunque después los quites del escaparate.', '"This is my account" on the UID showcase: its agents move into your builds and stay even if you take them off the showcase later.'],
       ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace y por qué le sirve a ese agente.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent.'],
     ],
@@ -19,8 +30,7 @@ const NEWS = {
       ['"Buscar ahora" (Ajustes → Versión de la app) siempre responde con un aviso: si ya tienes la última versión, si hay una nueva o si no se pudo revisar.', '"Check now" (Settings → App version) always answers with a notice: you already have the latest version, there is a new one, or it could not check.'],
       ['La columna de Prydwen dice que sus datos vienen de su guía pública, con enlace a la guía completa.', 'The Prydwen column says its data comes from their public guide, with a link to the full guide.'],
       ['Electron actualizado a 45.8.2, con arreglos de seguridad.', 'Electron updated to 45.8.2, with security fixes.'],
-    ],
-    previous: [{ version: '1.21.0', summary: [
+    ] }, { version: '1.21.0', summary: [
       ['Los agentes recién salidos (como Kafka) ya tienen su imagen mientras llegan sus datos.', 'Brand-new agents (like Kafka) now have their picture while their data arrives.'],
       ['El celular ahora puede conectar HoYoLAB por su cuenta, para quien no tiene PC. HoYoLAB no deja dos sesiones a la vez: si usas la PC, conecta solo aquí y pasa los datos al celular.', 'The phone can now connect HoYoLAB by itself, for people without a PC. HoYoLAB does not allow two sessions at once: if you use the PC, connect only here and pass the data to the phone.'],
     ],
@@ -77,8 +87,19 @@ const NEWS = {
     ] }],
   },
   android: {
-    version: '1.11.0',
+    version: '1.12.0',
     summary: [
+      ['"Tu año" en Señales, renovado: filtros (pity, canal, agentes o W-Engines, qué imágenes salen), colección completa con ×N en los repetidos y un estilo más festivo.', '"Your year" in Signals, renewed: filters (pity, channel, agents or W-Engines, which pictures go out), the full collection with ×N on repeats and a more festive look.'],
+      ['En "Qué cambiar", los consejos de discos dicen que busques otro con el mismo principal, para que no se confunda con el stat principal.', 'In "What to change", disc advice says to look for another with the same main stat, so it is not mistaken for the main stat.'],
+    ],
+    all: [
+      ['"Tu año": elige si se muestra el pity, un canal o todos, solo agentes o solo W-Engines, y qué imágenes salen (portada, más rápida y más lenta, 50/50, mes a mes, colección). La app recuerda lo que elegiste.', '"Your year": choose whether pity is shown, one channel or all, agents or W-Engines only, and which pictures go out (cover, fastest and slowest, 50/50, month by month, collection). The app remembers your choice.'],
+      ['La colección ya no dice "y N más": cada agente o W-Engine sale una vez, los cuadros se achican para que quepan todos y los repetidos llevan ×N en la esquina.', 'The collection no longer says "and N more": each agent or W-Engine appears once, the tiles shrink so all fit, and repeats carry ×N in the corner.'],
+      ['Mes a mes: gráfico limpio, sin la franja que lo cruzaba, con el número sobre cada barra, los meses sin S en gris y tu mejor mes en grande.', 'Month by month: a clean chart without the stripe across it, the number above each bar, months without S in grey and your best month in big letters.'],
+      ['Estilo "Wrapped": cada imagen con su color, confeti en los bordes y frases más alegres.', '"Wrapped" style: each picture its own colour, confetti along the edges and cheerier lines.'],
+      ['"Qué cambiar": "Busca otro con el mismo principal (…) y con estos secundarios: …", para que quede claro que se refiere a los secundarios.', '"What to change": "Look for another with the same main stat (…) and these substats: …", so it is clear it is about the substats.'],
+    ],
+    previous: [{ version: '1.11.0', summary: [
       ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds y se quedan aunque después los quites del escaparate.', '"This is my account" on the UID showcase: its agents move into your builds and stay even if you take them off the showcase later.'],
       ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace y por qué le sirve a ese agente.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent.'],
     ],
@@ -93,8 +114,7 @@ const NEWS = {
       ['Señales: el borde de cada S es más grueso y del color de su pity (verde pronto, amarillo normal, rojo tarde). Se quitó la línea naranja fija de abajo, que se confundía con el amarillo.', 'Signals: the border of each S is thicker and in the colour of its pity (green early, yellow normal, red late). The fixed orange line at the bottom, easy to mistake for yellow, is gone.'],
       ['"Buscar ahora" (Ajustes → Versión de la app) siempre responde con un aviso: si ya tienes la última versión, si hay una nueva o si no se pudo revisar.', '"Check now" (Settings → App version) always answers with a notice: you already have the latest version, there is a new one, or it could not check.'],
       ['La columna de Prydwen dice que sus datos vienen de su guía pública, con enlace a la guía completa.', 'The Prydwen column says its data comes from their public guide, with a link to the full guide.'],
-    ],
-    previous: [{ version: '1.10.0', summary: [
+    ] }, { version: '1.10.0', summary: [
       ['Sin PC: conecta HoYoLAB en el celular (Ajustes) y lee por su cuenta tus builds, batería, lo de hoy, Señales y desafíos. Solo lectura.', 'No PC needed: connect HoYoLAB on the phone (Settings) and it reads your builds, battery, today\'s tasks, Signals and challenges by itself. Read only.'],
       ['Agentes nuevos sin PC: el celular los busca solo una vez por semana y los califica con un perfil provisional.', 'New agents without a PC: the phone looks for them once a week and scores them with a provisional profile.'],
     ],

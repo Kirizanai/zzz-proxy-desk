@@ -1631,6 +1631,11 @@ function registerIpc() {
         if (!['grid', 'list'].includes(sg.histView)) sg.histView = 'grid';
         if (!['new', 'old', 'pityLow', 'pityHigh'].includes(sg.histSort)) sg.histSort = 'new';
         sg.animateNew = sg.animateNew !== false;
+        // "Tu año" filters
+        sg.yrPity = sg.yrPity !== false;
+        if (!(sg.yrCh === 'all' || /^[A-Z_]{3,30}$/.test(String(sg.yrCh || '')))) sg.yrCh = 'all';
+        if (!['all', 'agent', 'wengine'].includes(sg.yrType)) sg.yrType = 'all';
+        sg.yrHide = Array.isArray(sg.yrHide) ? sg.yrHide.filter((k) => ['cover', 'extremes', 'fifty', 'months', 'coll'].includes(k)).slice(0, 4) : [];
       }
       if ('newsSeen' in p) store.settings.newsSeen = UPD.isVersion(p.newsSeen) ? p.newsSeen : '';
       if ('startDelay' in p) store.settings.startDelay = clampInt(p.startDelay, 0, 240, 0);

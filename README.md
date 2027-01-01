@@ -186,8 +186,10 @@ certificado; su huella SHA-256 está en [`mobile/signing-cert.sha256`](mobile/si
   Recursos (Policromías, Cintas, Boopones, Monocromías), **calculadora** de cuántas tiradas te faltan
   para la próxima S y para asegurar la UP del canal actual, próximos canales y cuenta regresiva.
   **Gráfico de suerte:** el pity de cada S del canal en el tiempo, frente a tu promedio y al del juego.
-  **Tu año:** resumen por año en 5 imágenes (S y tiradas, la más rápida y la que más costó, tu 50/50,
-  mes a mes y tu colección), para guardar una por una o todas en una carpeta. Cuando sale una S nueva,
+  **Tu año:** resumen por año en 5 imágenes de colores, estilo "Wrapped" (S y tiradas, la más rápida y la
+  que más costó, tu 50/50, mes a mes y tu colección completa, con ×N en los repetidos), para guardar una por
+  una o todas en una carpeta. Se puede ocultar el pity, elegir un canal, solo agentes o solo W-Engines, y qué
+  imágenes salen. Cuando sale una S nueva,
   una **animación de pantalla completa** la muestra (se apaga en Ajustes).
   Botón **Compartir** (tarjeta en imagen, UID oculto o visible) y exportar a **CSV** o **JSON**. Guarda
   una copia de cada S en la PC, así nada se pierde si HoYoverse borra historial. Se actualiza cada hora
@@ -588,8 +590,10 @@ always signed with the same certificate; its SHA-256 fingerprint is in
   Resources (Polychromes, Tapes, Boopons, Monochromes), a **calculator** of how many pulls you still need
   for the next S and to secure the current channel's featured one, upcoming channels and countdown.
   **Luck chart:** the pity of every S-Rank in the channel over time, against your average and the game's.
-  **Your year:** a yearly recap in 5 pictures (S-Ranks and pulls, the fastest and the hardest one, your
-  50/50, month by month and your collection), to save one by one or all into a folder. When a new S-Rank
+  **Your year:** a yearly recap in 5 colourful "Wrapped"-style pictures (S-Ranks and pulls, the fastest and
+  the hardest one, your 50/50, month by month and your full collection, with ×N on repeats), to save one by
+  one or all into a folder. Pity can be hidden, and you can pick one channel, agents or W-Engines only, and
+  which pictures go out. When a new S-Rank
   arrives, a **full-screen animation** shows it (it can be turned off in Settings).
   **Share** button (image card, UID hidden or shown) and **CSV** or **JSON** export. Every S-Rank is kept
   on the PC, so nothing is lost if HoYoverse trims its history. Updates every hour (HoYoLAB runs about an

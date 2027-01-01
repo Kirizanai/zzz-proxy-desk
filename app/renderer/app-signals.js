@@ -457,8 +457,15 @@ function yearRecs(view) {
 function yearRecapYears(view) {
   return [...new Set(yearRecs(view).map((r) => new Date(r.time).getFullYear()))].sort((a, b) => b - a);
 }
-function yearRecapData(view, year) {
-  const recs = yearRecs(view).filter((r) => new Date(r.time).getFullYear() === year).sort((a, b) => a.time - b.time);
+// Filters for the year pictures, kept in settings: show pity or not, one channel or all, agents / W-Engines
+// or everything, and which pictures go out.
+const YR_SLIDES = ['cover', 'extremes', 'fifty', 'months', 'coll'];
+const yrPrefs = () => { const p = sgPrefs(); return { pity: p.yrPity !== false, ch: p.yrCh || 'all', type: p.yrType || 'all', hide: Array.isArray(p.yrHide) ? p.yrHide.filter((k) => YR_SLIDES.includes(k)) : [] }; };
+function yearRecapData(view, year, f = yrPrefs()) {
+  const recs = yearRecs(view).filter((r) => new Date(r.time).getFullYear() === year)
+    .filter((r) => f.ch === 'all' || r.ch === f.ch)
+    .filter((r) => f.type === 'all' || r.kind === f.type)
+    .sort((a, b) => a.time - b.time);
   const withPity = recs.filter((r) => r.pity);
   const pulls = withPity.reduce((a, r) => a + r.pity, 0);
   const fast = withPity.reduce((a, r) => (!a || r.pity < a.pity ? r : a), null);
@@ -470,43 +477,79 @@ function yearRecapData(view, year) {
   const best = months.indexOf(Math.max(...months));
   const byCh = {}; for (const r of withPity) byCh[r.ch] = (byCh[r.ch] || 0) + r.pity;
   const favCh = Object.entries(byCh).sort((a, b) => b[1] - a[1])[0] || null;
-  return { year, recs, pulls, fast, slow, marked, won, lost, expected, months, best, favCh };
+  // The collection: each agent, W-Engine or Bangboo once, how many times it came, and its fastest pity.
+  const groups = new Map();
+  for (const r of recs) {
+    const k = `${r.kind}:${r.id}`;
+    const g = groups.get(k) || { r, n: 0, best: null, last: 0 };
+    g.n++; g.last = Math.max(g.last, r.time); if (r.pity && (g.best == null || r.pity < g.best)) { g.best = r.pity; g.r = r; }
+    groups.set(k, g);
+  }
+  const coll = [...groups.values()].sort((a, b) => b.n - a.n || b.last - a.last);
+  const count = (k) => coll.filter((g) => g.r.kind === k).length;
+  return { year, f, recs, pulls, fast, slow, marked, won, lost, expected, months, best, favCh, coll, agents: count('agent'), wengines: count('wengine'), bangboos: count('bangboo') };
 }
 const yrFace = (r, cls = '') => { const f = sgFace(r); return f.face ? `<img class="${cls} ${r.kind}" src="${h(f.face)}" data-fallback="${h(f.fallback)}" alt="">` : `<span class="${cls} noimg"></span>`; };
+// Confetti along the edges of a picture, the same every time for the same year and picture.
+function yrConfetti(seed) {
+  let x = seed * 9301 + 49297; const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  const colors = ['#d7ff1e', '#ff4f8b', '#3aa8ff', '#ffcf5c', '#47e0a1', '#ffffff'];
+  let out = '';
+  for (let i = 0; i < 26; i++) {
+    const band = i % 3; // top strip, left edge or right edge: away from the text
+    const left = band === 0 ? rnd() * 100 : band === 1 ? rnd() * 4.5 : 95.5 + rnd() * 4.5;
+    const top = band === 0 ? rnd() * 11 : 12 + rnd() * 74;
+    const round = rnd() < 0.35;
+    out += `<i style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;background:${colors[Math.floor(rnd() * colors.length)]};transform:rotate(${Math.round(rnd() * 180)}deg);${round ? 'width:9px;height:9px;border-radius:50%' : ''}"></i>`;
+  }
+  return `<div class="yr-confetti" aria-hidden="true">${out}</div>`;
+}
 function yearSlides(d) {
   const who = S.signals?.player?.nickname || S.store.hoyolab?.nickname || '';
-  const foot = `<div class="yr-foot"><span>ZZZ - Proxy Desk</span><span>${h(t('yr.footYear', d.year))}</span></div>`;
+  const f = d.f;
+  const scope = [f.ch !== 'all' ? sgCh(f.ch) : '', f.type !== 'all' ? t(`yr.type.${f.type}`) : ''].filter(Boolean).join(' · ');
+  const foot = `<div class="yr-foot"><span>ZZZ - Proxy Desk</span><span>${h(scope || t('yr.footYear', d.year))}</span></div>`;
   const monthName = (m, style = 'long') => new Date(d.year, m, 1).toLocaleDateString(loc(), { month: style });
+  const slide = (key, i, body) => (f.hide.includes(key) ? null : `<div class="yr-slide yr-${key}">${yrConfetti(d.year * 10 + i)}${body}${foot}</div>`);
   const slides = [];
-  slides.push(`<div class="yr-slide yr-cover"><div class="yr-mosaic">${d.recs.slice(-24).map((r) => yrFace(r, 'yr-m')).join('')}</div>
+  if (!d.recs.length) return [`<div class="yr-slide yr-cover">${yrConfetti(d.year)}<p class="yr-kick"><b>${h(t('yr.kicker'))}</b></p><h3 class="yr-title"><b>${h(d.year)}</b></h3><p class="yr-fun">${h(t('yr.none'))}</p>${foot}</div>`];
+  slides.push(slide('cover', 1, `<div class="yr-mosaic">${d.recs.slice(-24).map((r) => yrFace(r, 'yr-m')).join('')}</div>
     <p class="yr-kick"><b>${h(t('yr.kicker'))}</b>${who ? `<span>${h(who)}</span>` : ''}</p>
     <h3 class="yr-title"><small>${h(t('yr.your'))}</small><b>${h(d.year)}</b><small>${h(t('yr.inSignals'))}</small></h3>
-    <div class="yr-big"><div><b>${h(nf(d.recs.length))}</b><span>${h(t('yr.sCount'))}</span></div><div><b>${h(nf(d.pulls))}</b><span>${h(t('yr.pulls'))}</span></div></div>${foot}</div>`);
-  if (d.fast && d.slow && d.fast !== d.slow) {
+    <div class="yr-big"><div><b>${h(nf(d.recs.length))}</b><span>${h(t('yr.sCount'))}</span></div><div><b>${h(nf(d.pulls))}</b><span>${h(t('yr.pulls'))}</span></div></div>
+    <p class="yr-fun">${h(t(d.recs.length >= 40 ? 'yr.fun.lots' : d.recs.length >= 15 ? 'yr.fun.good' : 'yr.fun.few', d.recs.length))}</p>`));
+  if (f.pity && d.fast && d.slow && d.fast !== d.slow) {
     const card = (r, k) => `<div class="yr-ext ${pityTone(r.pity, r.hard)}">${yrFace(r, 'yr-ext-face')}<div><p>${h(t(k))}</p><b class="yr-ext-name">${h(sgItem(r).name)}</b>
-      <span class="yr-ext-pity"><b>${h(r.pity)}</b> ${h(t('home.pulls'))}</span><span class="hint">${h(sgCh(r.ch))} · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }))}</span></div></div>`;
-    slides.push(`<div class="yr-slide yr-two"><p class="yr-kick"><b>${h(t('yr.extremes'))}</b></p>${card(d.fast, 'yr.fast')}${card(d.slow, 'yr.slow')}${foot}</div>`);
+      <span class="yr-ext-pity"><b>${h(r.pity)}</b> ${h(t(r.pity === 1 ? 'yr.pull1' : 'home.pulls'))}</span><span class="yr-ext-when">${h(sgCh(r.ch))} · ${h(new Date(r.time).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }))}</span></div></div>`;
+    slides.push(slide('extremes', 2, `<p class="yr-kick"><b>${h(t('yr.extremes'))}</b></p><p class="yr-fun">${h(t('yr.fun.extremes'))}</p>${card(d.fast, 'yr.fast')}${card(d.slow, 'yr.slow')}`));
   }
   const fifty = d.won + d.lost;
   if (fifty) {
     const rate = Math.round((d.won / fifty) * 100);
     const v = d.won > d.expected + 0.5 ? 'good' : d.won < d.expected - 0.5 ? 'bad' : 'avg';
-    slides.push(`<div class="yr-slide yr-fifty"><p class="yr-kick"><b>${h(t('yr.fifty'))}</b></p>
+    slides.push(slide('fifty', 3, `<p class="yr-kick"><b>${h(t('yr.fifty'))}</b></p><p class="yr-fun">${h(t('yr.fun.fifty'))}</p>
       <div class="yr-rate ${v}"><b>${h(rate)}</b><span>%</span></div>
       <p class="yr-line">${h(t('yr.wonOf', d.won, fifty))}</p>
       <ol class="yr-strip">${d.marked.map((r) => `<li class="${h(r.mark)}" title="${h(sgItem(r).name)}">${r.mark === 'won' ? '✓' : r.mark === 'lost' ? '✕' : '★'}</li>`).join('')}</ol>
-      <p class="yr-verdict ${v}">${h(t(`yr.v.${v}`, nf1(d.expected)))}</p>${foot}</div>`);
+      <p class="yr-verdict ${v}">${h(t(`yr.v.${v}`, nf1(d.expected)))}</p>`));
   }
+  // Month by month: one clean bar per month, its count on top, empty months as a grey line, the best one lit.
   const maxM = Math.max(1, ...d.months);
-  slides.push(`<div class="yr-slide yr-months"><p class="yr-kick"><b>${h(t('yr.months'))}</b></p>
-    <div class="yr-bars">${d.months.map((n, m) => `<div class="yr-bar ${m === d.best && n ? 'best' : ''}"><span class="n">${n || ''}</span><div class="col"><i style="height:${Math.max(n ? 4 : 1, Math.round((n / maxM) * 100))}%"></i></div><span class="m">${h(monthName(m, 'short').replace('.', ''))}</span></div>`).join('')}</div>
-    <p class="yr-line">${h(t('yr.bestMonth', monthName(d.best), d.months[d.best]))}</p>
-    ${d.favCh ? `<p class="yr-line">${h(t('yr.favCh', sgCh(d.favCh[0]), nf(d.favCh[1])))}</p>` : ''}${foot}</div>`);
-  const shown = d.recs.slice(-30).reverse();
-  slides.push(`<div class="yr-slide yr-coll"><p class="yr-kick"><b>${h(t('yr.collection', d.year))}</b></p>
-    <ol class="yr-faces">${shown.map((r) => `<li class="${pityTone(r.pity, r.hard)}">${yrFace(r, 'yr-f')}<b>${h(r.pity ?? '?')}</b></li>`).join('')}</ol>
-    ${d.recs.length > shown.length ? `<p class="yr-line">${h(t('yr.more', d.recs.length - shown.length))}</p>` : ''}${foot}</div>`);
-  return slides;
+  slides.push(slide('months', 4, `<p class="yr-kick"><b>${h(t('yr.months'))}</b></p>
+    <p class="yr-hero"><small>${h(t('yr.bestIs'))}</small><b>${h(monthName(d.best))}</b><span>${h(t('yr.bestCount', d.months[d.best]))}</span></p>
+    <div class="yr-bars">${d.months.map((n, m) => `<div class="yr-bar ${n ? (m === d.best ? 'best' : '') : 'zero'}"><div class="col"><i style="height:${n ? Math.max(6, Math.round((n / maxM) * 100)) : 0}%"><span class="n">${n}</span></i></div><span class="m">${h(monthName(m, 'short').replace('.', ''))}</span></div>`).join('')}</div>
+    ${d.favCh ? `<p class="yr-line">${h(t('yr.favCh', sgCh(d.favCh[0]), nf(d.favCh[1])))}</p>` : ''}`));
+  // The collection, grouped: every one fits, smaller when there are many; ×N in the corner for repeats.
+  const n = d.coll.length, W = 468, H = 400, gap = 8;
+  let cols = 1, size = 0;
+  for (let c = 1; c <= 12; c++) { const rows = Math.ceil(n / c); const s2 = Math.min((W - (c - 1) * gap) / c, (H - (rows - 1) * gap) / rows); if (s2 > size) { size = s2; cols = c; } }
+  size = Math.floor(Math.min(size, 120));
+  const counts = [d.agents ? t('yr.nAgents', d.agents) : '', d.wengines ? t('yr.nWengines', d.wengines) : '', d.bangboos ? t('yr.nBangboos', d.bangboos) : ''].filter(Boolean).join(' · ');
+  slides.push(slide('coll', 5, `<p class="yr-kick"><b>${h(t('yr.collection', d.year))}</b></p><p class="yr-fun">${h(counts)}</p>
+    <ol class="yr-faces" style="grid-template-columns:repeat(${cols}, ${size}px);--tile:${size}px">${d.coll.map((g) => `<li class="${f.pity ? pityTone(g.best, g.r.hard) : ''}" title="${h(sgItem(g.r).name)}">${yrFace(g.r, 'yr-f')}${f.pity && g.best != null ? `<b class="pity">${h(g.best)}</b>` : ''}${g.n > 1 ? `<b class="dupes">×${h(g.n)}</b>` : ''}</li>`).join('')}</ol>
+    ${f.pity ? `<p class="yr-note">${h(t('yr.collNote'))}</p>` : ''}`));
+  const out = slides.filter(Boolean);
+  return out.length ? out : [`<div class="yr-slide yr-cover">${yrConfetti(d.year)}<p class="yr-kick"><b>${h(t('yr.kicker'))}</b></p><p class="yr-fun">${h(t('yr.noSlides'))}</p>${foot}</div>`];
 }
 async function openYearRecap(opener = document.activeElement) {
   const view = S.signals?.view; if (!view) return;
@@ -517,7 +560,14 @@ async function openYearRecap(opener = document.activeElement) {
   if (!modal) { modal = document.createElement('div'); modal.id = 'yrModal'; modal.className = 'modal'; document.body.appendChild(modal); }
   modal.hidden = false;
   modal.innerHTML = `<div class="modal-inner yr-inner" role="dialog" aria-modal="true" aria-label="${h(t('yr.title'))}">
-    <div class="yr-opts">${years.length > 1 ? `<div class="seg" role="group" aria-label="${h(t('yr.year'))}">${years.map((y) => `<button type="button" class="btn small" data-yr="${y}">${y}</button>`).join('')}</div>` : ''}</div>
+    <div class="yr-opts">${years.length > 1 ? `<div class="seg" role="group" aria-label="${h(t('yr.year'))}">${years.map((y) => `<button type="button" class="btn small" data-yr="${y}">${y}</button>`).join('')}</div>` : ''}
+      <div class="yr-filters">
+        <label class="yr-f-ch">${h(t('yr.f.ch'))} <select id="yrCh"><option value="all">${h(t('yr.f.allCh'))}</option>${[...new Set(yearRecs(view).map((r) => r.ch))].map((c) => `<option value="${h(c)}">${h(sgCh(c))}</option>`).join('')}</select></label>
+        <div class="seg" role="group" aria-label="${h(t('yr.f.type'))}">${['all', 'agent', 'wengine'].map((k) => `<button type="button" class="btn small" data-yr-type="${k}">${h(t(`yr.f.type.${k}`))}</button>`).join('')}</div>
+        <label class="chk"><input type="checkbox" id="yrPity"> ${h(t('yr.f.pity'))}</label>
+      </div>
+      <div class="yr-pick" role="group" aria-label="${h(t('yr.f.slides'))}"><span class="hint">${h(t('yr.f.slides'))}</span>${YR_SLIDES.map((k) => `<button type="button" class="yr-chip" data-yr-slide="${k}">${h(t(`yr.s.${k}`))}</button>`).join('')}</div>
+    </div>
     <div class="yr-stage"><button type="button" class="yr-nav prev" aria-label="${h(t('yr.prev'))}">‹</button><div id="yrSlide" aria-live="polite"></div><button type="button" class="yr-nav next" aria-label="${h(t('yr.next'))}">›</button></div>
     <div class="yr-dots"></div>
     <div class="modal-actions">
@@ -532,7 +582,9 @@ async function openYearRecap(opener = document.activeElement) {
   // Slides are drawn at 540×675 and scaled down to fit small windows and phones.
   const fit = () => {
     const narrow = window.matchMedia('(max-width: 620px)').matches;
-    const w = window.innerWidth - (narrow ? 24 : 150), hgt = window.innerHeight - (narrow ? 230 : 170);
+    // Room left after the filters, the dots and the buttons above and below the picture.
+    const around = (modal.querySelector('.yr-opts')?.offsetHeight || 0) + (modal.querySelector('.yr-dots')?.offsetHeight || 0) + (modal.querySelector('.modal-actions')?.offsetHeight || 0) + (narrow ? 130 : 90);
+    const w = window.innerWidth - (narrow ? 24 : 150), hgt = window.innerHeight - around;
     $('#yrSlide').style.zoom = String(Math.min(1, w / 540, hgt / 675));
   };
   const show = async (i) => {
@@ -544,7 +596,16 @@ async function openYearRecap(opener = document.activeElement) {
     modal.querySelectorAll('[data-yr]').forEach((b) => { const on = Number(b.dataset.yr) === st.year; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
     await settle();
   };
-  const load = async (year) => { st.year = year; st.slides = yearSlides(yearRecapData(view, year)); await show(0); };
+  // Filters: the controls show the saved choice; each change is saved and the pictures are made again.
+  const syncOpts = () => {
+    const f = yrPrefs();
+    $('#yrCh').value = [...$('#yrCh').options].some((o) => o.value === f.ch) ? f.ch : 'all';
+    modal.querySelectorAll('[data-yr-type]').forEach((b) => { const on = b.dataset.yrType === f.type; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    $('#yrPity').checked = f.pity;
+    modal.querySelectorAll('[data-yr-slide]').forEach((b) => { const on = !f.hide.includes(b.dataset.yrSlide); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  };
+  const load = async (year, keep = false) => { st.year = year; syncOpts(); st.slides = yearSlides(yearRecapData(view, year)); await show(keep ? st.i : 0); };
+  const setF = (patch) => { sgSetPref(patch); void load(st.year, true); };
   const capture = async () => { const r = $('#yrSlide').firstElementChild.getBoundingClientRect(); return window.zzz.shareCapture({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }); };
   const name = (k) => `ZZZ-${t('yr.file')}-${st.year}-${k + 1}`;
   await load(st.year);
@@ -552,6 +613,15 @@ async function openYearRecap(opener = document.activeElement) {
   modal.querySelector('.next').addEventListener('click', () => show(st.i + 1));
   modal.querySelector('.yr-dots').addEventListener('click', (e) => { const b = e.target.closest('[data-yr-i]'); if (b) show(Number(b.dataset.yrI)); });
   modal.querySelectorAll('[data-yr]').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.yr))));
+  $('#yrCh').addEventListener('change', (e) => setF({ yrCh: e.target.value }));
+  modal.querySelectorAll('[data-yr-type]').forEach((b) => b.addEventListener('click', () => setF({ yrType: b.dataset.yrType })));
+  $('#yrPity').addEventListener('change', (e) => setF({ yrPity: e.target.checked }));
+  modal.querySelectorAll('[data-yr-slide]').forEach((b) => b.addEventListener('click', () => {
+    const f = yrPrefs(); const k = b.dataset.yrSlide;
+    const hide = f.hide.includes(k) ? f.hide.filter((x) => x !== k) : [...f.hide, k];
+    if (hide.length >= YR_SLIDES.length) { toast(t('yr.keepOne'), 'warn'); return; }
+    setF({ yrHide: hide });
+  }));
   $('#yrSave').addEventListener('click', async () => { try { const p = await window.zzz.shareSave(await capture(), name(st.i)); if (p && !apk) toast(t('share.saved', p)); } catch (e) { toast(cleanErr(e), 'warn'); } });
   $('#yrCopy')?.addEventListener('click', async () => { await window.zzz.shareCopy(await capture()); toast(t('share.copied')); });
   $('#yrSaveAll')?.addEventListener('click', async () => {

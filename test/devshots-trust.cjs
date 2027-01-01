@@ -65,8 +65,8 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     check(/perfil general/.test(skipTxt) && /Prydwen, M6, Anomaly/.test(skipTxt) && /de daño/.test(skipTxt), `a damage plan is named and explained (${skipTxt})`);
     const planTxt = await js(`profileWhyText({ profileWhy: 'role', buildType: 'Defense', roleGuided: true, rolePlan: { name: 'Full SUPPORT', used: true } })`);
     check(/Defensa, por su rol/.test(planTxt) && /«Full SUPPORT»/.test(planTxt), `the plan used is named (${planTxt})`);
-    const advTxt = await js(`t('adv.replace', 5, 'C', 62, 'Maestría de Anomalía', t('adv.dead', 'PV %')) + ' || ' + t('adv.replaceRolls', 5, 'C', 62, '')`);
-    check(/estos secundarios: Maestría de Anomalía/.test(advTxt) && /Lo que no le sirve: PV %/.test(advTxt) && /Ya tiene los secundarios/.test(advTxt), `disc advice says it is about substats (${advTxt})`);
+    const advTxt = await js(`t('adv.replace', 5, 'C', 62, 'Maestría de Anomalía', t('adv.dead', 'PV %'), 'Bono de daño') + ' || ' + t('adv.replaceRolls', 5, 'C', 62, '')`);
+    check(/Busca otro con el mismo principal \(Bono de daño\) y con estos secundarios: Maestría de Anomalía/.test(advTxt) && /Lo que no le sirve: PV %/.test(advTxt) && /Ya tiene los secundarios/.test(advTxt), `disc advice says it is about substats (${advTxt})`);
     // "¿Cómo se calcula?" window: opens on the profile in use, tabs switch, Esc closes.
     if (dual) {
       await js(`S.selected = '${dual}'; S.view = 'build'; renderRoster(); render()`); await wait(1200);
@@ -88,7 +88,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     // "¿Qué hay de nuevo?": on Inicio until "Entendido", always in Ajustes, "Ver todo" lists the whole version.
     await js(`localStorage.removeItem('zzzProxy.newsSeen'); S.view = 'home'; renderRoster(); render()`); await wait(1200);
     const nh = await js(`(() => { const c = document.querySelector('#homeNews .news-card'); return c ? { items: c.querySelectorAll('.news-list li').length, title: c.querySelector('h4').innerText, ver: c.querySelector('.news-head .hint').innerText } : null; })()`);
-    check(nh && nh.items >= 2 && /Qué hay de nuevo/.test(nh.title) && /1\.22\.0/.test(nh.ver), `Inicio shows what is new once (${JSON.stringify(nh)})`);
+    check(nh && nh.items >= 2 && /Qué hay de nuevo/.test(nh.title) && /1\.23\.0/.test(nh.ver), `Inicio shows what is new once (${JSON.stringify(nh)})`);
     check(await js(`/1\\.19\\.0/.test(document.querySelector('#homeNews .news-skipped')?.innerText || '')`), 'a version you skipped is mentioned too');
     check(await js(`document.querySelectorAll('#homeNews li').length <= 2 && document.querySelector('#homeNews').offsetHeight < 330`), 'the card on Inicio is short (two points and "Ver más")');
     await shot('t6-news-home.png', '#homeNews');
@@ -101,7 +101,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     await js(`render()`); await wait(800);
     check(await js(`!document.querySelector('#homeNews .news-card') && S.store.settings.newsSeen === NEWS.pc.version`), '"Entendido" hides it on Inicio for this version');
     await wait(500);
-    check(store.settings.newsSeen === '1.22.0', '"Entendido" is saved in the settings file');
+    check(store.settings.newsSeen === '1.23.0', '"Entendido" is saved in the settings file');
     // It stays hidden after going to another view and back, and after reopening, even without the page's storage.
     await js(`localStorage.removeItem('zzzProxy.newsSeen'); S.view = 'builds'; renderRoster(); render()`); await wait(600);
     await js(`S.view = 'home'; renderRoster(); render()`); await wait(600);
@@ -111,7 +111,7 @@ module.exports = async ({ win, store, saveStore, checkUpdates, setUpdateFetch })
     await js(`S.view = 'settings'; renderRoster(); render()`); await wait(1200);
     check(await js(`!!document.querySelector('.g-general .news-card [data-news-all]') && !document.querySelector('.g-general .news-card [data-news-ok]')`), 'Ajustes always has it');
     await js(`window.__lang = 'en'; render()`); await wait(800);
-    check(/What's new/.test(await js(`document.querySelector('.g-general .news-card h4').innerText`)) && /This is my account/.test(await js(`document.querySelector('.g-general .news-card').innerText`)), 'English shows the English notes');
+    check(/What's new/.test(await js(`document.querySelector('.g-general .news-card h4').innerText`)) && /Your year/.test(await js(`document.querySelector('.g-general .news-card').innerText`)), 'English shows the English notes');
     await js(`window.__lang = 'es'; render()`); await wait(500);
     // A brand-new agent (Kafka) that the game data does not have yet: provisional entry, real score, said so.
     const any6 = Object.values(store.builds).find((b) => Object.keys(b.input?.discs || {}).length === 6);

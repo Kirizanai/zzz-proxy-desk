@@ -16,7 +16,7 @@ module.exports = async ({ win, store, saveStore, setPrydwenFetch }) => {
   setPrydwenFetch(async (url) => { const p = new URL(url).pathname; return p in pages ? { ok: true, status: 200, url, text: async () => pages[p] } : { ok: false, status: 404, url, text: async () => '' }; });
   // Looks for: text cut or spilling out of its own box, elements sticking out of their container, and
   // neighbours in a row that overlap. Scrolling containers (tables) are allowed to be wider than the page.
-  const LAYOUT = require('./layout-check.cjs');
+  const LAYOUT = require('./layout-check.cjs')();
   const layout = async (what) => { const is = await js(LAYOUT); check(is.length === 0, `${what}: nothing spills, sticks out or overlaps${is.length ? ' — ' + is.slice(0, 6).join(' | ') : ''}`); };
   const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
   const size = async (w, h) => { win.setContentSize(w, h); await wait(700); };

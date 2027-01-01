@@ -197,6 +197,44 @@ module.exports = async ({ app, win, send }) => {
     check('year summary: save all writes one PNG per slide', files.length === n && files.every((f) => /^ZZZ-resumen-\d{4}-\d\.png$/.test(f)), files.join(', '));
     check('year summary: slides are real pictures', files.every((f) => fs.statSync(path.join(dir, f)).size > 20000));
     check('year summary: back on the slide it was on', await js(`document.querySelector('#yrModal .yr-dots .on').dataset.yrI`) === '2');
+    // The year pictures, improved: collection grouped with every S in it, filters, a clean chart, no overlaps.
+    const LAYOUT = require('./layout-check.cjs')('#yrModal');
+    const goto = async (cls) => { const found = await js(`(() => { const n = document.querySelectorAll('#yrModal .yr-dots button').length; for (let i = 0; i < n; i++) { document.querySelectorAll('#yrModal .yr-dots button')[i].click(); if (document.querySelector('#yrSlide .${cls}')) return true; } return false; })()`); await wait(900); return found; };
+    for (const lang of ['es', 'en']) {
+      await js(`window.__lang = '${lang}'; applyStatic(); document.querySelector('#yrClose').click(); document.querySelector('#sgYear').click()`); await wait(1800);
+      for (let i = 0; i < n; i++) {
+        await js(`document.querySelectorAll('#yrModal .yr-dots button')[${i}].click()`); await wait(700);
+        const is = await js(LAYOUT);
+        check(`year ${lang} picture ${i + 1}: nothing spills, sticks out or overlaps`, is.length === 0, is.slice(0, 5).join(' | '));
+        await shot(`h5-year-${lang}-${i + 1}.png`);
+      }
+      const isO = await js(LAYOUT); check(`year ${lang}: filters and buttons fit`, isO.length === 0, isO.slice(0, 5).join(' | '));
+    }
+    await js(`window.__lang = 'es'; applyStatic(); document.querySelector('#yrClose').click(); document.querySelector('#sgYear').click()`); await wait(1800);
+    await goto('yr-coll');
+    const coll = await js(`(() => { const yr = +document.querySelector('#yrModal [data-yr].primary')?.dataset.yr || new Date().getFullYear(); const recs = yearRecs(S.signals.view).filter((r) => new Date(r.time).getFullYear() === yr); return { tiles: document.querySelectorAll('#yrSlide .yr-faces li').length, unique: new Set(recs.map((r) => r.kind + ':' + r.id)).size, dupes: document.querySelectorAll('#yrSlide .dupes').length, anyDup: recs.length > new Set(recs.map((r) => r.kind + ':' + r.id)).size, more: /y \d+ más/.test(document.querySelector('#yrSlide').innerText) }; })()`);
+    check('collection: every agent / W-Engine once, nothing left out', coll.tiles === coll.unique && !coll.more, JSON.stringify(coll));
+    check('collection: repeats show ×N in a corner', !coll.anyDup || coll.dupes > 0);
+    check('collection: pity shown by default', await js(`document.querySelectorAll('#yrSlide .yr-faces b.pity').length > 0`));
+    await goto('yr-months');
+    check('month chart: 12 bars, no stripe across it', await js(`document.querySelectorAll('#yrSlide .yr-bar').length === 12 && getComputedStyle(document.querySelector('#yrSlide .yr-slide'), '::before').content === 'none'`));
+    check('month chart: the best month is named big', /Tu mes fue/i.test(await js(`document.querySelector('#yrSlide .yr-hero').innerText`)));
+    const n0 = await js(`document.querySelectorAll('#yrModal .yr-dots button').length`);
+    await js(`document.querySelector('#yrPity').click()`); await wait(1200);
+    check('hide pity: fastest/slowest picture goes away', await js(`document.querySelectorAll('#yrModal .yr-dots button').length`) === n0 - 1);
+    await goto('yr-coll');
+    check('hide pity: no pity numbers in the collection', await js(`document.querySelectorAll('#yrSlide b.pity').length === 0`));
+    check('hide pity is saved', (await js(`S.store.settings.signals.yrPity`)) === false);
+    await js(`document.querySelector('[data-yr-type="agent"]').click()`); await wait(1200);
+    await goto('yr-coll');
+    check('agents only: no W-Engines in the collection', await js(`document.querySelectorAll('#yrSlide .yr-f.wengine').length === 0 && document.querySelectorAll('#yrSlide .yr-f.agent').length > 0`));
+    await js(`document.querySelector('[data-yr-slide="months"]').click()`); await wait(1000);
+    check('pictures: taking one out removes it', !(await goto('yr-months')));
+    await js(`(() => { const c = document.querySelector('#yrCh'); c.value = 'WEAPON_UP'; c.dispatchEvent(new Event('change')); })()`); await wait(1200);
+    check('channel filter: the footer says which channel', /amplificado/i.test(await js(`document.querySelector('#yrSlide .yr-foot').innerText`)));
+    await shot('h5-year-filtered.png');
+    // back to the defaults for the rest of the run
+    await js(`sgSetPref({ yrPity: true, yrCh: 'all', yrType: 'all', yrHide: [] })`); await wait(300);
     await js(`document.querySelector('#yrClose').click()`); await wait(300);
     check('year summary closes', await js(`document.querySelector('#yrModal').hidden`));
   } catch (e) { fails++; console.log('ERR', e.stack || e); }
