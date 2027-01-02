@@ -116,6 +116,12 @@ window.ZZZNative = {
     window.__nativeLog.push(['videoShare', bin.length, bin.slice(4, 8)]);
     setTimeout(() => window.__native.done(id, 'null'), 5);
   },
+  videoSave(id) {
+    const bin = (window.__video || []).map((x) => atob(x)).join('');
+    window.__videoBytes = bin.length; window.__videoHead = bin.slice(4, 8);
+    window.__nativeLog.push(['videoSave', bin.length, bin.slice(4, 8)]);
+    setTimeout(() => window.__native.done(id, JSON.stringify('gallery')), 5);
+  },
   audioInfo(id) { setTimeout(() => window.__native.done(id, window.__audio ? JSON.stringify({ name: 'gacha.wav', size: window.__audio.length }) : 'null'), 5); },
   audioPick(id) {
     window.__nativeLog.push(['audioPick']);

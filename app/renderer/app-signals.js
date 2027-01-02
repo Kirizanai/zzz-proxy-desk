@@ -832,7 +832,7 @@ async function openYearRecap(opener = document.activeElement) {
       txt.textContent = t('yv.saving');
       const saved = await window.zzz.yrSaveVideo(res.bytes, `ZZZ-${t('yr.file')}-${st.year}`);
       txt.textContent = pick === 'none' ? t('yv.doneSilent') : res.audio === 'opus' ? t(apk ? 'yv.doneOpusApk' : 'yv.doneOpus') : t('yv.done');
-      if (saved && !apk) toast(t('share.saved', saved));
+      if (saved === 'gallery') { txt.textContent = `${txt.textContent} ${t('yv.inGallery')}`; toast(t('yv.inGallery')); } else if (saved && !apk) toast(t('share.saved', saved));
     } catch (e) {
       txt.textContent = String(e?.message) === 'cancel' ? t('yv.cancelled') : t('yv.failed', cleanErr(e));
     } finally {

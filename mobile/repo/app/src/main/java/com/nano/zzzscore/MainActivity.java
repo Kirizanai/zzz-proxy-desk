@@ -473,6 +473,24 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Saves the finished video straight into the gallery (Movies/Proxy Desk). Older Android: the share menu. */
+        @JavascriptInterface
+        public void videoSave(String id) {
+            imageExports.execute(() -> {
+                File f = videoFile;
+                closeVideo();
+                if (f == null || !f.isFile() || f.length() < 64) { fail(id, "nothing"); return; }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { main.post(() -> share(id, f, "video/mp4")); return; }
+                try {
+                    saveVideoToGallery(f);
+                    f.delete();
+                    done(id, JSONObject.quote("gallery"));
+                } catch (Exception e) {
+                    fail(id, "write");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void videoShare(String id) {
             imageExports.execute(() -> {
@@ -837,6 +855,31 @@ public class MainActivity extends Activity {
             values.clear();
             values.put(MediaStore.Images.Media.IS_PENDING, 0);
             if (getContentResolver().update(uri, values, null, null) != 1) throw new IOException("publish PNG");
+        } catch (IOException | RuntimeException e) {
+            getContentResolver().delete(uri, null, null);
+            throw e;
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private void saveVideoToGallery(File f) throws IOException {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Video.Media.DISPLAY_NAME, f.getName());
+        values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+        values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Proxy Desk");
+        values.put(MediaStore.Video.Media.IS_PENDING, 1);
+        Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) throw new IOException("video gallery");
+        try {
+            try (OutputStream out = getContentResolver().openOutputStream(uri); InputStream in = new FileInputStream(f)) {
+                if (out == null) throw new IOException("video stream");
+                byte[] b = new byte[65536];
+                int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            }
+            values.clear();
+            values.put(MediaStore.Video.Media.IS_PENDING, 0);
+            if (getContentResolver().update(uri, values, null, null) != 1) throw new IOException("publish MP4");
         } catch (IOException | RuntimeException e) {
             getContentResolver().delete(uri, null, null);
             throw e;

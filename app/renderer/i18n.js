@@ -130,6 +130,7 @@ const I18N = {
   'yv.done': ['¡Video listo!', 'Video ready!'],
   'yv.doneOpus': ['¡Video listo! Este equipo no tiene codificador AAC, así que el sonido va en Opus: si alguna app no lo acepta, créalo desde el celular.', 'Video ready! This device has no AAC encoder, so the sound is Opus: if an app does not take it, make it from the phone.'],
   'yv.doneOpusApk': ['¡Video listo! Este celular no tiene codificador AAC, así que el sonido va en Opus: si alguna app no lo acepta, usa "Sin sonido" y ponle la música al subirlo.', 'Video ready! This phone has no AAC encoder, so the sound is Opus: if an app does not take it, use "No sound" and add the music when you post it.'],
+  'yv.inGallery': ['Guardado en tu galería, en Películas › Proxy Desk. Compártelo desde ahí.', 'Saved to your gallery, in Movies › Proxy Desk. Share it from there.'],
   'yv.cancelled': ['Video cancelado.', 'Video cancelled.'],
   'yv.failed': [(e) => `No se pudo crear el video: ${e}`, (e) => `Could not make the video: ${e}`],
   'yv.noSupport': ['Este equipo no puede crear videos (falta WebCodecs).', 'This device cannot make videos (WebCodecs is missing).'],

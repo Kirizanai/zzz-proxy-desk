@@ -1082,6 +1082,8 @@ async function yrSaveVideo(bytes, name) {
     for (let k = 0; k < part.length; k += 0x8000) s += String.fromCharCode.apply(null, part.subarray(k, k + 0x8000));
     await nativeCall('videoChunk', btoa(s));
   }
+  // Straight into the gallery (Movies/Proxy Desk); share it from there. Old Android without that: the share menu.
+  if (NATIVE.videoSave) return nativeCall('videoSave');
   await nativeCall('videoShare');
   return null;
 }

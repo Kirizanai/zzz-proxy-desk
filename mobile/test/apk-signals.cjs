@@ -93,7 +93,7 @@ app.whenReady().then(async () => {
     let vdone = false;
     for (let i = 0; i < 240 && !vdone; i++) { await wait(1000); vdone = await js(`!!window.__videoBytes || /No se pudo|could not/i.test(document.querySelector('.yr-vprog p')?.textContent || '')`); }
     const vr = await js(`({ n: window.__videoBytes || 0, head: window.__videoHead || '', msg: document.querySelector('.yr-vprog p')?.textContent || '', frames: window.__nativeLog.filter((x) => x[0] === 'captureFrame').length, audio: window.__nativeLog.some((x) => x[0] === 'audioRead'), stage: !!document.querySelector('#yvStage') })`);
-    check('the phone makes an MP4 and opens the share menu', vr.n > 10000 && vr.head === 'ftyp', JSON.stringify(vr));
+    check('the phone makes an MP4 and saves it to the gallery', vr.n > 10000 && vr.head === 'ftyp' && /galería|gallery/i.test(vr.msg) && await js(`window.__nativeLog.some((x) => x[0] === 'videoSave') && !window.__nativeLog.some((x) => x[0] === 'videoShare')`), JSON.stringify(vr));
     check('pictures are Android photos of the page, with your audio', vr.frames >= 12 && vr.audio && !vr.stage, JSON.stringify(vr));
     await shot('g3g-video-done.png');
     await js(`document.querySelector('#yvCancel').click()`); await wait(300);
