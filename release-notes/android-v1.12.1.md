@@ -1,0 +1,3 @@
+- Mantenimiento: componentes de Android actualizados (androidx.core 1.13 → 1.20), con sus correcciones. La app funciona igual.
+- Herramientas para compilar la app actualizadas, sin los avisos de seguridad de GitHub (ninguno afectaba a la app que descargas).
+- Si vienes de la 1.11, en Ajustes → "¿Qué hay de nuevo?" están todos los cambios de la 1.12: el video de "Tu año", el modo historia, el calendario de canales y más.

@@ -100,12 +100,18 @@ const NEWS = {
     ] }],
   },
   android: {
-    version: '1.12.0',
+    version: '1.12.1',
     summary: [
-      ['"Tu año" en Señales, renovado: video para reels, modo historia, adivinar antes de ver, rachas, comparación con el año anterior y la colección completa con ×N.', '"Your year" in Signals, renewed: a video for reels, story mode, guess before you see, streaks, last year compared and the full collection with ×N.'],
-      ['Más vida en toda la app: saludo e Inicio con datos rápidos, calendario de canales, temas de color por elemento y animaciones.', 'More life across the app: a greeting and quick facts on Inicio, a channel calendar, colour themes by element and animations.'],
+      ['Mantenimiento: componentes de Android actualizados (androidx.core 1.20), con sus correcciones. La app funciona igual.', 'Maintenance: Android components updated (androidx.core 1.20), with their fixes. The app works the same.'],
     ],
     all: [
+      ['Componentes de Android actualizados (androidx.core 1.13 → 1.20), con sus correcciones. La app funciona igual.', 'Android components updated (androidx.core 1.13 → 1.20), with their fixes. The app works the same.'],
+      ['Herramientas para compilar la app actualizadas, sin los avisos de seguridad de GitHub (ninguno afectaba a la app que descargas).', 'Tools that build the app updated, clearing GitHub\'s security notices (none affected the app you download).'],
+    ],
+    previous: [{ version: '1.12.0', summary: [
+      ['"Tu año" en Señales, renovado: video para reels, modo historia, adivinar antes de ver, rachas, comparación con el año anterior y la colección completa con ×N.', '"Your year" in Signals, renewed: a video for reels, story mode, guess before you see, streaks, last year compared and the full collection with ×N.'],
+      ['Más vida en toda la app: saludo e Inicio con datos rápidos, calendario de canales, temas de color por elemento y animaciones.', 'More life across the app: a greeting and quick facts on Inicio, a channel calendar, colour themes by element and animations.'],
+    ], all: [
       ['"Tu año": elige si se muestra el pity, un canal o todos, solo agentes o solo W-Engines, y qué imágenes salen (portada, más rápida y más lenta, 50/50, mes a mes, colección). La app recuerda lo que elegiste.', '"Your year": choose whether pity is shown, one channel or all, agents or W-Engines only, and which pictures go out (cover, fastest and slowest, 50/50, month by month, collection). The app remembers your choice.'],
       ['La colección ya no dice "y N más": cada agente o W-Engine sale una vez, los cuadros se achican para que quepan todos y los repetidos llevan ×N en la esquina.', 'The collection no longer says "and N more": each agent or W-Engine appears once, the tiles shrink so all fit, and repeats carry ×N in the corner.'],
       ['Mes a mes: gráfico limpio, sin la franja que lo cruzaba, con el número sobre cada barra, los meses sin S en gris y tu mejor mes en grande.', 'Month by month: a clean chart without the stripe across it, the number above each bar, months without S in grey and your best month in big letters.'],
@@ -125,8 +131,7 @@ const NEWS = {
       ['Ajustes → Aspecto: color de la app (neón, Fuego, Hielo, Eléctrico, Etéreo, Físico o Automático con el elemento del agente abierto) y un interruptor para las animaciones.', 'Settings → Look: app colour (neon, Fire, Ice, Electric, Ether, Physical, or Automatic with the open agent\'s element) and a switch for animations.'],
       ['La animación de S nueva trae destellos del color del elemento y el pity cuenta hasta su número.', 'The new S-Rank animation has sparks in the element\'s colour and the pity counts up to its number.'],
       ['Transiciones suaves al cambiar de sección. Si tu sistema pide menos movimiento, la app lo respeta.', 'Smooth transitions between sections. If your system asks for less motion, the app follows it.'],
-    ],
-    previous: [{ version: '1.11.0', summary: [
+    ] }, { version: '1.11.0', summary: [
       ['"Es mi cuenta" en el escaparate por UID: sus agentes pasan a tus builds y se quedan aunque después los quites del escaparate.', '"This is my account" on the UID showcase: its agents move into your builds and stay even if you take them off the showcase later.'],
       ['"Por qué se recomienda" en Comparar guías: toca un W-Engine o un set para ver qué hace y por qué le sirve a ese agente.', '"Why it\'s recommended" in Compare guides: tap a W-Engine or set to see what it does and why it suits that agent.'],
     ],
