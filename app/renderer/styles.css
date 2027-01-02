@@ -1111,6 +1111,24 @@ img.art-face { object-fit: cover !important; object-position: 50% 50% !important
   .hh-arts { inset: 0 0 0 30%; }
 }
 @media (prefers-reduced-motion: reduce) { .hb-card .hb-art { transition: none; } }
+/* 1.12.1: on the phone (and very narrow windows) the art goes on top, framed on the face and upper body,
+   and the text below it on a solid background: nothing on top of the drawing. */
+@container (max-width: 640px) {
+  .home-hero { min-height: 0; display: grid; }
+  .home-hero .hh-arts { position: relative; inset: auto; height: 250px; overflow: hidden; z-index: 0; }
+  .home-hero .hh-art.full { top: -14px; height: 760px; right: 50%; translate: 50% 0; }
+  .home-hero.n2 .hh-art.full.a0 { right: 72%; height: 720px; top: -10px; }
+  .home-hero.n2 .hh-art.full.a1 { right: 28%; height: 760px; top: -14px; }
+  .home-hero .hh-art:not(.full) { top: 50%; right: 50%; translate: 50% -50%; width: 190px; height: 190px; }
+  .home-hero.n2 .hh-art.a0:not(.full) { right: 74%; } .home-hero.n2 .hh-art.a1:not(.full) { right: 26%; }
+  .home-hero::before { top: 196px; right: -10%; width: 120%; height: 48px; transform: rotate(-6deg); }
+  .home-hero::after { background: linear-gradient(180deg, transparent 0, transparent 150px, rgba(21,21,21,.85) 215px, #151515 252px),
+                                  radial-gradient(circle, color-mix(in srgb, var(--neon) 14%, transparent) 1.3px, transparent 1.8px) 0 0 / 11px 11px; }
+  .home-hero .hh-txt { min-height: 0; margin-top: -58px; padding: 0 20px 22px; max-width: none; gap: 10px; }
+  .home-hero h2 { font-size: clamp(40px, 12vw, 64px); }
+  .hh-pity .sg-pity b { font-size: 46px; }
+  .home-hero .hh-lead, .home-hero .hh-w { max-width: none; }
+}
 
 /* ---------- luck chart (Señales) */
 .lc { position: relative; margin: 4px 0 16px; padding: 14px 16px 10px; background: var(--panel); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }

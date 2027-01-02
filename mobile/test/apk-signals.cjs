@@ -110,6 +110,16 @@ app.whenReady().then(async () => {
     await nav('home'); await wait(600);
     check('Inicio greets on the phone', await js(`!!document.querySelector('.hg-hi')`));
     { const li = await js(LY); check('Inicio fits the phone', li.length === 0, li.slice(0, 4).join(' | ')); await shot('g3d-home.png'); }
+    // 1.12.1: the channel banner on the phone: art on top (face and upper body), text below it, not over it.
+    if (await js(`!!document.querySelector('.home-hero .hh-art')`)) {
+      await js(`(() => { const mk = (c) => { const k = document.createElement('canvas'); k.width = 500; k.height = 1400; const g = k.getContext('2d'); g.fillStyle = c; g.beginPath(); g.arc(250, 150, 80, 0, 7); g.fill(); g.fillRect(120, 300, 260, 500); g.fillStyle = '#333'; g.fillRect(130, 800, 240, 580); return k.toDataURL(); };
+        document.querySelectorAll('.home-hero .hh-art').forEach((im, i) => { im.classList.add('full'); im.src = mk(i ? '#78aaf0' : '#e678aa'); }); })()`);
+      await wait(500); await js(`document.querySelector('.home-hero').scrollIntoView()`); await wait(300);
+      const hb = await js(`(() => { const a = document.querySelector('.home-hero .hh-arts').getBoundingClientRect(), tx = document.querySelector('.home-hero h2').getBoundingClientRect(), hero = document.querySelector('.home-hero').getBoundingClientRect(); return { artBottom: Math.round(a.bottom), titleTop: Math.round(tx.top), artH: Math.round(a.height), heroW: Math.round(hero.width), artW: Math.round(a.width) }; })()`);
+      check('phone banner: art on top, title below it', hb.artH >= 200 && hb.titleTop >= hb.artBottom - 70 && hb.artW === hb.heroW - 4, JSON.stringify(hb));
+      const li = await js(LY); check('phone banner fits', li.length === 0, li.slice(0, 4).join(' | '));
+      await shot('g3d-hero.png');
+    }
     await nav('settings'); await wait(600);
     await js(`document.querySelector('#lookSec').scrollIntoView(); document.querySelector('[data-theme-pick="ice"]').click()`); await wait(700);
     check('theme on the phone is saved', await js(`JSON.parse(localStorage.getItem('zzzScore.v1')).settings.look.theme === 'ice' && getComputedStyle(document.documentElement).getPropertyValue('--neon').trim() === '#7fe3f0'`));

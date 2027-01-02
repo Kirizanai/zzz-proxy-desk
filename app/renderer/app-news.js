@@ -102,10 +102,12 @@ const NEWS = {
   android: {
     version: '1.12.1',
     summary: [
-      ['Mantenimiento: componentes de Android actualizados (androidx.core 1.20), con sus correcciones. La app funciona igual.', 'Maintenance: Android components updated (androidx.core 1.20), with their fixes. The app works the same.'],
+      ['El banner del canal en Inicio se ve bien en el celular: el arte arriba, con la cara a la vista, y el texto debajo, sin taparlo.', 'The channel banner on Inicio looks right on the phone: the art on top, with the face in view, and the text below it, not over it.'],
+      ['Mantenimiento: componentes de Android actualizados (androidx.core 1.20), con sus correcciones.', 'Maintenance: Android components updated (androidx.core 1.20), with their fixes.'],
     ],
     all: [
-      ['Componentes de Android actualizados (androidx.core 1.13 → 1.20), con sus correcciones. La app funciona igual.', 'Android components updated (androidx.core 1.13 → 1.20), with their fixes. The app works the same.'],
+      ['Inicio en el celular: el banner del canal pone el arte arriba, encuadrado en la cara y el torso, y el texto debajo sobre fondo sólido. Antes el texto quedaba encima del dibujo y el arte salía cortado por la mitad del cuerpo.', 'Inicio on the phone: the channel banner puts the art on top, framed on the face and upper body, and the text below on a solid background. Before, the text sat on the drawing and the art was cut at mid-body.'],
+      ['Componentes de Android actualizados (androidx.core 1.13 → 1.20), con sus correcciones.', 'Android components updated (androidx.core 1.13 → 1.20), with their fixes.'],
       ['Herramientas para compilar la app actualizadas, sin los avisos de seguridad de GitHub (ninguno afectaba a la app que descargas).', 'Tools that build the app updated, clearing GitHub\'s security notices (none affected the app you download).'],
     ],
     previous: [{ version: '1.12.0', summary: [
