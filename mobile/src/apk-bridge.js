@@ -1437,6 +1437,8 @@ window.zzz = {
   getNotes: async () => notesView(), fetchNotes: () => (state.hoyo?.connected ? phoneNotes() : notHere()), enableNotes: notHere, openRecordPage: notHere, testNotification: notHere,
   onNotes: on('notes:update'),
   getCheckin: async ({ refresh } = {}) => (refresh && state.hoyo?.connected ? phoneCheckin() : checkinView()), claimCheckin: notHere, openCheckinPage: notHere, onCheckin: on('checkin:update'),
+  // Inicio: when the current Shiyu Defense ends, from the last read only.
+  shiyuEnds: async () => { const e = state.challenges?.cur?.shiyu?.end; return e ? e - (SERVER_UTC[state.region] ?? -5) * 3600e3 : null; },
   getChallenges: async (opts = {}) => (state.hoyo?.connected ? phoneChallenges(opts) : state.challenges[opts.previous ? 'prev' : 'cur'] || null),
   planList: async () => {
     await boot();

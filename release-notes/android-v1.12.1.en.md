@@ -1,4 +1,5 @@
 - Inicio: the channel banner looks right on the phone, with the art on top (the face in view) and the text below it, not over it.
+- Inicio: with a channel on, the chips at the top show when the battery is full, daily activity and when Shiyu ends, instead of repeating the banner.
 - Maintenance: Android components updated (androidx.core 1.13 → 1.20), with their fixes.
 - Tools that build the app updated, clearing GitHub's security notices (none affected the app you download).
 - Coming from 1.11? Settings → "What's new" lists every 1.12 change: the "Your year" video, story mode, the channel calendar and more.

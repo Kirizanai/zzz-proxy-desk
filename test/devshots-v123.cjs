@@ -21,8 +21,11 @@ module.exports = async ({ win }) => {
     // ---- Inicio
     await size(1360, 900); await go('home');
     check(await js(`/^(Buenos días|Buenas tardes|Buenas noches), /.test(document.querySelector('.hg-hi').textContent)`), 'greeting by the time of day');
-    check(await js(`document.querySelectorAll('.hg-chip').length === 3`), 'three quick chips (battery, pity, days)');
-    check(await js(`/\\d+\\/90/.test(document.querySelectorAll('.hg-chip')[1].textContent)`), 'pity chip shows pity/90');
+    // With a channel on (the banner shows its pity and end): battery full in…, daily activity, Shiyu ends (1.23.1).
+    const chipTxt = await js(`[...document.querySelectorAll('.hg-chip')].map((c) => (c.hidden ? '[hidden]' : '') + c.textContent.trim()).join(' | ')`);
+    check(/Batería llena(en \d|Ya está llena)/.test(chipTxt) && /Actividad diaria\d+\/\d+/.test(chipTxt) && !/\/90/.test(chipTxt) && !/Canal termina/.test(chipTxt), `quick chips don't repeat the banner (${chipTxt})`);
+    const shiyu = await js(`window.zzz.shiyuEnds()`);
+    check(shiyu === null || (await js(`(() => { const c = document.getElementById('hgShiyu'); return !!c && (c.hidden || /en \\d/.test(c.textContent)); })()`)), `Shiyu chip only with a known end (${shiyu})`);
     check(await js(`!!document.querySelector('.home-today.pending, .home-today.all-done')`), '"Hoy" card says pending or done');
     check(await js(`[...document.querySelectorAll('.hb-card')].every((c) => c.classList.contains('holo')) && !!document.querySelector('.hb-card.holo-x, .hb-card.holo-s')`), 'build cards are holographic, gold/rainbow for S and X');
     // Agent of the day: same pick all day, one of the top builds.

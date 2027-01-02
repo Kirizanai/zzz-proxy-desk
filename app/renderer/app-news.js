@@ -102,11 +102,12 @@ const NEWS = {
   android: {
     version: '1.12.1',
     summary: [
-      ['El banner del canal en Inicio se ve bien en el celular: el arte arriba, con la cara a la vista, y el texto debajo, sin taparlo.', 'The channel banner on Inicio looks right on the phone: the art on top, with the face in view, and the text below it, not over it.'],
+      ['Inicio en el celular: el banner del canal con el arte arriba y el texto debajo, y cuadritos que ya no repiten lo del banner: cuándo se llena la batería, la actividad diaria y cuándo termina Shiyu.', 'Inicio on the phone: the channel banner with the art on top and the text below, and chips that no longer repeat the banner: when the battery is full, daily activity and when Shiyu ends.'],
       ['Mantenimiento: componentes de Android actualizados (androidx.core 1.20), con sus correcciones.', 'Maintenance: Android components updated (androidx.core 1.20), with their fixes.'],
     ],
     all: [
       ['Inicio en el celular: el banner del canal pone el arte arriba, encuadrado en la cara y el torso, y el texto debajo sobre fondo sólido. Antes el texto quedaba encima del dibujo y el arte salía cortado por la mitad del cuerpo.', 'Inicio on the phone: the channel banner puts the art on top, framed on the face and upper body, and the text below on a solid background. Before, the text sat on the drawing and the art was cut at mid-body.'],
+      ['Los cuadritos de arriba en Inicio, con un canal activo, muestran cuándo se llena la batería, tu actividad diaria y cuándo termina la Defensa Shiyu (de la última lectura de Desafíos). El pity y el fin del canal ya están en el banner.', 'With a channel on, the chips at the top of Inicio show when the battery is full, your daily activity and when Shiyu Defense ends (from the last Challenges read). The pity and the channel end are already in the banner.'],
       ['Componentes de Android actualizados (androidx.core 1.13 → 1.20), con sus correcciones.', 'Android components updated (androidx.core 1.13 → 1.20), with their fixes.'],
       ['Herramientas para compilar la app actualizadas, sin los avisos de seguridad de GitHub (ninguno afectaba a la app que descargas).', 'Tools that build the app updated, clearing GitHub\'s security notices (none affected the app you download).'],
     ],

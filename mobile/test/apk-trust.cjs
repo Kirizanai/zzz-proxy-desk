@@ -59,6 +59,12 @@ app.whenReady().then(async () => {
     check('battery from the PC\'s last read', /^18\d/.test(home.batt.replace(/\s/g, '')) && home.src.some((x) => /Según tu PC/.test(x)) && !home.link, JSON.stringify(home));
     check('"Hoy" from the PC', /Registro de HoYoLAB/.test(home.today) && /300\/400/.test(home.today) && /1550\/2100/.test(home.today), home.today.replace(/\n/g, ' | '));
     check('best builds from the PC open read-only', home.builds > 0, String(home.builds));
+    // 1.12.1: with a channel on, the chips say when the battery is full, today's activity and when Shiyu ends.
+    await wait(400);
+    const chips = await js(`[...document.querySelectorAll('.hg-chip')].filter((c) => !c.hidden).map((c) => c.innerText.replace(/\\n/g, ' ')).join(' | ')`);
+    if (await js(`!!document.querySelector('.home-hero:not(.welcome) .hh-pity')`)) check('phone chips: battery full, activity, Shiyu ends', /Batería llena/.test(chips) && /Actividad diaria 300\/400/.test(chips) && /Shiyu termina en 1 d/.test(chips) && !/\/90/.test(chips), chips);
+    else console.log('(no channel on the phone here)', chips);
+    { const e = await js(`window.zzz.shiyuEnds()`); check('phone knows when Shiyu ends, from the PC\'s last read', Math.abs(e - (now + 30 * 3600e3)) < 5 * 60e3, String(e)); }
     check('Inicio on the phone: "¿Qué hay de nuevo?" is short', await js(`(() => { const c = document.querySelector('.news-home'); return !c || (c.querySelectorAll('li').length <= 2 && c.offsetHeight < 420 && !!c.querySelector('[data-news-all]') && !!c.querySelector('[data-news-ok]')); })()`));
     const lay = await js(`(() => { const row = document.querySelector('.home-row'); const cols = getComputedStyle(row).gridTemplateColumns.split(' ').length; const cut = [...document.querySelectorAll('.home-today .dl-rows li, .home-card')].some((x) => x.scrollWidth > x.clientWidth + 1); return { cols, cut }; })()`);
     const names = await js(`[...document.querySelectorAll('.hb-name, .hl-name')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow !== 'ellipsis').map((x) => x.textContent)`);

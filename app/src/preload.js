@@ -81,6 +81,7 @@ contextBridge.exposeInMainWorld('zzz', {
   claimCheckin: () => ipcRenderer.invoke('checkin:claim'),
   openCheckinPage: () => ipcRenderer.invoke('checkin:open'),
   onCheckin: on('checkin:update'),
+  shiyuEnds: () => ipcRenderer.invoke('challenges:shiyuEnds'),
   getChallenges: (opts) => ipcRenderer.invoke('challenges:get', opts),
   planList: () => ipcRenderer.invoke('plan:list'),
   planGet: (id) => ipcRenderer.invoke('plan:get', id),

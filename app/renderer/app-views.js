@@ -420,8 +420,25 @@ function homeGreet(view) {
   const who = S.signals?.player?.nickname || S.store.hoyolab?.nickname || '';
   const chips = [];
   const n = S.notes?.notes;
+  const ch0 = view?.channels.find((c) => c.key === 'CHARACTER_UP');
+  // With a channel on, the banner already shows its pity and end, and the battery card its number: the chips show
+  // other things then (1.23.1): when the battery is full, today's activity and when Shiyu Defense ends.
+  if (ch0?.pools.some((p) => p.state === 'live' && p.featured.some((f) => f.kind === 'agent'))) {
+    if (S.notes?.connected && n?.battery) {
+      const cur = batteryNow(n), full = cur >= n.battery.max, at = n.fetchedAt + n.battery.restore * 1000;
+      chips.push(`<span class="hg-chip ${full ? 'hot' : ''}"><small>${h(t('home.chipBattFull'))}</small><b>${h(full ? t('home.chipFullNow') : relIn(at))}</b></span>`);
+    }
+    if (S.notes?.connected && n?.engagement) { const done = n.engagement.current >= n.engagement.max; chips.push(`<span class="hg-chip ${done ? 'lo' : 'mid'}"><small>${h(t('dl.engagement'))}</small><b>${h(n.engagement.current)}/${h(n.engagement.max)}</b></span>`); }
+    chips.push(`<span class="hg-chip" id="hgShiyu" hidden><small>${h(t('home.chipShiyu'))}</small><b></b></span>`);
+    setTimeout(async () => {
+      let end = null; try { end = await window.zzz.shiyuEnds?.(); } catch { end = null; }
+      const el = document.getElementById('hgShiyu'); if (!el || !end || end <= Date.now()) return;
+      el.querySelector('b').textContent = relIn(end); el.hidden = false;
+    }, 0);
+    return `<div class="home-greet"><h2 class="hg-hi">${h(t(`home.hi.${part}`, who))}</h2><div class="hg-chips">${chips.join('')}</div></div>`;
+  }
   if (S.notes?.connected && n?.battery) { const cur = batteryNow(n), full = cur >= n.battery.max; chips.push(`<span class="hg-chip ${full ? 'hot' : ''}"><small>${h(t('dl.battery'))}</small><b>${h(cur)}/${h(n.battery.max)}</b></span>`); }
-  const ch = view?.channels.find((c) => c.key === 'CHARACTER_UP');
+  const ch = ch0;
   if (ch && ch.pity != null) chips.push(`<span class="hg-chip ${h(pityTone(ch.pity, ch.hard))}"><small>${h(t('home.chipPity'))}</small><b>${h(ch.pity)}/${h(ch.hard)}</b></span>`);
   const live = ch ? ch.pools.filter((p) => p.state === 'live' && Number.isFinite(p.endsIn)) : [];
   if (live.length) { const d = Math.max(0, Math.ceil(Math.min(...live.map((p) => p.endsIn)) / 86400000)); chips.push(`<span class="hg-chip"><small>${h(t('home.chipEnds'))}</small><b>${h(t('home.days', d))}</b></span>`); }

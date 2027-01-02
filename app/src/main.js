@@ -1967,6 +1967,8 @@ function registerIpc() {
     return codesPayload();
   });
   ipcMain.handle('challenges:get', async (_e, opts) => getChallenges(opts || {}));
+  // Inicio (1.23.1): when the current Shiyu Defense ends, from the last read only (never reads HoYoLAB for this).
+  ipcMain.handle('challenges:shiyuEnds', async () => { const c = store.challenges?.cur; return c?.uid === store.hoyolab?.uid ? serverToUtc(c?.shiyu?.end) : null; });
   ipcMain.handle('plan:list', async () => plannerList());
   ipcMain.handle('transfer:start', async (_e) => {
     return transferStart();
